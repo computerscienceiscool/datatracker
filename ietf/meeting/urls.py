@@ -4,7 +4,7 @@ from django.conf import settings
 from django.urls import include
 from django.views.generic import RedirectView
 
-from ietf.meeting import views, views_proceedings, views_session_request
+from ietf.meeting import grid_editor_views, views, views_proceedings, views_session_request
 from ietf.utils.urls import url
 
 class AgendaRedirectView(RedirectView):
@@ -118,6 +118,14 @@ type_ietf_only_patterns_id_optional = [
 urlpatterns = [
     # First patterns which start with unique strings
     url(r'^$', views.current_materials),
+    # Collaborative minutes use a Datatracker-owned mapping to a Grid Editor
+    # document.  They intentionally live outside session upload routes so a
+    # reviewed snapshot can be addressed by the minutes document identity.
+    url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/import$', grid_editor_views.import_minutes),
+    url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration$', grid_editor_views.open_minutes),
+    url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/review-snapshots$', grid_editor_views.list_review_snapshots),
+    url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/review-snapshots/freeze$', grid_editor_views.freeze_review_snapshot),
+    url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/review-snapshots/(?P<snapshot_id>[-A-Za-z0-9_]+)/export$', grid_editor_views.export_review_snapshot),
     url(r'^interim/announce/?$', views.interim_announce),
     url(r'^interim/announce/(?P<number>[A-Za-z0-9._+-]+)/?$', views.interim_send_announcement),
     url(r'^interim/skip_announce/(?P<number>[A-Za-z0-9._+-]+)/?$', views.interim_skip_announcement),

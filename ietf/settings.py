@@ -1325,6 +1325,29 @@ UTILS_TEST_RANDOM_STATE_FILE = '.factoryboy_random_state'
 # Default timeout for HTTP requests via the requests library
 DEFAULT_REQUESTS_TIMEOUT = 20  # seconds
 
+# Grid Editor collaborative-minutes integration.  Deployment supplies the base
+# URL, a *reference* to the bootstrap credential, and a resolver in local or
+# secret-manager configuration.  The credential itself must never be placed in
+# source, settings files, HTML, URLs, browser storage, or logs.
+GRID_EDITOR_BASE_URL = None
+GRID_EDITOR_BOOTSTRAP_SECRET_REFERENCE = None
+GRID_EDITOR_BOOTSTRAP_SECRET_RESOLVER = None
+# Dotted callable that issues an actor/document-bound one-time browser URL.
+# It is implemented against Grid Editor's DI-sokor contract. Deployments still
+# need the base URL and server-only secret-manager configuration below.
+GRID_EDITOR_BROWSER_HANDOFF_PROVIDER = "ietf.meeting.grid_editor.datatracker_browser_handoff"
+GRID_EDITOR_BROWSER_HANDOFF_EXPIRY_SECONDS = 120
+GRID_EDITOR_REQUEST_TIMEOUT = 10
+# Each action is fail-closed until deployment supplies its Datatracker role
+# names.  Values are standard Datatracker role names, not Grid Editor roles.
+GRID_EDITOR_AUTHORIZED_ROLES = {
+    "import": (),
+    "open": (),
+    "freeze": (),
+    "list": (),
+    "export": (),
+}
+
 
 # Celery configuration
 CELERY_TIMEZONE = 'UTC'

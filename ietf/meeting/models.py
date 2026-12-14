@@ -20,6 +20,7 @@ from urllib.parse import urljoin
 import debug                            # pyflakes:ignore
 
 from django.core.validators import MinValueValidator, RegexValidator
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Max, Subquery, OuterRef, TextField, Value, Q, Case, When
 from django.db.models.functions import Coalesce
@@ -1015,6 +1016,112 @@ class SessionPresentation(models.Model):
 
     def __str__(self):
         return u"%s -> %s-%s" % (self.session, self.document.name, self.rev)
+
+
+class GridEditorMinutesImport(models.Model):
+    """Durable import retry state owned by Datatracker.
+
+    A mapping is intentionally not created until Grid Editor confirms document
+    creation.  The request key survives a timeout, so a retry can ask Grid
+    Editor for the same document rather than create another one.
+    """
+
+    PENDING = "pending"
+    COMPLETE = "complete"
+    FAILED = "failed"
+    STATE_CHOICES = (
+        (PENDING, "Pending"),
+        (COMPLETE, "Complete"),
+        (FAILED, "Failed"),
+    )
+
+    meeting_minutes = models.OneToOneField(
+        Document,
+        db_column="meeting_minutes_id",
+        on_delete=models.CASCADE,
+        related_name="grid_editor_import",
+    )
+    request_key = models.CharField(max_length=255, unique=True)
+    state = models.CharField(max_length=16, choices=STATE_CHOICES, default=PENDING)
+    attempt_count = models.PositiveIntegerField(default=0)
+    # This contains one of this integration's fixed, safe error labels only.
+    last_error = models.CharField(max_length=255, blank=True)
+    created_by = ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name="grid_editor_minutes_imports")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def clean(self):
+        if self.meeting_minutes_id and self.meeting_minutes.type_id != "minutes":
+            raise ValidationError({"meeting_minutes": "Grid Editor mappings require minutes documents."})
+
+
+class GridEditorMinutesMapping(models.Model):
+    """Datatracker's authoritative minutes-to-live-document mapping."""
+
+    meeting_minutes = models.OneToOneField(
+        Document,
+        db_column="meeting_minutes_id",
+        on_delete=models.CASCADE,
+        related_name="grid_editor_mapping",
+    )
+    grid_editor_document_id = models.CharField(max_length=255, unique=True)
+    grid_editor_url = models.URLField(max_length=1000)
+    import_request_key = models.CharField(max_length=255, unique=True)
+    current_review_snapshot_id = models.CharField(max_length=255, blank=True)
+    created_by = ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name="grid_editor_minutes_mappings")
+    reviewed_by = ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name="grid_editor_minutes_reviews")
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def clean(self):
+        if self.meeting_minutes_id and self.meeting_minutes.type_id != "minutes":
+            raise ValidationError({"meeting_minutes": "Grid Editor mappings require minutes documents."})
+
+
+class GridEditorReviewSnapshot(models.Model):
+    """An immutable reviewed Grid Editor snapshot selected by Datatracker."""
+
+    mapping = ForeignKey(GridEditorMinutesMapping, on_delete=models.CASCADE,
+                         related_name="review_snapshots")
+    grid_editor_snapshot_id = models.CharField(max_length=255, unique=True)
+    label = models.CharField(max_length=255, blank=True)
+    grid_editor_url = models.URLField(max_length=1000, blank=True)
+    created_by = ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name="grid_editor_review_snapshots")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+
+
+class GridEditorLifecycleAudit(models.Model):
+    """Sanitized Datatracker audit evidence for one lifecycle action.
+
+    This deliberately stores identifiers, status, expiry, and a category only.
+    It must never contain credentials, capability values, minutes text, or
+    local source paths.
+    """
+
+    meeting_minutes = ForeignKey(Document, on_delete=models.CASCADE,
+                                 related_name="grid_editor_lifecycle_audits")
+    mapping = ForeignKey(GridEditorMinutesMapping, on_delete=models.SET_NULL,
+                         related_name="lifecycle_audits", null=True, blank=True)
+    action = models.CharField(max_length=32)
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    capability_expires_at = models.DateTimeField(null=True, blank=True)
+    failure_category = models.CharField(max_length=64, blank=True)
+    grid_editor_document_id = models.CharField(max_length=255, blank=True)
+    grid_editor_snapshot_id = models.CharField(max_length=255, blank=True)
+    actor = ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL,
+                       related_name="grid_editor_lifecycle_audits")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
 
 
 class SessionQuerySet(models.QuerySet):
