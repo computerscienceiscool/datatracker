@@ -1,0 +1,215 @@
+"""Group material references: lookup, submission, and permission boundaries."""
+
+import datetime
+
+from django.conf import settings
+from django.test import Client
+from django.urls import reverse
+
+from ietf.community.forms import AddDocumentsForm, AddReferencedMaterialsForm
+from ietf.community.models import CommunityList
+from ietf.doc.factories import ProceedingsMaterialDocFactory, WgDraftFactory
+from ietf.doc.models import Document, State, StoredObject
+from ietf.group.factories import GroupFactory, RoleFactory
+from ietf.group.models import Group
+from ietf.meeting.factories import MeetingFactory, SessionFactory
+from ietf.meeting.models import Meeting, Session, SessionPresentation
+from ietf.person.factories import PersonFactory
+from ietf.person.models import Person
+from ietf.utils.test_utils import TestCase
+
+
+class MaterialReferenceTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        area = Group.objects.get(acronym="farfut")
+        cls.owner = GroupFactory(acronym="t158-owner", name="T158 Owner", parent=area)
+        cls.recipient = GroupFactory(acronym="t158-recipient", name="T158 Recipient", parent=area)
+        cls.other = GroupFactory(acronym="t158-other", name="T158 Other", parent=area)
+        cls.manager = PersonFactory(name="T158 Recipient Manager", user__username="t158-manager")
+        cls.participant = PersonFactory(name="T158 Participant", user__username="t158-participant")
+        cls.other_manager = PersonFactory(name="T158 Other Manager", user__username="t158-other-manager")
+        cls.owner_manager = PersonFactory(name="T158 Owner Manager", user__username="t158-owner-manager")
+        RoleFactory(group=cls.recipient, person=cls.manager, name_id="chair")
+        RoleFactory(group=cls.other, person=cls.other_manager, name_id="chair")
+        RoleFactory(group=cls.owner, person=cls.owner_manager, name_id="chair")
+        states = [("slides", "active"), ("reuse_policy", "single")]
+        cls.shared = ProceedingsMaterialDocFactory(
+            name="slides-t158-shared", title="T158 Shared Presentation", type_id="slides",
+            group=cls.owner, states=states, uploaded_filename="slides-t158-shared-00.pdf",
+        )
+        cls.control = ProceedingsMaterialDocFactory(
+            name="slides-t158-owner-only", title="T158 Owner Only", type_id="slides",
+            group=cls.owner, states=states,
+        )
+        cls.minutes = ProceedingsMaterialDocFactory(
+            name="minutes-t158-owner", title="T158 Public Minutes", type_id="minutes",
+            group=cls.owner, states=[("minutes", "active")],
+        )
+        cls.deleted = ProceedingsMaterialDocFactory(
+            name="slides-t158-deleted", title="T158 Deleted Presentation", type_id="slides",
+            group=cls.owner, states=[("slides", "deleted"), ("procmaterials", "active")],
+        )
+        cls.archived = ProceedingsMaterialDocFactory(
+            name="slides-t158-archived", title="T158 Archived Presentation", type_id="slides",
+            group=cls.owner, states=[("slides", "archived")],
+        )
+        cls.draft = WgDraftFactory(name="draft-t158-existing", group=cls.owner)
+        meeting = MeetingFactory(
+            number="interim-2026-t158-owner", type_id="interim",
+            date=datetime.date(2026, 12, 19), populate_schedule=False, group_conflicts=[],
+        )
+        owner_session = SessionFactory(meeting=meeting, group=cls.owner, add_to_schedule=False)
+        cls.owner_session = owner_session
+        SessionPresentation.objects.create(session=owner_session, document=cls.shared, rev="00")
+        SessionPresentation.objects.create(session=owner_session, document=cls.control, rev="00", order=1)
+
+    def setUp(self):
+        super().setUp()
+        self.url = reverse("ietf.community.views.manage_list", kwargs={"acronym": self.recipient.acronym})
+        self.lookup = reverse("ietf.community.views.search_materials")
+
+    def manager_client(self, person=None, csrf=False):
+        client = Client(enforce_csrf_checks=csrf)
+        client.force_login((person or self.manager).user)
+        return client
+
+    def post(self, client, materials, **kwargs):
+        return client.post(self.url, {"action": "add_materials", "materials": [str(d.pk) for d in materials]}, **kwargs)
+
+    def reference_ids(self, group=None):
+        return set(Document.objects.filter(communitylist__group=group or self.recipient).values_list("pk", flat=True))
+
+    def test_lookup_includes_active_slides_and_minutes_only(self):
+        response = self.manager_client().get(self.lookup, {"q": "T158"})
+        self.assertEqual(response.status_code, 200)
+        items = {item["id"]: item for item in response.json()}
+        self.assertEqual(set(items), {self.shared.pk, self.control.pk, self.minutes.pk})
+        self.assertIn(self.owner.name, items[self.shared.pk]["text"])
+        self.assertEqual(items[self.shared.pk]["url"], reverse("ietf.doc.views_doc.document_main", kwargs={"name": self.shared.name}))
+
+    def test_lookup_requires_login_and_handles_empty_search(self):
+        self.assertEqual(Client().get(self.lookup, {"q": "T158"}).status_code, 302)
+        self.assertEqual(self.manager_client().get(self.lookup, {"q": ""}).json(), [])
+
+    def test_form_rejects_ineligible_or_mixed_ids(self):
+        for documents in ([self.draft], [self.deleted], [self.archived], [self.shared, self.draft], [self.shared, self.deleted], []):
+            with self.subTest(ids=[doc.pk for doc in documents]):
+                form = AddReferencedMaterialsForm({"materials": [str(d.pk) for d in documents]})
+                self.assertFalse(form.is_valid())
+        self.assertFalse(AddReferencedMaterialsForm({"materials": ["99999999"]}).is_valid())
+        self.assertFalse(AddReferencedMaterialsForm({"materials": ["invalid-id"]}).is_valid())
+
+    def test_form_accepts_active_materials_and_legacy_picker_stays_draft_only(self):
+        form = AddReferencedMaterialsForm({"materials": [str(self.shared.pk), str(self.minutes.pk)]})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(set(form.cleaned_data["materials"]), {self.shared, self.minutes})
+        self.assertFalse(AddDocumentsForm().fields["documents"].get_model_instances([str(self.shared.pk)]).exists())
+
+    def test_manager_can_reference_without_copying_or_new_sessions(self):
+        before = (Document.objects.count(), Meeting.objects.count(), Session.objects.count(), StoredObject.objects.count())
+        original = Document.objects.filter(pk=self.shared.pk).values("group_id", "rev", "uploaded_filename", "time").get()
+        client = self.manager_client()
+        self.assertContains(client.get(self.url), "Reference existing material")
+        self.assertEqual(self.post(client, [self.shared]).status_code, 302)
+        self.assertEqual(self.reference_ids(), {self.shared.pk})
+        self.assertEqual(before, (Document.objects.count(), Meeting.objects.count(), Session.objects.count(), StoredObject.objects.count()))
+        self.assertEqual(original, Document.objects.filter(pk=self.shared.pk).values("group_id", "rev", "uploaded_filename", "time").get())
+        self.assertFalse(Session.objects.filter(group=self.recipient).exists())
+        self.assertEqual(SessionPresentation.objects.filter(document=self.shared).count(), 1)
+        response = client.get(self.url)
+        self.assertContains(response, self.shared.title)
+        self.assertContains(response, self.owner.name)
+        self.assertNotContains(response, self.control.title)
+
+    def test_repeated_submission_is_idempotent(self):
+        client = self.manager_client()
+        for _ in range(2):
+            self.assertEqual(self.post(client, [self.shared]).status_code, 302)
+        self.assertEqual(CommunityList.objects.filter(group=self.recipient).count(), 1)
+        clist = CommunityList.objects.get(group=self.recipient)
+        self.assertEqual(clist.added_docs.count(), 1)
+
+    def test_referencing_does_not_grant_owner_session_management(self):
+        self.assertFalse(self.owner_session.can_manage_materials(self.manager.user))
+        self.post(self.manager_client(), [self.shared])
+        self.assertFalse(self.owner_session.can_manage_materials(self.manager.user))
+        self.assertFalse(self.owner.role_set.filter(person=self.manager).exists())
+
+    def test_minutes_can_be_referenced_without_a_recipient_session(self):
+        self.assertEqual(self.post(self.manager_client(), [self.minutes]).status_code, 302)
+        self.assertEqual(self.reference_ids(), {self.minutes.pk})
+        self.assertFalse(Session.objects.filter(group=self.recipient).exists())
+
+    def test_invalid_batch_has_no_partial_changes(self):
+        client = self.manager_client()
+        for bad in (self.draft, self.deleted):
+            response = self.post(client, [self.shared, bad])
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.context["material_form"].errors)
+            self.assertFalse(CommunityList.objects.filter(group=self.recipient).exists())
+
+    def test_material_deleted_before_submission_is_rejected(self):
+        self.shared.set_state(State.objects.get(type_id="slides", slug="deleted"))
+        response = self.post(self.manager_client(), [self.shared])
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["material_form"].errors)
+        self.assertFalse(self.reference_ids())
+
+    def test_unauthorized_users_cannot_add_references(self):
+        self.assertEqual(self.post(Client(), [self.shared]).status_code, 302)
+        for person in (self.participant, self.other_manager, self.owner_manager):
+            with self.subTest(user=person.user.username):
+                self.assertEqual(self.post(self.manager_client(person), [self.shared]).status_code, 403)
+        self.assertFalse(self.reference_ids())
+
+    def test_secretariat_can_add_reference(self):
+        secretary = Person.objects.get(user__username="secretary")
+        self.assertEqual(self.post(self.manager_client(secretary), [self.shared]).status_code, 302)
+        self.assertEqual(self.reference_ids(), {self.shared.pk})
+
+    def test_csrf_is_required_and_valid_token_succeeds(self):
+        client = self.manager_client(csrf=True)
+        self.assertEqual(client.get(self.url, secure=True).status_code, 200)
+        token = client.cookies[settings.CSRF_COOKIE_NAME].value
+        self.assertEqual(self.post(client, [self.shared], secure=True, HTTP_ORIGIN="https://testserver").status_code, 403)
+        self.assertFalse(self.reference_ids())
+        self.assertEqual(self.post(client, [self.shared], secure=True, HTTP_ORIGIN="https://testserver", HTTP_X_CSRFTOKEN=token).status_code, 302)
+        self.assertEqual(self.reference_ids(), {self.shared.pk})
+
+    def test_wrong_origin_is_rejected_with_valid_csrf_token(self):
+        client = self.manager_client(csrf=True)
+        client.get(self.url, secure=True)
+        token = client.cookies[settings.CSRF_COOKIE_NAME].value
+        response = self.post(client, [self.shared], secure=True, HTTP_ORIGIN="https://unrelated.example", HTTP_X_CSRFTOKEN=token)
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(self.reference_ids())
+
+    def test_removing_one_reference_preserves_other_group_and_document(self):
+        other_list = CommunityList.objects.create(group=self.other)
+        other_list.added_docs.add(self.shared)
+        client = self.manager_client()
+        self.post(client, [self.shared])
+        response = client.post(self.url, {"action": "remove_document", "document": str(self.shared.pk)})
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(self.reference_ids())
+        self.assertEqual(self.reference_ids(self.other), {self.shared.pk})
+        self.assertTrue(Document.objects.filter(pk=self.shared.pk, group=self.owner).exists())
+        self.assertEqual(SessionPresentation.objects.filter(document=self.shared).count(), 1)
+
+    def test_unrelated_manager_cannot_remove_reference(self):
+        self.post(self.manager_client(), [self.shared])
+        response = self.manager_client(self.other_manager).post(self.url, {"action": "remove_document", "document": str(self.shared.pk)})
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.reference_ids(), {self.shared.pk})
+
+    def test_personal_and_non_wg_lists_cannot_use_new_action(self):
+        client = self.manager_client()
+        personal = reverse("ietf.community.views.manage_list", kwargs={"email_or_name": self.manager.email().address})
+        self.assertEqual(client.post(personal, {"action": "add_materials", "materials": [str(self.shared.pk)]}).status_code, 403)
+        secretary = self.manager_client(Person.objects.get(user__username="secretary"))
+        for kind in ("area", "team"):
+            group = GroupFactory(type_id=kind, acronym="t158-" + kind, parent=None)
+            path = reverse("ietf.community.views.manage_list", kwargs={"acronym": group.acronym})
+            self.assertNotContains(secretary.get(path), 'id="add_materials"')
+            self.assertEqual(secretary.post(path, {"action": "add_materials", "materials": [str(self.shared.pk)]}).status_code, 403)
