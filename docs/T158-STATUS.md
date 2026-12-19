@@ -10,7 +10,7 @@ group-list add action, and management-page owner/revision display. Initial scope
 is working-group recipients. Existing document records and their owning groups
 are retained.
 
-Validation: 49 tests passed in a disposable PostgreSQL database: 41 prototype
+Validation: 50 tests passed in a disposable PostgreSQL database: 42 prototype
 request/form tests plus 8 existing search regressions. Coverage includes
 authenticated lookup, eligible/ineligible IDs,
 mixed batches, deleted/archived slides, WG managers and non-managers,
@@ -73,6 +73,24 @@ is mocked. This slice adds tests and documentation only, not application code.
 It does not prove production-backend deduplication, MinIO replication, browser
 behavior, minutes revision behavior, or a team-approved MCP publication policy.
 
+## Identical uploads versus references
+
+A third integration scenario uploads the exact same 618-byte PDF with the same
+title through two groups' sessions in different meetings. It creates two
+Document records, two StoredObject metadata rows, two Blob rows each containing
+the complete payload, and two filesystem files. Equal checksums do not merge
+those uploads. Each layer has 1,236 logical payload bytes for the two initial
+copies; physical storage consumption is not measured. Adding references to the
+first record creates no additional document/session/storage rows. Revising it
+to 01 leaves the independently uploaded record at 00 with its original PDF.
+
+Source inspection agrees: Blob is unique by bucket/name, StoredObject by
+store/name, and the replication path saves by name with checksum metadata.
+Non-secret runtime inspection confirms StoredObjectBlobdbStorage backed by
+PostgreSQL and a configured MetadataS3Storage replica. These storage source
+files match the live checkout. The experiment disables replication and does
+not measure S3/MinIO, PostgreSQL, or filesystem physical deduplication.
+
 Testing exposed and corrected eligibility handling: slide and minutes lifecycle
 states use their own type IDs, not the generic proceedings-material state.
 The tests now use the states set by the normal upload code.
@@ -86,7 +104,8 @@ Remaining boundaries:
 - Check the Related materials table in a browser and evaluate large lists.
 - Expand revision coverage to other formats, recipient/session arrangements, or
   pending-proposal approval if required; two PDF scenarios are verified above.
-- Inspect duplicate-byte storage separately from reference and revision behavior.
+- Measure physical-backend deduplication only if needed; logical separate-upload
+  behavior is verified above and must not be confused with physical disk usage.
 
 The live demonstration checkout, homepage, hierarchy, and database were not
 changed by this prototype work. The code lives on a separate branch/checkout.
@@ -113,5 +132,5 @@ excludes slides from selection lookup, while its inherited form cleaner accepts
 an existing slide ID. The new materials field explicitly checks submitted types
 and states. This does not change or fully test the legacy submission workflow.
 
-Next: investigate duplicate-byte storage separately; browser review and team
-workflow decisions remain open before deployment.
+Next: review the shared-reference versus independent-upload workflow in an
+isolated browser demo; team workflow decisions remain open before deployment.

@@ -27,6 +27,7 @@ from ietf.utils.timezone import date_today
 
 
 REVISION_SCENARIOS = []
+STORAGE_SCENARIOS = []
 
 
 def sample_pdf(label):
@@ -90,8 +91,9 @@ class MaterialRevisionUploadTests(TestCase):
         token = client.cookies[settings.CSRF_COOKIE_NAME].value
         return client.post(url, data, secure=True, HTTP_ORIGIN="https://testserver", HTTP_X_CSRFTOKEN=token)
 
-    def upload(self, title, content, doc=None, client=None):
-        kwargs = {"num": self.session.meeting.number, "session_id": self.session.pk}
+    def upload(self, title, content, doc=None, client=None, session=None):
+        session = session or self.session
+        kwargs = {"num": session.meeting.number, "session_id": session.pk}
         if doc is not None:
             kwargs["name"] = doc.name
         url = reverse("ietf.meeting.views.upload_session_slides", kwargs=kwargs)
@@ -101,7 +103,7 @@ class MaterialRevisionUploadTests(TestCase):
         })
         errors = response.context["form"].errors if response.status_code == 200 else response.content[:200]
         self.assertEqual(response.status_code, 302, errors)
-        return Document.objects.get(pk=doc.pk) if doc is not None else self.session.presentations.get(document__title=title).document
+        return Document.objects.get(pk=doc.pk) if doc is not None else session.presentations.get(document__title=title).document
 
     def reference(self, doc):
         before = (Document.objects.count(), Session.objects.count(), StoredObject.objects.count(), Blob.objects.count())
@@ -195,3 +197,69 @@ class MaterialRevisionUploadTests(TestCase):
         self.assertEqual(retrieve_bytes("staging", proposal.filename), proposed)
         self.follow_pdf_from_detail(self.detail_url(result), original)
         REVISION_SCENARIOS.append({"scenario": "recipient_revision_proposal", "document_id": result.pk, "current_revision": result.rev, "proposal_status": proposal.status_id, "submitted_auto_approve": True, "published_pdf_unchanged": True})
+
+    def test_identical_uploads_have_distinct_storage_records_and_revision_lifecycles(self):
+        content = sample_pdf("T158 Identical content uploaded twice")
+        title = "T158 Identical Upload"
+        other_meeting = MeetingFactory(
+            number=self.session.meeting.number + "-other",
+            type_id="interim", date=self.session.meeting.date,
+            populate_schedule=False, group_conflicts=[],
+        )
+        other_session = SessionFactory(meeting=other_meeting, group=self.recipients[0], add_to_schedule=False)
+        before = (Document.objects.count(), StoredObject.objects.count(), Blob.objects.count())
+        first = self.upload(title, content)
+        second = self.upload(title, content, session=other_session, client=self.recipient_client)
+        self.assertNotEqual(first.pk, second.pk)
+        self.assertNotEqual(first.name, second.name)
+        self.assertEqual((first.group_id, second.group_id), (self.owner.pk, self.recipients[0].pk))
+        self.assertEqual((first.rev, second.rev), ("00", "00"))
+        self.assertEqual((Document.objects.count(), StoredObject.objects.count(), Blob.objects.count()), tuple(count + 2 for count in before))
+
+        names = [first.uploaded_filename, second.uploaded_filename]
+        rows = list(Blob.objects.filter(bucket="slides", name__in=names).order_by("name"))
+        metadata = list(StoredObject.objects.filter(store="slides", name__in=names).order_by("name"))
+        paths = [Path(session.meeting.get_materials_path()) / "slides" / doc.uploaded_filename for session, doc in ((self.session, first), (other_session, second))]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(metadata), 2)
+        self.assertEqual(len({row.pk for row in rows}), 2)
+        self.assertEqual(len({row.checksum for row in rows}), 1)
+        self.assertEqual({row.sha384 for row in metadata}, {rows[0].checksum})
+        self.assertNotEqual(paths[0], paths[1])
+        for row, record in zip(rows, metadata):
+            self.assertEqual(row.name, record.name)
+            self.assertEqual(bytes(row.content), content)
+            self.assertEqual(record.len, len(content))
+        for path in paths:
+            self.assertEqual(path.read_bytes(), content)
+        logical_blob_bytes = sum(len(row.content) for row in rows)
+        logical_file_bytes = sum(path.stat().st_size for path in paths)
+        self.assertEqual((logical_blob_bytes, logical_file_bytes), (2 * len(content), 2 * len(content)))
+        initial_downloads = [self.follow_pdf_from_detail(self.detail_url(doc), content) for doc in (first, second)]
+
+        # Referencing an existing record adds relationships, unlike uploading it again.
+        self.reference(first)
+        revised_bytes = sample_pdf("T158 First document revised independently")
+        first = self.upload("T158 Independent Revision", revised_bytes, doc=first)
+        second = Document.objects.get(pk=second.pk)
+        self.assertEqual((first.rev, second.rev, second.title), ("01", "00", title))
+        self.assertEqual(Document.objects.count(), before[0] + 2)
+        self.assertEqual(other_session.presentations.get(document=second).rev, "00")
+        self.assertEqual(retrieve_bytes("slides", second.uploaded_filename), content)
+        self.follow_pdf_from_detail(self.detail_url(first), revised_bytes)
+        self.follow_pdf_from_detail(self.detail_url(second), content)
+        STORAGE_SCENARIOS.append({
+            "scenario": "identical_pdf_uploaded_to_two_groups_and_meetings",
+            "document_ids": [first.pk, second.pk], "owner_ids": [first.group_id, second.group_id],
+            "meeting_numbers": [self.session.meeting.number, other_meeting.number],
+            "initial_filenames": names, "blob_ids": [row.pk for row in rows],
+            "stored_object_ids": [record.pk for record in metadata],
+            "sha256": sha256(content).hexdigest(), "sha384": rows[0].checksum,
+            "single_upload_bytes": len(content), "initial_blob_rows": len(rows),
+            "initial_logical_blob_payload_bytes": logical_blob_bytes,
+            "initial_filesystem_files": len(paths), "initial_logical_filesystem_payload_bytes": logical_file_bytes,
+            "initial_downloads": initial_downloads, "reference_added_storage_rows": 0,
+            "revisions_after_first_document_update": [first.rev, second.rev],
+            "second_document_bytes_unchanged": True, "blob_replication_enabled": False,
+            "physical_disk_deduplication_measured": False,
+        })

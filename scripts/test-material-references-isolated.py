@@ -46,8 +46,9 @@ try:
     ]))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     results.update(tests_run=result.testsRun, failures=[str(t) for t, _ in result.failures], errors=[str(t) for t, _ in result.errors], successful=result.wasSuccessful())
-    from ietf.community.tests_material_revision_uploads import REVISION_SCENARIOS
+    from ietf.community.tests_material_revision_uploads import REVISION_SCENARIOS, STORAGE_SCENARIOS
     results["revision_scenarios"] = REVISION_SCENARIOS
+    results["identical_upload_scenarios"] = STORAGE_SCENARIOS
 
     # Observe the legacy path separately from the prototype's acceptance tests.
     from ietf.community.forms import AddDocumentsForm
