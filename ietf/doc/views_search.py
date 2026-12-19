@@ -67,6 +67,7 @@ from ietf.doc.utils import (
     augment_events_with_revision,
     needed_ballot_positions,
 )
+from ietf.community.materials import eligible_reference_materials
 from ietf.group.models import Group
 from ietf.idindex.index import active_drafts_index_by_group
 from ietf.name.models import DocTagName, DocTypeName, StreamName
@@ -88,6 +89,11 @@ class SearchForm(forms.Form):
     by = forms.ChoiceField(choices=[(x,x) for x in ('author','group','area','ad','state','irtfstate','stream')], required=False, initial='group')
     author = forms.CharField(required=False)
     group = forms.CharField(required=False)
+    include_material_references = forms.BooleanField(
+        required=False,
+        label="Include materials explicitly referenced by this WG",
+        help_text="Applies only to the WG filter. Select Slides and/or Minutes above.",
+    )
     stream = forms.ModelChoiceField(StreamName.objects.all().order_by('name'), empty_label="any stream", required=False)
     area = forms.ModelChoiceField(Group.objects.filter(type="area", state="active").order_by('name'), empty_label="any area", required=False)
     ad = forms.ChoiceField(choices=(), required=False)
@@ -143,6 +149,8 @@ class SearchForm(forms.Form):
         for k in ('author','group', 'area', 'ad'):
             if k != q['by']:
                 q[k] = ""
+        if q['by'] != 'group':
+            q['include_material_references'] = False
         if q['by'] != 'state':
             q['state'] = q['substate'] = None
         if q['by'] != 'irtfstate':
@@ -279,7 +287,18 @@ def retrieve_search_results(form, all_types=False):
             ).values("document_id"))
         )
     elif by == "group":
-        docs = docs.filter(group__acronym__iexact=query["group"])
+        owned = Q(group__acronym__iexact=query["group"])
+        if query["include_material_references"]:
+            # Keep the many-valued list relation inside an IN subquery so a
+            # document owned and/or referenced several times still appears once.
+            referenced = eligible_reference_materials(Document.objects.filter(
+                communitylist__group__acronym__iexact=query["group"],
+                communitylist__group__type_id="wg",
+                communitylist__person__isnull=True,
+            ))
+            docs = docs.filter(owned | Q(pk__in=referenced.values("pk")))
+        else:
+            docs = docs.filter(owned)
     elif by == "area":
         docs = docs.filter(Q(group__type="wg", group__parent=query["area"]) |
                            Q(group=query["area"]))
@@ -363,13 +382,18 @@ def search(request):
         # never cached at all. It also meant a cached result carried the sort order it
         # was first computed with, since 'sort' is not part of the key.
         cache_key = _search_cache_key(form)
-        cached_pks = cache.get(cache_key)
+        # Explicit references can be added, removed, or become ineligible.
+        # Recompute this opt-in scope rather than serving stale memberships.
+        # Ordinary ownership-based searches retain their existing cache path.
+        use_cache = not form.cleaned_data["include_material_references"]
+        cached_pks = cache.get(cache_key) if use_cache else None
         if cached_pks is None:
             results = retrieve_search_results(form)
             results, meta = prepare_document_table(request, results, get_params)
-            cache.set(  # for settings.CACHE_MIDDLEWARE_SECONDS
-                cache_key, [doc.pk for doc in results]
-            )
+            if use_cache:
+                cache.set(  # for settings.CACHE_MIDDLEWARE_SECONDS
+                    cache_key, [doc.pk for doc in results]
+                )
             log(f"Search results computed for {get_params}")
         else:
             # Same ordering as retrieve_search_results, so a hit hands

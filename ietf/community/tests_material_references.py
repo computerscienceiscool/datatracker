@@ -1,8 +1,12 @@
 """Group material references: lookup, submission, and permission boundaries."""
 
 import datetime
+from html import unescape
+import re
+from unittest.mock import patch
 
 from django.conf import settings
+from django.core.cache import cache
 from django.test import Client
 from django.urls import reverse
 from django.utils.html import escape
@@ -11,6 +15,7 @@ from ietf.community.forms import AddDocumentsForm, AddReferencedMaterialsForm
 from ietf.community.models import CommunityList
 from ietf.doc.factories import ProceedingsMaterialDocFactory, WgDraftFactory
 from ietf.doc.models import Document, State, StoredObject
+from ietf.doc.views_search import SearchForm, retrieve_search_results, _search_cache_key
 from ietf.group.factories import GroupFactory, RoleFactory
 from ietf.group.models import Group
 from ietf.meeting.factories import MeetingFactory, SessionFactory
@@ -67,6 +72,7 @@ class MaterialReferenceTests(TestCase):
 
     def setUp(self):
         super().setUp()
+        cache.clear()
         self.url = reverse("ietf.community.views.manage_list", kwargs={"acronym": self.recipient.acronym})
         self.lookup = reverse("ietf.community.views.search_materials")
 
@@ -319,3 +325,122 @@ class MaterialReferenceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.shared.title)
         self.assertContains(response, "No owning group assigned")
+
+    def material_search(self, **overrides):
+        query = {
+            "name": "T158", "by": "group", "group": self.recipient.acronym,
+            "doctypes": ["slides", "minutes"],
+        }
+        query.update(overrides)
+        response = Client().get(reverse("ietf.doc.views_search.search"), query)
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def search_ids(self, **overrides):
+        return [doc.pk for doc in self.material_search(**overrides).context["docs"]]
+
+    def test_group_search_remains_owner_only_by_default(self):
+        self.post(self.manager_client(), [self.shared])
+        self.assertEqual(self.search_ids(), [])
+        self.assertEqual(self.search_ids(include_material_references="false"), [])
+        self.assertEqual(set(self.search_ids(group=self.owner.acronym)), {self.shared.pk, self.control.pk, self.minutes.pk, self.deleted.pk, self.archived.pk})
+
+    def test_opt_in_search_finds_same_record_from_each_recipient_and_globally_once(self):
+        self.post(self.manager_client(), [self.shared])
+        other_list = CommunityList.objects.create(group=self.other)
+        other_list.added_docs.add(self.shared)
+        for group in (self.recipient, self.other):
+            with self.subTest(group=group.acronym):
+                self.assertEqual(self.search_ids(group=group.acronym.upper(), include_material_references="on"), [self.shared.pk])
+        self.assertEqual(self.search_ids(by="", group="", name=self.shared.title), [self.shared.pk])
+
+    def test_search_owned_and_referenced_union_does_not_duplicate_records(self):
+        clist = CommunityList.objects.create(group=self.owner)
+        clist.added_docs.add(self.shared)
+        ids = self.search_ids(group=self.owner.acronym, include_material_references="on", name=self.shared.title)
+        self.assertEqual(ids, [self.shared.pk])
+
+    def test_reference_search_ignores_personal_rules_foreign_lists_and_ineligible_materials(self):
+        clist = CommunityList.objects.create(group=self.recipient)
+        clist.added_docs.add(self.shared, self.minutes, self.deleted, self.archived, self.draft)
+        clist.searchrule_set.create(rule_type="group", group=self.owner, state=State.objects.get(type_id="draft", slug="active"))
+        CommunityList.objects.create(person=self.manager).added_docs.add(self.control)
+        CommunityList.objects.create(group=self.other).added_docs.add(self.control)
+        ids = self.search_ids(include_material_references="on", activedrafts="on")
+        self.assertEqual(set(ids), {self.shared.pk, self.minutes.pk})
+
+    def test_reference_search_preserves_title_and_type_filters(self):
+        self.post(self.manager_client(), [self.shared, self.minutes])
+        self.assertEqual(self.search_ids(include_material_references="on", doctypes=["minutes"]), [self.minutes.pk])
+        self.assertEqual(self.search_ids(include_material_references="on", doctypes=["slides"]), [self.shared.pk])
+        self.assertEqual(self.search_ids(include_material_references="on", name="does-not-exist"), [])
+        self.assertEqual(self.search_ids(include_material_references="on", doctypes=[]), [])
+
+    def test_reference_search_does_not_expand_unsupported_or_combined_group_filters(self):
+        for kind in ("area", "team"):
+            group = GroupFactory(acronym="t158-search-" + kind, type_id=kind, parent=None)
+            CommunityList.objects.create(group=group).added_docs.add(self.shared)
+            self.assertEqual(self.search_ids(group=group.acronym, include_material_references="on"), [])
+        for value in ("unknown-t158", self.recipient.acronym + "," + self.other.acronym):
+            self.assertEqual(self.search_ids(group=value, include_material_references="on"), [])
+
+    def test_reference_option_is_ignored_without_a_group_filter(self):
+        for query in (
+            {"by": "", "group": self.recipient.acronym},
+            {"by": "group", "group": ""},
+            {"by": "area", "area": self.owner.parent_id},
+        ):
+            with self.subTest(query=query):
+                response = self.material_search(include_material_references="on", **query)
+                self.assertFalse(response.context["form"].cleaned_data["include_material_references"])
+
+    def test_reference_search_recomputes_add_remove_and_deleted_membership(self):
+        query = {"include_material_references": "on"}
+        self.assertEqual(self.search_ids(**query), [])
+        manager = self.manager_client()
+        self.post(manager, [self.shared])
+        self.assertEqual(self.search_ids(**query), [self.shared.pk])
+        manager.post(self.url, {"action": "remove_document", "document": str(self.shared.pk)})
+        self.assertEqual(self.search_ids(**query), [])
+        self.post(manager, [self.shared])
+        self.shared.set_state(State.objects.get(type_id="slides", slug="deleted"))
+        self.assertEqual(self.search_ids(**query), [])
+
+    def test_reference_scope_bypasses_cache_but_default_search_retains_it(self):
+        self.post(self.manager_client(), [self.shared])
+        with patch("ietf.doc.views_search.retrieve_search_results", wraps=retrieve_search_results) as retrieve:
+            for _ in range(2):
+                self.assertEqual(self.search_ids(), [])
+            self.assertEqual(retrieve.call_count, 1)
+            for _ in range(2):
+                self.assertEqual(self.search_ids(include_material_references="on"), [self.shared.pk])
+            self.assertEqual(retrieve.call_count, 3)
+
+    def test_reference_option_has_distinct_cache_key(self):
+        common = {"by": "group", "group": self.recipient.acronym, "doctypes": ["slides"]}
+        default = SearchForm(common)
+        inclusive = SearchForm({**common, "include_material_references": "on"})
+        self.assertTrue(default.is_valid(), default.errors)
+        self.assertTrue(inclusive.is_valid(), inclusive.errors)
+        self.assertNotEqual(_search_cache_key(default), _search_cache_key(inclusive))
+
+    def test_related_material_search_link_selects_material_types_and_scope(self):
+        self.post(self.manager_client(), [self.shared])
+        page = self.recipient_documents()
+        link = re.search(r'href="([^\"]+include_material_references=on)"', page.content.decode()).group(1)
+        response = Client().get(unescape(link))
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].cleaned_data["include_material_references"])
+        self.assertEqual({kind.pk for kind in response.context["form"].cleaned_data["doctypes"]}, {"slides", "minutes"})
+        self.assertEqual([doc.pk for doc in response.context["docs"]], [self.shared.pk])
+        self.assertContains(response, "Include materials explicitly referenced by this WG")
+        self.assertNotContains(response, self.control.title)
+
+    def test_reference_search_keeps_multivalued_lists_out_of_outer_query(self):
+        form = SearchForm({"by": "group", "group": self.recipient.acronym, "doctypes": ["slides"], "include_material_references": "on"})
+        self.assertTrue(form.is_valid(), form.errors)
+        queryset = retrieve_search_results(form)
+        sql = str(queryset.query)
+        outer_from = sql[sql.index(" FROM "):sql.index(" WHERE ")]
+        self.assertNotIn("community_communitylist", outer_from)
+        self.assertFalse(queryset.query.distinct)

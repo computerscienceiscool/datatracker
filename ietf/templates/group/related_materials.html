@@ -1,6 +1,7 @@
 <section id="related-materials" aria-labelledby="related-materials-heading">
     <h2 id="related-materials-heading">Related materials</h2>
     <p>Referenced by this group. Owning groups maintain the original records.</p>
+    <p><a href="{% url 'ietf.doc.views_search.search' %}?by=group&amp;group={{ group.acronym|urlencode }}&amp;doctypes=slides&amp;doctypes=minutes&amp;include_material_references=on">Search this WG's owned and referenced slides and minutes</a></p>
     <table id="related-materials-table" class="table table-sm table-striped">
         <caption class="visually-hidden">Materials referenced by {{ group.name }}</caption>
         <thead>

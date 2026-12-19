@@ -1,6 +1,7 @@
 # T158 material-reference prototype checkpoint
 
-Status: selection/reference and recipient display tested in isolation; not deployed.
+Status: selection/reference, recipient display, and optional reference search
+tested in isolation; not deployed.
 Updated December 19, 2026. The original December 18 shutdown checkpoint was
 work in progress with runtime tests pending.
 
@@ -9,8 +10,9 @@ group-list add action, and management-page owner/revision display. Initial scope
 is working-group recipients. Existing document records and their owning groups
 are retained.
 
-Validation: 27 Django request/form tests passed in a disposable PostgreSQL
-database. Coverage includes authenticated lookup, eligible/ineligible IDs,
+Validation: 47 tests passed in a disposable PostgreSQL database: 39 prototype
+request/form tests plus 8 existing search regressions. Coverage includes
+authenticated lookup, eligible/ineligible IDs,
 mixed batches, deleted/archived slides, WG managers and non-managers,
 Secretariat, CSRF and Origin enforcement, repeated adds, removal, unchanged
 document/session/storage counts, and no grant of owner-session management.
@@ -29,6 +31,22 @@ automatic draft tracking, own-group duplication, current revision metadata,
 reference removal, HTML escaping, and records without an owning group.
 The revision test updates record metadata; it is not an upload/download test.
 
+Search now offers an explicit `include_material_references` checkbox for the
+WG filter. Default search remains owner-only. Opting in adds explicitly
+referenced active slides/minutes to the existing ownership query, while keeping
+title/type filters. References are matched in a primary-key subquery so a
+document appears once. Personal lists and automatic draft rules do not extend
+this scope. The Related materials section links to a search with both material
+types and this option selected. Comma-separated groups and Area/Team recipient
+references are not enabled.
+
+Reference-inclusive searches bypass the ID cache so adds, removals, and lifecycle
+changes are reflected on the next request. Ordinary searches keep caching.
+This is a prototype correctness choice; large-data performance is unmeasured.
+Twelve added tests cover search behavior, cache boundaries, exclusions, and the
+group-to-search link. Eight existing tests cover the ordinary search, author,
+RFC, duplicate-row, SQL-join, cache-key, query-count, and cached-order paths.
+
 Testing exposed and corrected eligibility handling: slide and minutes lifecycle
 states use their own type IDs, not the generic proceedings-material state.
 The tests now use the states set by the normal upload code.
@@ -37,8 +55,8 @@ Remaining boundaries:
 
 - Check the management template and autocomplete response in a browser.
 - Review transaction/locking behavior when creating a group's first list.
-- Add an explicit recipient-reference search option in a later slice. Search
-  still uses the original ownership filter.
+- Review the optional search UI in a browser; no browser scripts were executed.
+- Decide whether combined-group search and recipient labels are required.
 - Check the Related materials table in a browser and evaluate large lists.
 - Test the full normal revision-upload workflow before claiming file propagation.
 
@@ -67,5 +85,5 @@ excludes slides from selection lookup, while its inherited form cleaner accepts
 an existing slide ID. The new materials field explicitly checks submitted types
 and states. This does not change or fully test the legacy submission workflow.
 
-Next: implement and test optional recipient-reference search inclusion in
-isolation before considering deployment.
+Next: test the normal revision-upload/download workflow in isolation, keeping
+storage deduplication and browser review as separate checks before deployment.

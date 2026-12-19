@@ -29,6 +29,18 @@ try:
     from ietf.utils.test_data import make_immutable_base_data
     make_immutable_base_data()
     suite = unittest.defaultTestLoader.loadTestsFromName("ietf.community.tests_material_references")
+    results["prototype_test_count"] = suite.countTestCases()
+    regression_methods = [
+        "test_search", "test_search_became_rfc", "test_search_by_author",
+        "test_search_results_are_not_duplicated",
+        "test_search_does_not_join_multivalued_relations", "test_search_cache_key",
+        "test_search_query_count_does_not_grow_with_results",
+        "test_search_cache_hit_preserves_row_order",
+    ]
+    results["existing_search_regressions"] = regression_methods
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromNames([
+        "ietf.doc.tests.SearchTests." + name for name in regression_methods
+    ]))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     results.update(tests_run=result.testsRun, failures=[str(t) for t, _ in result.failures], errors=[str(t) for t, _ in result.errors], successful=result.wasSuccessful())
 

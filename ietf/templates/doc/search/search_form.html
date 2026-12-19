@@ -90,6 +90,15 @@
                         </div>
                         <div class="col-sm-8">{{ form.group|add_class:"form-control" }}</div>
                     </div>
+                    <div class="row mb-3">
+                        <div class="offset-sm-4 col-sm-8">
+                            <div class="form-check">
+                                {{ form.include_material_references|add_class:"form-check-input"|attr:"aria-describedby:material-reference-search-help" }}
+                                <label class="form-check-label" for="{{ form.include_material_references.id_for_label }}">{{ form.include_material_references.label }}</label>
+                            </div>
+                            <div id="material-reference-search-help" class="form-text">{{ form.include_material_references.help_text }}</div>
+                        </div>
+                    </div>
                     <div class="row mb-3 search_field">
                         <div class="col-sm-4">
                             <div class="form-check">
