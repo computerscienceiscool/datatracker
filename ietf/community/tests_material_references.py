@@ -5,6 +5,7 @@ import datetime
 from django.conf import settings
 from django.test import Client
 from django.urls import reverse
+from django.utils.html import escape
 
 from ietf.community.forms import AddDocumentsForm, AddReferencedMaterialsForm
 from ietf.community.models import CommunityList
@@ -213,3 +214,108 @@ class MaterialReferenceTests(TestCase):
             path = reverse("ietf.community.views.manage_list", kwargs={"acronym": group.acronym})
             self.assertNotContains(secretary.get(path), 'id="add_materials"')
             self.assertEqual(secretary.post(path, {"action": "add_materials", "materials": [str(self.shared.pk)]}).status_code, 403)
+
+    def recipient_documents(self):
+        return Client().get(reverse("ietf.group.views.group_documents", kwargs={"acronym": self.recipient.acronym}))
+
+    def test_related_materials_empty_state_preserves_existing_message(self):
+        response = self.recipient_documents()
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="related-materials"')
+        self.assertContains(response, "No documents match your query.")
+
+    def test_recipient_reader_sees_shared_material_and_owner_without_control(self):
+        self.post(self.manager_client(), [self.shared])
+        response = self.recipient_documents()
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="related-materials"')
+        self.assertContains(response, self.shared.title)
+        self.assertContains(response, self.owner.name)
+        self.assertContains(response, "Revision")
+        self.assertNotContains(response, self.control.title)
+        self.assertNotContains(response, "No documents match your query.")
+        self.assertEqual([doc.pk for doc in response.context["related_materials"]], [self.shared.pk])
+        detail = reverse("ietf.doc.views_doc.document_main", kwargs={"name": self.shared.name})
+        self.assertContains(response, 'href="' + detail + '"')
+        self.assertEqual(Client().get(detail).status_code, 200)
+        self.assertFalse(Session.objects.filter(group=self.recipient).exists())
+
+    def test_related_materials_include_minutes_and_hide_ineligible_records(self):
+        clist = CommunityList.objects.create(group=self.recipient)
+        clist.added_docs.add(self.shared, self.minutes, self.deleted, self.archived, self.draft)
+        response = self.recipient_documents()
+        self.assertEqual(response.status_code, 200)
+        ids = {doc.pk for doc in response.context["related_materials"]}
+        self.assertEqual(ids, {self.shared.pk, self.minutes.pk})
+        self.assertContains(response, self.shared.title)
+        self.assertContains(response, self.minutes.title)
+        self.assertNotContains(response, self.deleted.title)
+        self.assertNotContains(response, self.archived.title)
+        self.assertIn(self.draft.pk, [doc.pk for doc in response.context["docs_related"]])
+
+    def test_personal_references_do_not_appear_on_group_page(self):
+        personal = CommunityList.objects.create(person=self.manager)
+        personal.added_docs.add(self.control)
+        self.post(self.manager_client(), [self.shared])
+        response = self.recipient_documents()
+        self.assertEqual([doc.pk for doc in response.context["related_materials"]], [self.shared.pk])
+        self.assertNotContains(response, self.control.title)
+
+    def test_automatic_draft_tracking_remains_separate(self):
+        clist = CommunityList.objects.create(group=self.recipient)
+        clist.searchrule_set.create(rule_type="group", group=self.owner, state=State.objects.get(type_id="draft", slug="active"))
+        response = self.recipient_documents()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.draft.pk, [doc.pk for doc in response.context["docs_related"]])
+        self.assertFalse(response.context["related_materials"].exists())
+        self.assertNotContains(response, 'id="related-materials"')
+
+    def test_owned_material_is_not_duplicated_in_related_section(self):
+        clist = CommunityList.objects.create(group=self.owner)
+        clist.added_docs.add(self.shared)
+        path = reverse("ietf.group.views.group_documents", kwargs={"acronym": self.owner.acronym})
+        response = Client().get(path)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.shared.pk, [doc.pk for doc in response.context["docs"]])
+        self.assertFalse(response.context["related_materials"].exists())
+        self.assertNotContains(response, 'id="related-materials"')
+
+    def test_related_display_reads_current_record_revision(self):
+        self.post(self.manager_client(), [self.shared])
+        before_count = Document.objects.count()
+        self.shared._has_an_event_so_saving_is_allowed = True
+        self.shared.title = "T158 Revised Shared Presentation"
+        self.shared.rev = "01"
+        self.shared.save()
+        response = self.recipient_documents()
+        self.assertContains(response, self.shared.title)
+        document = response.context["related_materials"].get()
+        self.assertEqual((document.pk, document.rev, document.group_id), (self.shared.pk, "01", self.owner.pk))
+        self.assertEqual(Document.objects.count(), before_count)
+
+    def test_removed_reference_disappears_from_related_display(self):
+        client = self.manager_client()
+        self.post(client, [self.shared])
+        client.post(self.url, {"action": "remove_document", "document": str(self.shared.pk)})
+        response = self.recipient_documents()
+        self.assertNotContains(response, 'id="related-materials"')
+        self.assertTrue(Document.objects.filter(pk=self.shared.pk).exists())
+
+    def test_related_title_is_html_escaped(self):
+        self.shared._has_an_event_so_saving_is_allowed = True
+        self.shared.title = '<img src=x onerror="alert(1)"> T158'
+        self.shared.save()
+        self.post(self.manager_client(), [self.shared])
+        response = self.recipient_documents()
+        self.assertContains(response, escape(self.shared.title))
+        self.assertNotContains(response, self.shared.title)
+
+    def test_related_material_can_have_no_owning_group(self):
+        self.shared._has_an_event_so_saving_is_allowed = True
+        self.shared.group = None
+        self.shared.save()
+        self.post(self.manager_client(), [self.shared])
+        response = self.recipient_documents()
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.shared.title)
+        self.assertContains(response, "No owning group assigned")

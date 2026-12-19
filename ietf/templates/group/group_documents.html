@@ -4,11 +4,16 @@
 {% block group_subtitle %}Documents{% endblock %}
 {% block group_content %}
     {% origin %}
+    {% if docs or docs_related or not related_materials %}
     {% if docs_related %}
         {% include "doc/search/search_results.html" with skip_no_matches_warning=True start_table=True end_table=False %}
     {% else %}
         {% include "doc/search/search_results.html" with start_table=True end_table=False %}
     {% endif %}
     {% include "doc/search/search_results.html" with docs=docs_related meta=meta_related skip_no_matches_warning=True start_table=False end_table=True %}
+    {% endif %}
+    {% if related_materials %}
+        {% include "group/related_materials.html" %}
+    {% endif %}
     {% include "community/list_menu.html" %}
 {% endblock %}

@@ -513,6 +513,9 @@ def group_documents(request, acronym, group_type=None):
 
     docs, meta, docs_related, meta_related = prepare_group_documents(request, group, clist)
 
+    from ietf.community.materials import explicitly_referenced_materials
+    related_materials = explicitly_referenced_materials(clist, group)
+
     subscribed = request.user.is_authenticated and EmailSubscription.objects.filter(community_list=clist, email__person__user=request.user)
 
     context = construct_group_menu_context(request, group, "documents", group_type, {
@@ -520,6 +523,7 @@ def group_documents(request, acronym, group_type=None):
                 'meta': meta,
                 'docs_related': docs_related,
                 'meta_related': meta_related,
+                'related_materials': related_materials,
                 'subscribed': subscribed,
                 'clist': clist,
                 })

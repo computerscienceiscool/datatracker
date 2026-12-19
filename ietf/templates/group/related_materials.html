@@ -1,0 +1,31 @@
+<section id="related-materials" aria-labelledby="related-materials-heading">
+    <h2 id="related-materials-heading">Related materials</h2>
+    <p>Referenced by this group. Owning groups maintain the original records.</p>
+    <table id="related-materials-table" class="table table-sm table-striped">
+        <caption class="visually-hidden">Materials referenced by {{ group.name }}</caption>
+        <thead>
+            <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Type</th>
+                <th scope="col">Owning group</th>
+                <th scope="col">Revision</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for material in related_materials %}
+                <tr>
+                    <td><a href="{% url 'ietf.doc.views_doc.document_main' name=material.name %}">{{ material.title }}</a></td>
+                    <td>{{ material.type.name }}</td>
+                    <td>
+                        {% if material.group %}
+                            <a href="{{ material.group.about_url }}">{{ material.group.name }}</a>
+                        {% else %}
+                            No owning group assigned
+                        {% endif %}
+                    </td>
+                    <td>{{ material.rev|default:"—" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
