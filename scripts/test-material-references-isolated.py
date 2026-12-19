@@ -28,7 +28,10 @@ try:
     call_command("loaddata", "names", verbosity=0)
     from ietf.utils.test_data import make_immutable_base_data
     make_immutable_base_data()
-    suite = unittest.defaultTestLoader.loadTestsFromName("ietf.community.tests_material_references")
+    suite = unittest.defaultTestLoader.loadTestsFromNames([
+        "ietf.community.tests_material_references",
+        "ietf.community.tests_material_revision_uploads",
+    ])
     results["prototype_test_count"] = suite.countTestCases()
     regression_methods = [
         "test_search", "test_search_became_rfc", "test_search_by_author",
@@ -43,6 +46,8 @@ try:
     ]))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     results.update(tests_run=result.testsRun, failures=[str(t) for t, _ in result.failures], errors=[str(t) for t, _ in result.errors], successful=result.wasSuccessful())
+    from ietf.community.tests_material_revision_uploads import REVISION_SCENARIOS
+    results["revision_scenarios"] = REVISION_SCENARIOS
 
     # Observe the legacy path separately from the prototype's acceptance tests.
     from ietf.community.forms import AddDocumentsForm

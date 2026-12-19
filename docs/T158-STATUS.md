@@ -10,7 +10,7 @@ group-list add action, and management-page owner/revision display. Initial scope
 is working-group recipients. Existing document records and their owning groups
 are retained.
 
-Validation: 47 tests passed in a disposable PostgreSQL database: 39 prototype
+Validation: 49 tests passed in a disposable PostgreSQL database: 41 prototype
 request/form tests plus 8 existing search regressions. Coverage includes
 authenticated lookup, eligible/ineligible IDs,
 mixed batches, deleted/archived slides, WG managers and non-managers,
@@ -30,6 +30,8 @@ unrelated-deck control, minutes, lifecycle exclusions, personal-list isolation,
 automatic draft tracking, own-group duplication, current revision metadata,
 reference removal, HTML escaping, and records without an owning group.
 The revision test updates record metadata; it is not an upload/download test.
+That earlier metadata test is now supplemented by two normal-upload integration
+tests in `ietf/community/tests_material_revision_uploads.py`.
 
 Search now offers an explicit `include_material_references` checkbox for the
 WG filter. Default search remains owner-only. Opting in adds explicitly
@@ -47,6 +49,30 @@ Twelve added tests cover search behavior, cache boundaries, exclusions, and the
 group-to-search link. Eight existing tests cover the ordinary search, author,
 RFC, duplicate-row, SQL-join, cache-key, query-count, and cached-order paths.
 
+## Normal PDF revision scenarios
+
+An owner WG chair uploads an initial shared PDF and an unrelated control PDF
+through the existing slide form route with CSRF enforcement. Two recipient WGs
+reference the shared record without extra sessions, documents, or stored files.
+The owner then uploads a second PDF through the named document's revision route.
+The same record reaches 01; both recipient pages and searches show that record
+and revised title, and the original detail URL now links to the new PDF. The
+00 detail snapshot still links to the exact old bytes. Both downloads return
+HTTP 200 with application/pdf; filesystem and isolated blob-database bytes match the
+uploads. The control remains at 00. Revision events record 00 and 01.
+
+A recipient WG chair can propose a revision in this future unscheduled test
+session, but submitting `approved=on` does not publish it. The server creates a
+pending SlideSubmission, keeps the published record at 00, and serves its old
+PDF unchanged. Approval of that proposal is not exercised.
+
+These scenarios use temporary AGENDA_PATH directories, the disposable database
+for blob storage, disabled blob replication, and the project's blocked external
+requests/locmem email test setup. No upload, revision, storage, or download helper
+is mocked. This slice adds tests and documentation only, not application code.
+It does not prove production-backend deduplication, MinIO replication, browser
+behavior, minutes revision behavior, or a team-approved MCP publication policy.
+
 Testing exposed and corrected eligibility handling: slide and minutes lifecycle
 states use their own type IDs, not the generic proceedings-material state.
 The tests now use the states set by the normal upload code.
@@ -58,7 +84,9 @@ Remaining boundaries:
 - Review the optional search UI in a browser; no browser scripts were executed.
 - Decide whether combined-group search and recipient labels are required.
 - Check the Related materials table in a browser and evaluate large lists.
-- Test the full normal revision-upload workflow before claiming file propagation.
+- Expand revision coverage to other formats, recipient/session arrangements, or
+  pending-proposal approval if required; two PDF scenarios are verified above.
+- Inspect duplicate-byte storage separately from reference and revision behavior.
 
 The live demonstration checkout, homepage, hierarchy, and database were not
 changed by this prototype work. The code lives on a separate branch/checkout.
@@ -85,5 +113,5 @@ excludes slides from selection lookup, while its inherited form cleaner accepts
 an existing slide ID. The new materials field explicitly checks submitted types
 and states. This does not change or fully test the legacy submission workflow.
 
-Next: test the normal revision-upload/download workflow in isolation, keeping
-storage deduplication and browser review as separate checks before deployment.
+Next: investigate duplicate-byte storage separately; browser review and team
+workflow decisions remain open before deployment.
