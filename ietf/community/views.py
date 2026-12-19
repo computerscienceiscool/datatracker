@@ -7,7 +7,9 @@ import datetime
 import json
 import uuid
 
-from django.http import HttpResponse, HttpResponseRedirect, Http404
+from django.http import HttpResponse, HttpResponseRedirect, Http404, JsonResponse
+from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
@@ -20,9 +22,11 @@ from ietf.community.forms import (
     SearchRuleTypeForm,
     SearchRuleForm,
     AddDocumentsForm,
+    AddReferencedMaterialsForm,
     SubscriptionForm,
 )
 from ietf.community.utils import can_manage_community_list
+from ietf.community.materials import eligible_reference_materials
 from ietf.community.utils import (
     docs_tracked_by_community_list,
     docs_matching_community_list_rule,
@@ -110,6 +114,31 @@ def manage_list(request, email_or_name=None, acronym=None):
 
     action = request.POST.get("action")
 
+    # Initial scope: working-group recipients; personal lists are unchanged.
+    supports_materials = clist.group_id is not None and clist.group.type_id == "wg"
+    material_form = AddReferencedMaterialsForm(
+        request.POST if request.method == "POST" and action == "add_materials" else None
+    ) if supports_materials else None
+    if request.method == "POST" and action == "add_materials":
+        if not supports_materials:
+            permission_denied(request, "Material references are not enabled for this list type.")
+        if material_form.is_valid():
+            ids = list(material_form.cleaned_data["materials"].values_list("pk", flat=True))
+            with transaction.atomic():
+                # Serialize creation by this action when the group has no list yet.
+                Group.objects.select_for_update().get(pk=clist.group_id)
+                documents = eligible_reference_materials(
+                    Document.objects.filter(pk__in=ids)
+                ).select_for_update()
+                if documents.count() != len(ids):
+                    material_form.add_error("materials", "Some selected materials are no longer available.")
+                else:
+                    clist = CommunityList.objects.filter(group=clist.group, person__isnull=True).first() or clist
+                    if clist.pk is None:
+                        clist.save()
+                    clist.added_docs.add(*documents)
+                    return HttpResponseRedirect(request.path)
+
     if request.method == "POST" and action == "add_documents":
         add_doc_form = AddDocumentsForm(request.POST)
         if add_doc_form.is_valid():
@@ -175,7 +204,7 @@ def manage_list(request, email_or_name=None, acronym=None):
 
     all_forms = [
         f
-        for f in [rule_type_form, rule_form, add_doc_form, *empty_rule_forms.values()]
+        for f in [rule_type_form, rule_form, add_doc_form, material_form, *empty_rule_forms.values()]
         if f is not None
     ]
     return render(
@@ -185,16 +214,33 @@ def manage_list(request, email_or_name=None, acronym=None):
             "clist": clist,
             "rules": rules,
             "individually_added": (
-                clist.added_docs.all() if clist.pk is not None else []
+                clist.added_docs.select_related("group", "type") if clist.pk is not None else []
             ),
             "rule_type_form": rule_type_form,
             "rule_form": rule_form,
             "empty_rule_forms": empty_rule_forms,
             "total_count": total_count,
             "add_doc_form": add_doc_form,
+            "material_form": material_form,
             "all_forms": all_forms,
         },
     )
+
+
+@login_required
+def search_materials(request):
+    """Select existing active slides/minutes without widening draft lookup."""
+    terms = request.GET.get("q", "").split()
+    documents = Document.objects.none()
+    if terms:
+        documents = eligible_reference_materials(Document.objects.all())
+        for term in terms:
+            documents = documents.filter(
+                Q(name__icontains=term) | Q(title__icontains=term)
+            )
+        documents = documents.select_related("group", "type").order_by("name")[:20]
+    field = AddReferencedMaterialsForm().fields["materials"]
+    return JsonResponse(field.make_select2_data(documents), safe=False)
 
 
 @login_required

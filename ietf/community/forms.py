@@ -11,9 +11,54 @@ from ietf.community.models import SearchRule, EmailSubscription
 from ietf.doc.fields import SearchableDocumentsField
 from ietf.person.models import Person
 from ietf.person.fields import SearchablePersonField
+from django.urls import reverse
+from django.utils.html import escape
+from ietf.community.materials import eligible_reference_materials
 
 class AddDocumentsForm(forms.Form):
     documents = SearchableDocumentsField(label="Add Internet-Drafts to track", doc_type="draft")
+
+
+class ReferencedMaterialsField(SearchableDocumentsField):
+    """Use the same type/state restriction for lookup and submitted IDs."""
+
+    def doc_type_filter(self, queryset):
+        return eligible_reference_materials(queryset)
+
+    def clean(self, values):
+        documents = super().clean(values)
+        if documents is None or not documents.exists():
+            raise forms.ValidationError("Select at least one slide or minutes document.")
+        eligible = self.doc_type_filter(documents)
+        if eligible.count() != documents.count():
+            raise forms.ValidationError("Select active slides or minutes only.")
+        return eligible.select_related("group", "type")
+
+    def ajax_url(self):
+        return reverse("ietf.community.views.search_materials")
+
+    def make_select2_data(self, documents):
+        return [
+            {
+                "id": document.pk,
+                "url": reverse(
+                    "ietf.doc.views_doc.document_main", kwargs={"name": document.name}
+                ),
+                "text": escape(
+                    "%s [%s] — %s"
+                    % (
+                        document.title,
+                        document.type.name,
+                        document.group.name if document.group else "No owning group assigned",
+                    )
+                ),
+            }
+            for document in documents
+        ] if documents is not None else []
+
+
+class AddReferencedMaterialsForm(forms.Form):
+    materials = ReferencedMaterialsField(label="Reference existing material")
 
 class SearchRuleTypeForm(forms.Form):
     rule_type = forms.ChoiceField(choices=[('', '--------------')] + SearchRule.RULE_TYPES)

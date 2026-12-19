@@ -35,7 +35,14 @@
             <tbody>
                 {% for d in individually_added %}
                     <tr>
-                        <td>{{ d.name }}</td>
+                        <td>
+                            {% if d.type_id == "slides" or d.type_id == "minutes" %}
+                                <a href="{% url 'ietf.doc.views_doc.document_main' name=d.name %}">{{ d.title }}</a>
+                                <div class="small text-body-secondary">{{ d.type.name }} · Owning group: {{ d.group.name|default:"Unassigned" }} · Revision {{ d.rev }}</div>
+                            {% else %}
+                                {{ d.name }}
+                            {% endif %}
+                        </td>
                         <td>
                             <form method="post" id="remove_document_{{ d.pk }}">
                                 {% csrf_token %}
@@ -72,6 +79,15 @@
         {% bootstrap_field add_doc_form.documents show_label=False %}
         {% bootstrap_button button_type="submit" name="action" value="add_documents" content="Add documents" %}
     </form>
+    {% if material_form %}
+        <h2>Related materials</h2>
+        <p>Reference an existing public presentation or minutes document. Its owning group and meeting stay the same.</p>
+        <form method="post" id="add_materials">
+            {% csrf_token %}
+            {% bootstrap_field material_form.materials %}
+            {% bootstrap_button button_type="submit" name="action" value="add_materials" content="Reference material" %}
+        </form>
+    {% endif %}
     <h2>Search rules</h2>
     <p>
         You can track documents with a search rule. When a document fulfills the search criteria, it will automatically show up in the list.

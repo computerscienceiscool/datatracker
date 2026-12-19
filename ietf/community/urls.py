@@ -4,6 +4,7 @@ from ietf.community import views
 from ietf.utils.urls import url
 
 urlpatterns = [
+    url(r'^materials/search/$', views.search_materials),
     url(r'^personal/(?P<email_or_name>[^/]+)/$', views.view_list),
     url(r'^personal/(?P<email_or_name>[^/]+)/manage/$', views.manage_list),
     url(r'^personal/(?P<email_or_name>[^/]+)/trackdocument/(?P<name>[^/]+)/$', views.track_document),
