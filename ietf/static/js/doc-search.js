@@ -12,7 +12,7 @@ $(document)
                     .find("input,select")
                     .not("input[name=by]")
                     .each(function () {
-                        if (String.prototype.trim(this.value)) {
+                        if (this.value.trim()) {
                             advanced = true;
                         }
                     });

@@ -1,7 +1,7 @@
 # T158 material-reference prototype checkpoint
 
 Status: selection/reference, recipient display, and optional reference search
-tested in isolation; not deployed.
+tested in isolation, followed by a nine-step real-browser walkthrough; not deployed.
 Updated December 19, 2026. The original December 18 shutdown checkpoint was
 work in progress with runtime tests pending.
 
@@ -10,7 +10,7 @@ group-list add action, and management-page owner/revision display. Initial scope
 is working-group recipients. Existing document records and their owning groups
 are retained.
 
-Validation: 50 tests passed in a disposable PostgreSQL database: 42 prototype
+Framework checkpoint: 50 tests passed in a disposable PostgreSQL database: 42 prototype
 request/form tests plus 8 existing search regressions. Coverage includes
 authenticated lookup, eligible/ineligible IDs,
 mixed batches, deleted/archived slides, WG managers and non-managers,
@@ -95,13 +95,45 @@ Testing exposed and corrected eligibility handling: slide and minutes lifecycle
 states use their own type IDs, not the generic proceedings-material state.
 The tests now use the states set by the normal upload code.
 
+## Real-browser checkpoint
+
+A fresh disposable instance passed nine headless Chrome walkthrough steps with
+JavaScript enabled: actual owner/recipient logins, two PDF form uploads, Select2
+selection and reference forms for two WGs, anonymous related-materials pages,
+Bootstrap search criteria and opt-in scope toggles, a revision-01 form upload,
+updated recipient links, and current/old PDF link clicks. No JavaScript errors
+or local HTTP errors were recorded. External fonts/opaque browser requests were
+blocked deliberately. The server, database, and temporary meeting files were
+disposed after the run.
+
+The initial browser run exposed a real search-control bug in doc-search.js:
+String.prototype.trim(this.value) trims the empty prototype string, ignoring
+the field value. Consequently the top Search button stayed disabled when the
+name was empty even though a WG was selected. Changing it to this.value.trim()
+fixed the behavior in the final fresh browser run. The browser script asserts
+that button's enabled state before submitting a group-only search.
+
+The corrected script was served directly from a temporary static overlay and
+its served hash matched the checkout. Other assets came from an existing build
+read-only. A production asset rebuild was not tested. Chrome exposed its inline
+PDF-viewer HTML to automation, so the harness verifies the link click/status
+and checks exact PDF bytes separately with its browser-context HTTP client.
+
+Reproduction helpers: ietf/settings_t158_browser.py (explicit opt-in required),
+scripts/run-material-reference-browser-server.py, and
+scripts/check-material-reference-browser.cjs. Temporary account credentials
+belong only in the private run manifest, never in committed evidence.
+The nine browser steps are separate from the earlier 50 framework tests; the
+framework suite was not rerun for this JavaScript-only application fix.
+
 Remaining boundaries:
 
-- Check the management template and autocomplete response in a browser.
+- JJ/team review of labels, owner/recipient roles, and the demonstrated flow.
 - Review transaction/locking behavior when creating a group's first list.
-- Review the optional search UI in a browser; no browser scripts were executed.
+- Other browsers, viewport sizes, production asset build, and external Vesta
+  login/CSRF remain outside the completed isolated Chrome walkthrough.
 - Decide whether combined-group search and recipient labels are required.
-- Check the Related materials table in a browser and evaluate large lists.
+- Evaluate large lists; the browser fixture contains only two decks.
 - Expand revision coverage to other formats, recipient/session arrangements, or
   pending-proposal approval if required; two PDF scenarios are verified above.
 - Measure physical-backend deduplication only if needed; logical separate-upload
@@ -132,5 +164,5 @@ excludes slides from selection lookup, while its inherited form cleaner accepts
 an existing slide ID. The new materials field explicitly checks submitted types
 and states. This does not change or fully test the legacy submission workflow.
 
-Next: review the shared-reference versus independent-upload workflow in an
-isolated browser demo; team workflow decisions remain open before deployment.
+Next: review a concise findings/decisions handoff with JJ and Steve; team
+workflow decisions remain open before deployment.
