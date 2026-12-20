@@ -28,7 +28,7 @@ from ietf.group.utils import groups_managed_by
 from ietf.meeting.models import (Session, Meeting, Schedule, COUNTRIES, TIMEZONES, TimeSlot, Room,
     Constraint, ResourceAssociation)
 from ietf.meeting.helpers import get_next_interim_number, make_materials_directories
-from ietf.meeting.helpers import is_interim_meeting_approved, get_next_agenda_name
+from ietf.meeting.helpers import is_interim_meeting_approved, get_next_agenda_name, can_preapprove_interim_for_group
 from ietf.message.models import Message
 from ietf.name.models import TimeSlotTypeName, SessionPurposeName, TimerangeName, ConstraintName, DocTypeName
 from ietf.person.fields import SearchablePersonsField
@@ -204,8 +204,13 @@ class InterimMeetingModelForm(forms.ModelForm):
     def clean(self):
         super(InterimMeetingModelForm, self).clean()
         cleaned_data = self.cleaned_data
-        if not cleaned_data.get('group'):
+        group = cleaned_data.get('group')
+        if not group:
             raise forms.ValidationError("You must select a group")
+        # Existing requests use the separate approval workflow; this guard is
+        # for the preapproval flag consumed during request creation.
+        if not self.is_edit and cleaned_data.get('approved') and not can_preapprove_interim_for_group(group, self.user):
+            self.add_error('approved', "You do not have permission to preapprove a meeting for this group.")
 
         return self.cleaned_data
 

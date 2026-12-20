@@ -818,18 +818,29 @@ def can_approve_interim_request(meeting, user):
         return False
     if has_role(user, 'Secretariat'):
         return True
-    person = get_person_for_user(user)
     session = meeting.session_set.first()
     if not session:
         return False
-    group = session.group
-    if group.type.slug in ['wg','ag']:
-        if group.parent.role_set.filter(name='ad', person=person) or group.role_set.filter(name='ad', person=person):
-            return True
-    if group.type.slug in ['rg','rag'] and group.parent.role_set.filter(name='chair', person=person):
+    return can_preapprove_interim_for_group(session.group, user)
+
+
+def can_preapprove_interim_for_group(group, user):
+    """Check approval authority before a request has a saved Meeting or Session."""
+    if not user or isinstance(user, AnonymousUser):
+        return False
+    if has_role(user, 'Secretariat'):
         return True
-    if group.type.slug == 'program':
-        if person.role_set.filter(group__acronym='iab', name='member'):
+    person = get_person_for_user(user)
+    if group.type_id in ['wg', 'ag']:
+        if group.role_set.filter(name='ad', person=person).exists():
+            return True
+        if group.parent_id and group.parent.role_set.filter(name='ad', person=person).exists():
+            return True
+    if group.type_id in ['rg', 'rag']:
+        if group.parent_id and group.parent.role_set.filter(name='chair', person=person).exists():
+            return True
+    if group.type_id == 'program':
+        if person.role_set.filter(group__acronym='iab', name='member').exists():
             return True
     return False
 
