@@ -221,6 +221,43 @@ class MaterialReferenceTests(TestCase):
             self.assertNotContains(secretary.get(path), 'id="add_materials"')
             self.assertEqual(secretary.post(path, {"action": "add_materials", "materials": [str(self.shared.pk)]}).status_code, 403)
 
+    def test_area_and_team_local_manager_permissions(self):
+        from ietf.community.utils import can_manage_community_list
+        from ietf.group.utils import can_manage_group
+
+        for kind, role, expected in (("area", "ad", True), ("team", "chair", False)):
+            with self.subTest(kind=kind):
+                group = GroupFactory(type_id=kind, acronym="t158-permission-" + kind, parent=None)
+                person = PersonFactory()
+                RoleFactory(group=group, person=person, name_id=role)
+                clist = CommunityList.objects.create(group=group)
+                self.assertTrue(can_manage_group(person.user, group))
+                self.assertEqual(can_manage_community_list(person.user, clist), expected)
+                path = reverse("ietf.community.views.manage_list", kwargs={"acronym": group.acronym})
+                client = self.manager_client(person)
+                self.assertEqual(client.get(path).status_code, 200 if expected else 403)
+                self.assertEqual(client.post(path, {"action": "add_materials", "materials": [str(self.shared.pk)]}).status_code, 403)
+                self.assertFalse(clist.added_docs.exists())
+
+    def test_area_and_team_document_feature_gate_and_search_mismatch(self):
+        # Toggle type-wide features only inside the disposable transaction.
+        for kind in ("area", "team"):
+            with self.subTest(kind=kind):
+                group = GroupFactory(type_id=kind, acronym="t158-display-" + kind, parent=None)
+                clist = CommunityList.objects.create(group=group)
+                clist.added_docs.add(self.shared)
+                path = reverse("ietf.group.views.group_documents", kwargs={"acronym": group.acronym})
+                features = group.features
+                features.has_documents = False
+                features.save(update_fields=["has_documents"])
+                self.assertEqual(Client().get(path).status_code, 404)
+                features.has_documents = True
+                features.save(update_fields=["has_documents"])
+                response = Client().get(path)
+                self.assertContains(response, self.shared.title)
+                self.assertNotContains(response, self.control.title)
+                self.assertEqual(self.search_ids(group=group.acronym, include_material_references="on"), [])
+
     def recipient_documents(self):
         return Client().get(reverse("ietf.group.views.group_documents", kwargs={"acronym": self.recipient.acronym}))
 
