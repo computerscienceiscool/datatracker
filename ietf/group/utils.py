@@ -279,6 +279,9 @@ def construct_group_menu_context(request, group, selected, group_type, others):
     # menu entries
     entries = []
     entries.append(("About", urlreverse("ietf.group.views.group_about", kwargs=kwargs)))
+    from ietf.community.mcp_index import has_mcp_reader_index
+    if has_mcp_reader_index(group):
+        entries.append(("MCP index", urlreverse("ietf.community.views.mcp_reader_index", kwargs=kwargs)))
     from ietf.community.materials import supports_material_references, can_manage_material_references
     if supports_material_references(group):
         entries.append(("Related materials", urlreverse("ietf.community.views.related_materials", kwargs=kwargs)))

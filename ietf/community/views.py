@@ -252,6 +252,23 @@ def render_material_references(request, group, clist, form=None):
 
 
 @require_safe
+def mcp_reader_index(request, acronym, group_type=None):
+    from ietf.community.mcp_index import load_mcp_reader_index, McpIndexConfigurationError
+    from ietf.group.utils import get_group_or_404, construct_group_menu_context
+
+    group = get_group_or_404(acronym, group_type)
+    try:
+        catalog = load_mcp_reader_index(group)
+    except McpIndexConfigurationError:
+        context = construct_group_menu_context(request, group, "mcp index", group_type, {"index_unavailable": True})
+        return render(request, "group/mcp_reader_index.html", context, status=503)
+    if catalog is None:
+        raise Http404
+    context = construct_group_menu_context(request, group, "mcp index", group_type, {"catalog": catalog})
+    return render(request, "group/mcp_reader_index.html", context)
+
+
+@require_safe
 def related_materials(request, acronym, group_type=None):
     group, clist = material_reference_context(request, acronym, group_type)
     return render_material_references(request, group, clist)

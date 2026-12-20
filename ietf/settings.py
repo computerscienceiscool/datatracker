@@ -1034,6 +1034,10 @@ IDSUBMIT_MAX_DAILY_SUBMISSIONS = 1000
 IDSUBMIT_MAX_DAILY_SUBMISSIONS_SIZE = 2000 # in MB
 
 
+# Experimental read-only MCP meeting-record catalogs. No allocation or approval.
+# {group_acronym: [{"number": supplied_integer, "document": canonical_doc_name}]}
+MCP_READER_INDEXES = {}
+
 # === Meeting Related Settings =================================================
 
 MEETING_MATERIALS_SERVE_LOCALLY = True

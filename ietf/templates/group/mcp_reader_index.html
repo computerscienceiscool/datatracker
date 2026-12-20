@@ -1,0 +1,33 @@
+{% extends "group/group_base.html" %}
+{% block group_subtitle %}MCP reader index{% endblock %}
+{% block group_content %}
+<section id="mcp-reader-index" aria-labelledby="mcp-reader-index-heading">
+    <h2 id="mcp-reader-index-heading">MCP reader index <span class="badge text-bg-secondary">Prototype</span></h2>
+    <p>Selected meeting records, with supplied identifiers and current revisions. Listing does not indicate approval.</p>
+    {% if index_unavailable %}
+        <p role="alert">This index is temporarily unavailable.</p>
+    {% else %}
+        {% if catalog.unavailable_count %}<p role="status">Some selected entries are unavailable.</p>{% endif %}
+        {% if catalog.duplicate_numbers %}<p role="alert">Some supplied identifiers repeat. Entries are shown separately.</p>{% endif %}
+        {% if catalog.rows %}
+            <table id="mcp-reader-index-table" class="table table-sm table-striped">
+                <caption class="visually-hidden">Selected MCP meeting records for {{ group.name }}</caption>
+                <thead><tr><th scope="col">Supplied identifier</th><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Owning group</th><th scope="col">Current revision</th></tr></thead>
+                <tbody>
+                    {% for row in catalog.rows %}
+                        <tr>
+                            <td>MCP {{ row.number }}</td>
+                            <td><a href="{% url 'ietf.doc.views_doc.document_main' name=row.document.name %}">{{ row.document.title }}</a></td>
+                            <td>{{ row.document.type.name }}</td>
+                            <td>{% if row.document.group %}<a href="{{ row.document.group.about_url }}">{{ row.document.group.name }}</a>{% else %}Not assigned{% endif %}</td>
+                            <td>{{ row.document.rev|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No meeting records are listed.</p>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}
