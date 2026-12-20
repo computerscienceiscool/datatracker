@@ -12,6 +12,8 @@ from ietf.utils.urls import url
 # These are not used externally, only in include statements further down:
 info_detail_urls = [
     url(r'^$', views.group_home),
+    url(r'^related-materials/$', community_views.related_materials),
+    url(r'^related-materials/manage/$', community_views.manage_material_references),
     url(r'^documents/txt/$', views.group_documents_txt),
     url(r'^documents/$', views.group_documents),
     url(r'^documents/manage/$', community_views.manage_list),

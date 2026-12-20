@@ -84,7 +84,7 @@ async function reference(page, destination) {
   await page.locator('#add_materials .select2-selection').waitFor();
   await page.locator('#add_materials .select2-selection').click();
   await page.locator('.select2-container--open .select2-search__field').fill('JJ Shared');
-  const option = page.locator('.select2-results__option--selectable').filter({ hasText: 'JJ Shared Presentation' });
+  const option = page.locator('.select2-results__option--selectable').filter({ hasText: /JJ (Revised )?Shared Presentation/ });
   await option.waitFor();
   assert.match(await option.innerText(), /JJ Demo Owner/);
   await option.click();
@@ -92,7 +92,7 @@ async function reference(page, destination) {
     page.waitForEvent('load'),
     page.locator('#add_materials button[type=submit]').click(),
   ]);
-  assert.match(await page.locator('#content').innerText(), /JJ Shared Presentation/);
+  assert.match(await page.locator('#content').innerText(), /JJ (Revised )?Shared Presentation/);
 }
 
 async function screenshot(page, name) {
@@ -120,7 +120,7 @@ async function openCriteria(page) {
 }
 
 async function searchSubmit(page) {
-  assert.equal(await page.locator('#search_form button[type=submit]').first().isEnabled(), true, 'Top Search button must be enabled for a nonempty WG filter even with a blank title');
+  assert.equal(await page.locator('#search_form button[type=submit]').first().isEnabled(), true, 'Top Search button must be enabled for a nonempty group filter even with a blank title');
   await Promise.all([page.waitForEvent('load'), page.locator('#search_form button[type=submit]').first().click()]);
 }
 
@@ -177,7 +177,20 @@ async function pdfThroughLink(page, detailPath, expectedFile) {
       return { shared_name: shared.name, control_name: control.name };
     });
     await step('Recipient manager signs in through the real login form', async () => { await signIn(manager, manifest.accounts.manager, manifest.recipient_manage_paths[0]); });
-    await step('Select2 autocomplete and reference forms work for two recipient WGs', async () => {
+    if (manifest.typed_recipients) await step('Area Team and WG navigation and empty-state pages work before references', async () => {
+      for (let i = 0; i < manifest.recipient_document_paths.length; i++) {
+        await reader.goto(origin + manifest.recipient_document_paths[i]);
+        assert.match(await reader.locator('#content').innerText(), /No materials have been referenced/);
+        assert.equal(await reader.getByRole('link', { name: 'Manage material references', exact: true }).count(), 0);
+        const about = '/group/' + manifest.recipient_groups[i] + '/about/';
+        await manager.goto(origin + about);
+        await Promise.all([manager.waitForURL(url => url.pathname === manifest.recipient_document_paths[i]), manager.getByRole('link', { name: 'Related materials', exact: true }).click()]);
+        assert.equal(new URL(manager.url()).pathname, manifest.recipient_document_paths[i]);
+        await manager.getByRole('link', { name: 'Manage material references', exact: true }).waitFor();
+      }
+      return { recipient_types: manifest.recipient_types };
+    });
+    await step('Select2 autocomplete and reference forms work for recipient groups', async () => {
       for (const destination of manifest.recipient_manage_paths) await reference(manager, destination);
       await screenshot(manager, '01-reference-management.png');
     });
@@ -187,7 +200,7 @@ async function pdfThroughLink(page, detailPath, expectedFile) {
       await screenshot(reader, '02-recipient-original.png');
     });
     await step('Search link, Bootstrap criteria, and optional recipient scope work with JavaScript', async () => {
-      await reader.getByRole('link', { name: "Search this WG's owned and referenced slides and minutes" }).click();
+      await reader.getByRole('link', { name: "Search this group's owned and referenced slides and minutes" }).click();
       await reader.waitForLoadState('load');
       const servedSearch = await reader.request.get(origin + '/static/ietf/js/doc-search.js');
       report.search_asset_sha256 = hash(await servedSearch.body());
@@ -211,11 +224,20 @@ async function pdfThroughLink(page, detailPath, expectedFile) {
       assert.ok((await reader.locator('#content').innerText()).includes('JJ Shared Presentation'));
       await screenshot(reader, '03-recipient-search.png');
     });
+    if (manifest.typed_recipients) await step('All three recipient types find the record through their own search links', async () => {
+      for (const destination of manifest.recipient_document_paths) {
+        await reader.goto(origin + destination);
+        await reader.getByRole('link', { name: "Search this group's owned and referenced slides and minutes" }).click();
+        await reader.waitForLoadState('load');
+        assert.match(await reader.locator('#content').innerText(), /JJ Shared Presentation/);
+        assert.ok(!(await reader.locator('#content').innerText()).includes('JJ Owner Only'));
+      }
+    });
     await step('Owner submits revision 01 through the visible revision form', async () => {
       const result = await upload(owner, manifest.revision_path_template.replace('T158_DOCUMENT_NAME', shared.name), 'JJ Revised Shared Presentation', 'shared-01.pdf');
       assert.equal(result.name, shared.name); assert.equal(result.rev, '01');
     });
-    await step('Both recipient groups retain their links and display revision 01', async () => {
+    await step('All recipient groups retain their links and display revision 01', async () => {
       for (const destination of manifest.recipient_document_paths) assert.equal(await recipient(reader, destination, 'JJ Revised Shared Presentation', '01'), detail);
       await screenshot(reader, '04-recipient-revised.png');
     });
@@ -228,6 +250,16 @@ async function pdfThroughLink(page, detailPath, expectedFile) {
       await screenshot(reader, '05-old-revision-detail.png');
       const old = await pdfThroughLink(reader, new URL(reader.url()).pathname, 'shared-00.pdf');
       return { current, old };
+    });
+    if (manifest.typed_recipients) await step('Curators remove references without removing other recipients or the PDF', async () => {
+      for (let i = 0; i < manifest.recipient_manage_paths.length; i++) {
+        await manager.goto(origin + manifest.recipient_manage_paths[i]);
+        await Promise.all([manager.waitForEvent('load'), manager.getByRole('button', { name: 'Remove reference to JJ Revised Shared Presentation', exact: true }).click()]);
+        await reader.goto(origin + manifest.recipient_document_paths[i]);
+        assert.match(await reader.locator('#content').innerText(), /No materials have been referenced/);
+        if (i + 1 < manifest.recipient_document_paths.length) await recipient(reader, manifest.recipient_document_paths[i + 1], 'JJ Revised Shared Presentation', '01');
+      }
+      return { current_pdf_after_removals: await pdfThroughLink(reader, detail, 'shared-01.pdf') };
     });
     assert.deepEqual(report.javascript_errors, [], 'Browser JavaScript errors occurred');
     assert.deepEqual(report.local_http_errors, [], 'Local HTTP errors occurred');

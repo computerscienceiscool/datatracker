@@ -8,6 +8,7 @@ import json
 import uuid
 
 from django.http import HttpResponse, HttpResponseRedirect, Http404, JsonResponse
+from django.views.decorators.http import require_safe, require_http_methods
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
@@ -225,6 +226,79 @@ def manage_list(request, email_or_name=None, acronym=None):
             "all_forms": all_forms,
         },
     )
+
+
+def material_reference_context(request, acronym, group_type=None):
+    from ietf.group.utils import get_group_or_404
+    from ietf.community.materials import supports_material_references
+
+    group = get_group_or_404(acronym, group_type)
+    if not supports_material_references(group):
+        raise Http404
+    clist = CommunityList.objects.filter(group=group, person__isnull=True).first() or CommunityList(group=group)
+    return group, clist
+
+
+def render_material_references(request, group, clist, form=None):
+    from ietf.group.utils import construct_group_menu_context
+    from ietf.community.materials import explicitly_referenced_materials, can_manage_material_references
+
+    context = construct_group_menu_context(request, group, "related materials", None, {
+        "related_materials": explicitly_referenced_materials(clist, group),
+        "can_curate_materials": can_manage_material_references(request.user, group),
+        "material_form": form,
+    })
+    return render(request, "group/material_references.html", context)
+
+
+@require_safe
+def related_materials(request, acronym, group_type=None):
+    group, clist = material_reference_context(request, acronym, group_type)
+    return render_material_references(request, group, clist)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def manage_material_references(request, acronym, group_type=None):
+    from ietf.community.materials import can_manage_material_references
+
+    group, clist = material_reference_context(request, acronym, group_type)
+    if not can_manage_material_references(request.user, group):
+        permission_denied(request, "You do not have permission to curate these material references")
+    form = AddReferencedMaterialsForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "add_materials":
+            if form.is_valid():
+                ids = list(form.cleaned_data["materials"].values_list("pk", flat=True))
+                with transaction.atomic():
+                    Group.objects.select_for_update().get(pk=group.pk)
+                    documents = eligible_reference_materials(Document.objects.filter(pk__in=ids)).select_for_update()
+                    if documents.count() != len(ids) or documents.filter(group=group).exists():
+                        form.add_error("materials", "Select active materials belonging to another group.")
+                    else:
+                        clist = CommunityList.objects.filter(group=group, person__isnull=True).first() or clist
+                        if clist.pk is None:
+                            clist.save()
+                        clist.added_docs.add(*documents)
+                        return HttpResponseRedirect(request.path)
+        elif action == "remove_material":
+            try:
+                document_id = int(request.POST.get("document", ""))
+            except (ValueError, TypeError):
+                return HttpResponse(status=400)
+            with transaction.atomic():
+                Group.objects.select_for_update().get(pk=group.pk)
+                clist = CommunityList.objects.filter(group=group, person__isnull=True).first()
+                if clist is None:
+                    raise Http404
+                # Permit removal of stale references, but never drafts/rules/own records.
+                document = get_object_or_404(clist.added_docs.filter(type_id__in=("slides", "minutes")).exclude(group=group), pk=document_id)
+                clist.added_docs.remove(document)
+            return HttpResponseRedirect(request.path)
+        else:
+            return HttpResponse(status=400)
+    return render_material_references(request, group, clist, form)
 
 
 @login_required

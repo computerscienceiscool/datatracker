@@ -26,3 +26,28 @@ def explicitly_referenced_materials(clist, group):
         .select_related("group", "type")
         .order_by("title", "name")
     )
+
+
+# Experimental recipient scope, shared by navigation, curation and search.
+MATERIAL_REFERENCE_GROUP_TYPES = ("area", "team", "wg")
+
+
+def supports_material_references(group):
+    return group.type_id in MATERIAL_REFERENCE_GROUP_TYPES
+
+
+def can_manage_material_references(user, group):
+    """Curate references only; does not grant draft or publication authority."""
+    from ietf.group.models import Role
+    from ietf.ietfauth.utils import has_role
+
+    if not user or not user.is_authenticated or not supports_material_references(group):
+        return False
+    if has_role(user, "Secretariat"):
+        return True
+    roles = {
+        "area": ("ad",),
+        "team": ("chair", "delegate"),
+        "wg": group.features.groupman_roles,
+    }[group.type_id]
+    return Role.objects.filter(group=group, person__user=user, name_id__in=roles).exists()

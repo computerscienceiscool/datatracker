@@ -67,7 +67,7 @@ from ietf.doc.utils import (
     augment_events_with_revision,
     needed_ballot_positions,
 )
-from ietf.community.materials import eligible_reference_materials
+from ietf.community.materials import eligible_reference_materials, MATERIAL_REFERENCE_GROUP_TYPES
 from ietf.group.models import Group
 from ietf.idindex.index import active_drafts_index_by_group
 from ietf.name.models import DocTagName, DocTypeName, StreamName
@@ -91,8 +91,8 @@ class SearchForm(forms.Form):
     group = forms.CharField(required=False)
     include_material_references = forms.BooleanField(
         required=False,
-        label="Include materials explicitly referenced by this WG",
-        help_text="Applies only to the WG filter. Select Slides and/or Minutes above.",
+        label="Include materials explicitly referenced by this group",
+        help_text="Applies only to the group filter. Select Slides and/or Minutes above.",
     )
     stream = forms.ModelChoiceField(StreamName.objects.all().order_by('name'), empty_label="any stream", required=False)
     area = forms.ModelChoiceField(Group.objects.filter(type="area", state="active").order_by('name'), empty_label="any area", required=False)
@@ -293,7 +293,7 @@ def retrieve_search_results(form, all_types=False):
             # document owned and/or referenced several times still appears once.
             referenced = eligible_reference_materials(Document.objects.filter(
                 communitylist__group__acronym__iexact=query["group"],
-                communitylist__group__type_id="wg",
+                communitylist__group__type_id__in=MATERIAL_REFERENCE_GROUP_TYPES,
                 communitylist__person__isnull=True,
             ))
             docs = docs.filter(owned | Q(pk__in=referenced.values("pk")))

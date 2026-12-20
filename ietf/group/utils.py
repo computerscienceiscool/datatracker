@@ -279,6 +279,9 @@ def construct_group_menu_context(request, group, selected, group_type, others):
     # menu entries
     entries = []
     entries.append(("About", urlreverse("ietf.group.views.group_about", kwargs=kwargs)))
+    from ietf.community.materials import supports_material_references, can_manage_material_references
+    if supports_material_references(group):
+        entries.append(("Related materials", urlreverse("ietf.community.views.related_materials", kwargs=kwargs)))
     if group.features.has_documents:
         entries.append(("Documents", urlreverse("ietf.group.views.group_documents", kwargs=kwargs)))
     if group.features.has_nonsession_materials and get_group_materials(group).exists():
@@ -305,6 +308,9 @@ def construct_group_menu_context(request, group, selected, group_type, others):
 
     # actions
     actions = []
+
+    if can_manage_material_references(request.user, group):
+        actions.append(("Manage material references", urlreverse("ietf.community.views.manage_material_references", kwargs=kwargs)))
 
     can_manage = can_manage_group(request.user, group)
     can_edit_group = False              # we'll set this further down

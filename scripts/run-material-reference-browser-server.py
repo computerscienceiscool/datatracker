@@ -47,6 +47,9 @@ try:
         area = Group.objects.get(acronym="farfut")
         owner = GroupFactory(acronym="jj-demo-owner", name="JJ Demo Owner", parent=area)
         recipients = [GroupFactory(acronym="jj-demo-a", name="JJ Demo Recipient A", parent=area), GroupFactory(acronym="jj-demo-b", name="JJ Demo Recipient B", parent=area)]
+        typed_recipients = os.environ.get("T158_BROWSER_TYPED_RECIPIENTS") == "1"
+        if typed_recipients:
+            recipients = [GroupFactory(acronym="jj-demo-" + kind, name="JJ Demo " + kind.title(), type_id=kind, parent=None) for kind in ("area", "team", "wg")]
         accounts = {}
         for key, groups in (("owner", [owner]), ("manager", recipients)):
             username = f"jj.browser.{key}@example.test"
@@ -55,7 +58,7 @@ try:
             person.user.set_password(password)
             person.user.save()
             for group in groups:
-                RoleFactory(group=group, person=person, name_id="chair")
+                RoleFactory(group=group, person=person, name_id="ad" if group.type_id == "area" else "chair")
             accounts[key] = {"username": username, "password": password}
         future = date_today(datetime.UTC) + datetime.timedelta(days=30)
         meeting = MeetingFactory(number=f"interim-{future.year}-jj-browser-01", type_id="interim", date=future, city="Virtual", venue_name="JJ isolated browser demo", group_conflicts=[])
@@ -71,6 +74,11 @@ try:
             "recipient_document_paths": [reverse("ietf.group.views.group_documents", kwargs={"acronym": group.acronym}) for group in recipients],
             "login_path": reverse("ietf.ietfauth.views.login"),
         }
+        manifest["typed_recipients"] = typed_recipients
+        manifest["recipient_types"] = [group.type_id for group in recipients]
+        if typed_recipients:
+            manifest["recipient_manage_paths"] = [reverse("ietf.community.views.manage_material_references", kwargs={"acronym": group.acronym}) for group in recipients]
+            manifest["recipient_document_paths"] = [reverse("ietf.community.views.related_materials", kwargs={"acronym": group.acronym}) for group in recipients]
         manifest_path = run_dir / "manifest.json"
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
         manifest_path.chmod(0o600)
