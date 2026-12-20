@@ -48,6 +48,7 @@ from django.forms.models import modelform_factory, inlineformset_factory
 from django.template import TemplateDoesNotExist
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.utils.cache import patch_vary_headers
 from django.utils.encoding import force_str
 from django.utils.functional import SimpleLazyObject
 from django.views.decorators.cache import cache_page
@@ -475,6 +476,9 @@ def materials_document(request, document, num=None, ext=None):
 
         response = HttpResponse(bytes, content_type=content_type)
         response["Content-Disposition"] = f'inline; filename="{filename.name}"'
+        if suffix == ".md":
+            # The page cache must distinguish rendered HTML from raw Markdown.
+            patch_vary_headers(response, ("Accept",))
         if stored_html:
             # An uploaded HTML file is cleaned when it is saved. This also stops
             # scripts in a file that was saved before that cleaning existed.

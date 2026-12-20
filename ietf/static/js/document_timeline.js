@@ -259,6 +259,10 @@ $(window)
     .on({
         resize: function () {
             var g = $("#doc-timeline svg");
+            // Resize can fire before the asynchronous history has drawn a chart.
+            if (!Array.isArray(data) || data.length === 0 || g.length === 0) {
+                return;
+            }
             g.remove();
             width = $("#doc-timeline")
                 .width();
