@@ -35,6 +35,7 @@
 import debug    # pyflakes: ignore
 
 from django import template
+from django.conf import settings
 from django.template.loader import render_to_string
 from django.db import models
 
@@ -55,19 +56,35 @@ parents = Group.objects.filter(
     | models.Q(type="irtf", acronym="irtf")
     | models.Q(acronym="iab")
     | models.Q(acronym="ietfadminllc")
-    | models.Q(acronym="rfceditor"),
-    state="active",
+    | models.Q(acronym="rfceditor")
+    | models.Q(type="rg", parent__isnull=True),
+    state__in=["active", "proposed"],
 ).order_by("type__order", "type_id", "acronym")
+
+
+def _configured_menu_parents(groups):
+    """Scope demo menus to configured roots without deleting other records."""
+    roots = set(getattr(settings, "DATATRACKER_DEMO_ROOTS", ()))
+    roots.update(getattr(settings, "DATATRACKER_DEMO_ARCHIVES", ()))
+    if not roots:
+        return groups
+    selected = [group for group in groups if group.acronym in roots]
+    selected_ids = {group.pk for group in selected}
+    return [group for group in selected if group.parent_id not in selected_ids]
 
 
 @register.simple_tag
 def wg_menu(flavor):
-    for p in parents:
+    menu_parents = _configured_menu_parents(list(parents.all()))
+    for p in menu_parents:
         p.short_name = parent_short_names.get(p.acronym) or p.name
         if p.short_name.endswith(" Area"):
             p.short_name = p.short_name[: -len(" Area")]
 
-        if p.type_id == "area":
+        p.menu_is_leaf = p.type_id == "rg" and p.parent_id is None
+        if p.menu_is_leaf or p.state_id == "proposed":
+            p.menu_url = p.about_url()
+        elif p.type_id == "area":
             p.menu_url = "/wg/#" + p.acronym.upper()
         elif p.acronym == "irtf":
             p.menu_url = "/rg/"
@@ -79,5 +96,5 @@ def wg_menu(flavor):
             p.menu_url = "/rfcedtyp/"
 
     return render_to_string(
-        "base/menu_wg.html", {"parents": parents, "flavor": flavor}
+        "base/menu_wg.html", {"parents": menu_parents, "flavor": flavor}
     )

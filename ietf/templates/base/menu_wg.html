@@ -5,10 +5,14 @@
     {% if p.acronym == "iab" %}
         <li><a class="dropdown-item" href="{% url "ietf.group.views.group_about" acronym="iesg" %}">IESG</a></li>
     {% endif%}
+    {% if p.menu_is_leaf %}
+        <li><a class="dropdown-item" href="{{ p.menu_url }}">{{ p.short_name }}{% if p.state_id == "proposed" %} (proposed){% endif %}</a></li>
+    {% else %}
     <li class="dropend group-menu group-parent-{{ p.id }}">
         <a class="dropdown-item dropdown-toggle {% if flavor != 'top' %}text-wrap{% endif %}"
            href="{{ p.menu_url }}">
-            {{ p.short_name }}
+            {{ p.short_name }}{% if p.state_id == "proposed" %} (proposed){% endif %}
         </a>
     </li>
+    {% endif %}
 {% endfor %}
