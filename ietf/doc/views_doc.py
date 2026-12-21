@@ -40,6 +40,7 @@ import os
 import re
 
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from celery.result import AsyncResult
 from django.core.cache import caches
@@ -95,6 +96,19 @@ from ietf.utils.response import permission_denied
 from ietf.utils.text import maybe_split
 from ietf.utils.timezone import date_today
 from ietf.utils.unicodenormalize import normalize_for_sorting
+
+def _material_browser_url(url):
+    """Use the visitor's current host when this instance serves meeting files."""
+    if settings.MEETING_MATERIALS_SERVE_LOCALLY:
+        parsed = urlsplit(url)
+        if (
+            parsed.scheme in ("", "http", "https")
+            and parsed.path.startswith("/meeting/")
+            and "/materials/" in parsed.path
+        ):
+            return urlunsplit(("", "", parsed.path, parsed.query, parsed.fragment))
+    return url
+
 
 def render_document_top(request, doc, tab, name):
     tabs = []
@@ -914,7 +928,7 @@ def document_main(request, name, rev=None, document_html=False):
                 content = markdown.markdown(doc.text_or_error())
                 content_is_html = True
                 t = "markdown"
-            other_types.append((t, url))
+            other_types.append((t, _material_browser_url(url)))
 
         # determine whether uploads are allowed
         can_upload = can_manage_material and not snapshot

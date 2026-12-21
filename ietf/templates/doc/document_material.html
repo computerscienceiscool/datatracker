@@ -168,7 +168,7 @@
             {% else %}
                 Not available as plain text.
                 {% if other_types %}
-                    <a href="{{ other_types.0.1 }}">Download as {{ other_types.0.0.upper }}</a>.
+                    <a href="{{ other_types.0.1 }}" download>Download as {{ other_types.0.0.upper }}</a>.
                 {% endif %}
             {% endif %}
         </div>
