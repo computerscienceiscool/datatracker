@@ -40,8 +40,9 @@ def user_is_person(user, person):
 def has_role(user, role_names, *args, **kwargs):
     """Determines whether user has any of the given standard roles
     given. Role names must be a list or, in case of a single value, a
-    string."""
+    string. Supply group_id to require the matching assignment in that group."""
     extra_role_qs = kwargs.get("extra_role_qs", None)
+    group_id = kwargs.get("group_id")
     if not isinstance(role_names, (list, tuple, set)):
         role_names = [role_names]
 
@@ -58,7 +59,9 @@ def has_role(user, role_names, *args, **kwargs):
     year = kwargs.get("year", None)
     if year is not None:
         keynames.add(f"nomcomyear{year}")
-    key = frozenset(keynames)
+    # Intent: Keep scoped role results separate from results for other groups
+    # and organization-wide role checks. Source: DI-vogun.
+    key = (frozenset(keynames), group_id)
     if key not in user.roles_check_cache:
         try:
             person = user.person
@@ -176,9 +179,10 @@ def has_role(user, role_names, *args, **kwargs):
             for r in extra_role_qs:
                 filter_expr |= extra_role_qs[r]
 
-        user.roles_check_cache[key] = bool(
-            Role.objects.filter(person=person).filter(filter_expr).exists()
-        )
+        roles = Role.objects.filter(person=person).filter(filter_expr)
+        if group_id is not None:
+            roles = roles.filter(group_id=group_id)
+        user.roles_check_cache[key] = roles.exists()
 
     return user.roles_check_cache[key]
 

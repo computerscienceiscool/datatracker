@@ -6,10 +6,12 @@ from django.test import override_settings
 from django.urls import reverse as urlreverse
 
 from ietf.doc.factories import DocumentFactory
+from ietf.group.factories import GroupFactory, RoleFactory
 from ietf.meeting.factories import SessionFactory, SessionPresentationFactory
 from ietf.meeting.grid_editor import GridEditorDocument, GridEditorRemoteError, GridEditorSnapshot
 from ietf.meeting.models import GridEditorLifecycleAudit, GridEditorMinutesImport, GridEditorMinutesMapping
 from ietf.meeting.test_data import make_meeting_test_data
+from ietf.person.factories import PersonFactory
 from ietf.utils.test_utils import TestCase
 
 
@@ -115,10 +117,12 @@ class GridEditorMinutesIntegrationTests(TestCase):
         self.assertEqual(len(self.grid.create_calls), 1)
         self.assertEqual(GridEditorMinutesMapping.objects.filter(meeting_minutes=self.minutes).count(), 1)
         self.assertEqual(GridEditorMinutesImport.objects.get(meeting_minutes=self.minutes).state, "complete")
-        audit = GridEditorLifecycleAudit.objects.get(action="import", meeting_minutes=self.minutes)
-        self.assertEqual(audit.grid_editor_document_id, "grid-document-1")
-        self.assertEqual(audit.http_status, 201)
-        self.assertEqual(audit.failure_category, "")
+        for status in (201, 200):
+            audit = GridEditorLifecycleAudit.objects.get(
+                action="import", meeting_minutes=self.minutes, http_status=status,
+            )
+            self.assertEqual(audit.grid_editor_document_id, "grid-document-1")
+            self.assertEqual(audit.failure_category, "")
         create = self.grid.create_calls[0]
         self.assertEqual(create["content_format"], "markdown")
         self.assertTrue(create["idempotency_key"].startswith(f"datatracker-minutes-{self.minutes.pk}-"))
@@ -159,13 +163,25 @@ class GridEditorMinutesIntegrationTests(TestCase):
         self.assertEqual(GridEditorMinutesMapping.objects.filter(meeting_minutes=self.minutes).count(), 1)
 
     def test_unauthorized_user_cannot_import(self):
-        outsider = User.objects.create_user(username="grid-outsider", password="test-password")
+        outsider = User.objects.create_user(
+            username="grid-outsider", email="grid-outsider@example.org", password="test-password",
+        )
         self.client.force_login(outsider)
         with self._patch_import():
             response = self.client.post(self.import_url)
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(self.grid.create_calls, [])
+
+        # Intent: A matching role in another group must fail before reading
+        # minutes or creating a remote document. Source: DI-vogun.
+        RoleFactory(name_id="chair", group=GroupFactory(), person=PersonFactory(user=outsider))
+        with self.settings(GRID_EDITOR_AUTHORIZED_ROLES={"import": ("WG Chair",)}), patch(
+            "ietf.meeting.grid_editor_views._minutes_source",
+            side_effect=AssertionError("Denied import must not read minutes"),
+        ):
+            self.assertEqual(self.client.post(self.import_url).status_code, 403)
+        self.assertFalse(GridEditorMinutesImport.objects.filter(meeting_minutes=self.minutes).exists())
 
     def test_reviewed_snapshot_remains_selected_after_later_live_edits(self):
         with self._patch_import():
@@ -243,7 +259,9 @@ class GridEditorMinutesIntegrationTests(TestCase):
             grid_editor_snapshot_id="grid-snapshot-1",
             label="Reviewed",
         )
-        outsider = User.objects.create_user(username="grid-outsider", password="test-password")
+        outsider = User.objects.create_user(
+            username="grid-outsider", email="grid-outsider@example.org", password="test-password",
+        )
         self.client.force_login(outsider)
         urls = (
             ("get", urlreverse("ietf.meeting.grid_editor_views.open_minutes", kwargs={"minutes_id": self.minutes.pk})),
@@ -256,3 +274,51 @@ class GridEditorMinutesIntegrationTests(TestCase):
             with self.subTest(url=url):
                 response = getattr(self.client, method)(url)
                 self.assertEqual(response.status_code, 403)
+
+        # Intent: Bound role checks must deny a same-role outsider while
+        # preserving owning-group access to shared minutes. Source: DI-vogun.
+        RoleFactory(name_id="chair", group=GroupFactory(), person=PersonFactory(user=outsider))
+        RoleFactory(name_id="chair", group=self.session.group, person=self.secretary.person)
+        SessionPresentationFactory(
+            session=SessionFactory(group=self.session.group, meeting=self.session.meeting),
+            document=self.minutes,
+        )
+        self.grid.snapshots[snapshot.grid_editor_snapshot_id] = self.grid.live_content
+        with self.settings(GRID_EDITOR_AUTHORIZED_ROLES=dict.fromkeys(
+            ("import", "open", "list", "freeze", "export"), ("WG Chair",),
+        )):
+            for method, url in urls:
+                with self.subTest(url=url, user=outsider.username):
+                    self.assertEqual(getattr(self.client, method)(url).status_code, 403)
+            self.assertFalse(GridEditorLifecycleAudit.objects.filter(meeting_minutes=self.minutes).exists())
+
+            self.client.force_login(self.secretary)
+            with self._patch_import():
+                self.assertEqual(self.client.post(self.import_url).status_code, 200)
+                for (method, url), status in zip(urls, (302, 200, 201, 200)):
+                    with self.subTest(url=url, user=self.secretary.username):
+                        self.assertEqual(getattr(self.client, method)(url).status_code, status)
+
+        with patch(
+            "ietf.meeting.grid_editor_views._minutes_source",
+            side_effect=AssertionError("Invalid ownership must fail before reading minutes"),
+        ), patch(
+            "ietf.meeting.grid_editor_views.get_grid_editor_client",
+            side_effect=AssertionError("Invalid ownership must fail before editor access"),
+        ):
+            # Intent: Every route denies incomplete or conflicting ownership,
+            # even with Secretariat configured for the action. Source: DI-vogun.
+            for session in (
+                SessionFactory(meeting=self.session.meeting),
+                SessionFactory(group=self.session.group),
+            ):
+                presentation = SessionPresentationFactory(session=session, document=self.minutes)
+                for method, url in (("post", self.import_url), *urls):
+                    with self.subTest(url=url, session=session.pk):
+                        self.assertEqual(getattr(self.client, method)(url).status_code, 403)
+                presentation.delete()
+
+            self.minutes.presentations.all().delete()
+            for method, url in (("post", self.import_url), *urls):
+                with self.subTest(url=url, session=None):
+                    self.assertEqual(getattr(self.client, method)(url).status_code, 403)

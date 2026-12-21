@@ -50,19 +50,39 @@ def _roles_for(action):
     return tuple(roles) if isinstance(roles, (list, tuple, set)) else ()
 
 
-def _is_authorized(user, action):
+def _is_authorized(user, roles, minutes):
+    # Intent: Use the same ownership for collaborative access and source
+    # selection, including minutes shared by sessions. Source: DI-vogun.
+    presentations = minutes.presentations.all()
+    if minutes.group_id is None or not presentations:
+        return False
+    meeting_id = presentations[0].session.meeting_id
+    if any(
+        presentation.session.group_id != minutes.group_id
+        or presentation.session.meeting_id != meeting_id
+        for presentation in presentations
+    ):
+        return False
+    return (
+        "Secretariat" in roles and has_role(user, "Secretariat")
+    ) or has_role(user, roles, group_id=minutes.group_id)
+
+
+def _forbidden_if_unauthorized(request, action, minutes_id):
     roles = _roles_for(action)
-    return bool(roles) and has_role(user, roles)
-
-
-def _forbidden_if_unauthorized(request, action):
-    if _is_authorized(request.user, action):
-        return None
-    return HttpResponseForbidden("You are not authorized to use collaborative minutes.")
+    if roles and has_role(request.user, roles):
+        minutes = _minutes_document(minutes_id)
+        if _is_authorized(request.user, roles, minutes):
+            return None, minutes
+    return HttpResponseForbidden("You are not authorized to use collaborative minutes."), None
 
 
 def _minutes_document(minutes_id):
-    return get_object_or_404(Document, pk=minutes_id, type_id="minutes")
+    return get_object_or_404(
+        Document.objects.prefetch_related("presentations__session__meeting"),
+        pk=minutes_id,
+        type_id="minutes",
+    )
 
 
 def _person_for(user):
@@ -105,7 +125,7 @@ def _browser_handoff_url(mapping, user):
 
 
 def _minutes_source(document):
-    presentation = document.presentations.select_related("session__meeting").first()
+    presentation = document.presentations.first()
     if presentation is None:
         raise ValueError("Minutes must be assigned to a session before import.")
     contents = material_content(document, presentation.session.meeting)
@@ -163,10 +183,9 @@ def _audit(*, minutes, action, user, mapping=None, http_status=None,
 @login_required
 @require_POST
 def import_minutes(request, minutes_id):
-    denied = _forbidden_if_unauthorized(request, "import")
+    denied, minutes = _forbidden_if_unauthorized(request, "import", minutes_id)
     if denied:
         return denied
-    minutes = _minutes_document(minutes_id)
     try:
         content, content_format = _minutes_source(minutes)
     except ValueError as error:
@@ -247,13 +266,12 @@ def import_minutes(request, minutes_id):
 @login_required
 @require_GET
 def open_minutes(request, minutes_id):
-    denied = _forbidden_if_unauthorized(request, "open")
+    denied, minutes = _forbidden_if_unauthorized(request, "open", minutes_id)
     if denied:
         return denied
     mapping = get_object_or_404(
         GridEditorMinutesMapping,
-        meeting_minutes_id=minutes_id,
-        meeting_minutes__type_id="minutes",
+        meeting_minutes=minutes,
     )
     try:
         handoff_url = _browser_handoff_url(mapping, request.user)
@@ -282,13 +300,12 @@ def open_minutes(request, minutes_id):
 @login_required
 @require_GET
 def list_review_snapshots(request, minutes_id):
-    denied = _forbidden_if_unauthorized(request, "list")
+    denied, minutes = _forbidden_if_unauthorized(request, "list", minutes_id)
     if denied:
         return denied
     mapping = get_object_or_404(
         GridEditorMinutesMapping,
-        meeting_minutes_id=minutes_id,
-        meeting_minutes__type_id="minutes",
+        meeting_minutes=minutes,
     )
     snapshots = [
         {
@@ -312,13 +329,12 @@ def list_review_snapshots(request, minutes_id):
 @login_required
 @require_POST
 def freeze_review_snapshot(request, minutes_id):
-    denied = _forbidden_if_unauthorized(request, "freeze")
+    denied, minutes = _forbidden_if_unauthorized(request, "freeze", minutes_id)
     if denied:
         return denied
     mapping = get_object_or_404(
         GridEditorMinutesMapping,
-        meeting_minutes_id=minutes_id,
-        meeting_minutes__type_id="minutes",
+        meeting_minutes=minutes,
     )
     label = request.POST.get("label", "Reviewed minutes")[:255]
     try:
@@ -367,7 +383,7 @@ def freeze_review_snapshot(request, minutes_id):
 @login_required
 @require_GET
 def export_review_snapshot(request, minutes_id, snapshot_id):
-    denied = _forbidden_if_unauthorized(request, "export")
+    denied, minutes = _forbidden_if_unauthorized(request, "export", minutes_id)
     if denied:
         return denied
     export_format = request.GET.get("format", "markdown")
@@ -375,8 +391,7 @@ def export_review_snapshot(request, minutes_id, snapshot_id):
         return HttpResponseBadRequest("Unsupported export format.")
     mapping = get_object_or_404(
         GridEditorMinutesMapping,
-        meeting_minutes_id=minutes_id,
-        meeting_minutes__type_id="minutes",
+        meeting_minutes=minutes,
     )
     snapshot = get_object_or_404(
         GridEditorReviewSnapshot,
