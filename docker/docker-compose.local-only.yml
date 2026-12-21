@@ -1,0 +1,34 @@
+# Local-only test run (not part of Datatracker). Same as
+# docker-compose.extend.yml, but every published port listens on 127.0.0.1
+# only, so nothing is reachable from other machines on the network. The
+# *.local-only.Dockerfile copies hold pipx below 1.19 (1.19.3 breaks the build).
+services:
+    app:
+        build:
+            context: .
+            dockerfile: docker/app.local-only.Dockerfile
+        ports:
+            - '127.0.0.1:8000:8000'
+            - '127.0.0.1:3000:3000'
+        volumes:
+            - .:/workspace
+            - /workspace/.parcel-cache
+            - /workspace/__pycache__
+            - /workspace/.vite
+            - /workspace/.yarn/unplugged
+            - app-assets:/assets
+    blobstore:
+        ports:
+            - '127.0.0.1:9000:9000'
+            - '127.0.0.1:9001:9001'
+    replicator:
+        build:
+            context: .
+            dockerfile: docker/celery.local-only.Dockerfile
+    celery:
+        build:
+            context: .
+            dockerfile: docker/celery.local-only.Dockerfile
+        volumes:
+            - .:/workspace
+            - app-assets:/assets

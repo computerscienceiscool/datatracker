@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load origin %}
+{% block title %}NoMCON conferences{% endblock %}
+{% block content %}
+    {% origin %}
+    <h1>NoMCON conferences</h1>
+    <p class="text-body-secondary">Nation of Makers Convention conference records.</p>
+    <div class="list-group">
+        {% for conference in conferences %}
+            <a class="list-group-item list-group-item-action"
+               href="{% url 'nomcon-conference' num=conference.number %}">
+                <strong>NoMCON {{ conference.number }}</strong>
+                <span class="text-body-secondary">
+                    &mdash; {{ conference.date|date:"F j, Y" }} to {{ conference.end_date|date:"F j, Y" }}
+                    {% if conference.city %}&middot; {{ conference.city }}{% endif %}
+                </span>
+            </a>
+        {% empty %}
+            <p>No NoMCON conference records have been added.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

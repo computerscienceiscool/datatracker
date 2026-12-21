@@ -1,0 +1,33 @@
+<h1>{{ settings.DATATRACKER_SITE_NAME }}</h1>
+<p>People, groups, meetings, and documents for community infrastructure work.</p>
+<div class="alert alert-info"><strong>Proposed hierarchy for discussion.</strong>
+    The site name is a placeholder. Structure, responsibilities, and workflows require team consensus and buy-in.</div>
+<h2>Proposed hierarchy</h2>
+<p>Open a group to read its description, explore its records, and discuss its scope.</p>
+<ul class="fs-5">
+{% for root in demo_roots %}
+    <li class="mb-3"><a href="{{ root.about_url }}">{{ root.name }} ({{ root.acronym|upper }})</a>
+        <span class="text-body-secondary fs-6">— {{ root.type.name }}</span>
+        {% if root.demo_children %}<ul class="fs-6 mt-1">
+            {% for child in root.demo_children %}<li><a href="{{ child.about_url }}">{{ child.name }} ({{ child.acronym|upper }})</a>
+                <span class="text-body-secondary">— {{ child.type.name }}</span></li>{% endfor %}
+        </ul>{% endif %}
+    </li>
+{% endfor %}
+</ul>
+<h2>Existing public records</h2>
+<ul>
+{% for group in demo_archive_groups %}
+    <li id="archive-group-{{ group.acronym }}"><a href="{{ group.about_url }}">{{ group.name }}</a>
+        {% if group.demo_children %}<ul>
+            {% for child in group.demo_children %}<li id="archive-group-{{ child.acronym }}"><a href="{{ child.about_url }}">{{ child.name }}</a></li>{% endfor %}
+        </ul>{% endif %}
+    </li>
+{% endfor %}
+</ul>
+<h2>Capabilities to investigate</h2>
+<ul><li>Shared work across relevant groups.</li><li>Group moves, splits, mergers, and retirement with preserved history and links.</li>
+<li>Groups managing their own meetings and work.</li><li>Understandable navigation and search.</li><li>People with different roles in several groups.</li></ul>
+<p>These are investigation topics. Tentative examples can prompt questions, corrections, and useful communication.</p>
+<h2>Document search</h2>
+{% include "doc/search/search_form.html" %}

@@ -39,3 +39,6 @@ tmp/
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Private local development login details.
+docker/local-test-login.txt

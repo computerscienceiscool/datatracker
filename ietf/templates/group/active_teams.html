@@ -4,10 +4,10 @@
 {% block pagehead %}
     <link rel="stylesheet" href="{% static "ietf/css/list.css" %}">
 {% endblock %}
-{% block title %}Active teams{% endblock %}
+{% block title %}Active and proposed teams{% endblock %}
 {% block content %}
     {% origin %}
-    <h1>Active teams</h1>
+    <h1>Active and proposed teams</h1>
     <table class="table table-sm table-striped tablesorter">
         <thead>
             <tr>
@@ -29,7 +29,7 @@
                         <td>
                             <a href="{% url "ietf.group.views.group_home" acronym=group.acronym %}">{{ group.acronym }}</a>
                         </td>
-                        <td>{{ group.name }}</td>
+                        <td>{{ group.name }}{% if group.state_id == "proposed" %} <span class="badge text-bg-info">Proposed</span>{% endif %}</td>
                         <td>
                             {% for chair in group.chairs %}
                                 {% person_link chair.person %}{% if not forloop.last %},{% endif %}

@@ -92,7 +92,7 @@ from ietf.group.utils import (can_manage_all_groups_of_type,
 from ietf.ietfauth.utils import has_role, is_authorized_in_group
 from ietf.mailtrigger.utils import gather_relevant_expansions
 from ietf.meeting.helpers import get_meeting, has_pending_interim
-from ietf.meeting.models import ImportantDate, SchedTimeSessAssignment, SchedulingEvent
+from ietf.meeting.models import ImportantDate, Meeting, SchedTimeSessAssignment, SchedulingEvent
 from ietf.meeting.utils import group_sessions
 from ietf.name.models import GroupTypeName, StreamName
 from ietf.person.models import Email, Person
@@ -226,7 +226,7 @@ def active_group_types(request):
                 "adm",
             ]
         )
-        .filter(group__state="active")
+        .filter(group__state__in=["active", "proposed"])
         .order_by('order', 'name')  # default ordering ignored for "GROUP BY" queries, make it explicit
         .annotate(group_count=Count("group"))
     )
@@ -254,7 +254,7 @@ def active_teams(request):
         return (parent_type_order.get(type_id, 2), group.parent.name if group.parent else "", group.name)
 
     teams = sorted(
-        Group.objects.filter(type="team", state="active").select_related("parent"),
+        Group.objects.filter(type="team", state__in=["active", "proposed"]).select_related("parent"),
         key=team_sort_key,
     )
     for group in teams:
@@ -277,18 +277,18 @@ def active_rfced(request):
 
 
 def active_areas(request):
-        areas = Group.objects.filter(type="area", state="active").order_by("name")  
+        areas = Group.objects.filter(type="area", state__in=["active", "proposed"]).order_by("name")
         return render(request, 'group/active_areas.html', {'areas': areas })
 
 def active_wgs(request):
-    areas = Group.objects.filter(type="area", state="active").order_by("name")
+    areas = Group.objects.filter(type="area", state__in=["active", "proposed"]).order_by("name")
     for area in areas:
         # dig out information for template
         area.ads_and_pre_ads = (
             list(area.ads) + list(sorted(roles(area, "pre-ad"), key=extract_last_name))
         )
 
-        area.groups = Group.objects.filter(parent=area, type="wg", state="active").order_by("acronym")
+        area.groups = Group.objects.filter(parent=area, type="wg", state__in=["active", "proposed"]).order_by("acronym")
         area.urls = area.groupextresource_set.all().order_by("name")
         for group in area.groups:
             group.chairs = sorted(roles(group, "chair"), key=extract_last_name)
@@ -307,7 +307,7 @@ def active_rgs(request):
     irtf = Group.objects.get(acronym="irtf")
     irtf.chair = roles(irtf, "chair").first()
 
-    groups = Group.objects.filter(type="rg", state="active").order_by("acronym")
+    groups = Group.objects.filter(type="rg", state__in=["active", "proposed"]).order_by("acronym")
     for group in groups:
         group.chairs = sorted(roles(group, "chair"), key=extract_last_name)
 
@@ -500,7 +500,8 @@ def group_home(request, acronym, group_type=None):
     kwargs = dict(acronym=group.acronym)
     if group_type:
         kwargs["group_type"] = group_type
-    return HttpResponseRedirect(urlreverse(group.features.default_tab, kwargs=kwargs))
+    target = group.features.about_page if group.state_id == "proposed" else group.features.default_tab
+    return HttpResponseRedirect(urlreverse(target, kwargs=kwargs))
 
 def group_documents(request, acronym, group_type=None):
     group = get_group_or_404(acronym, group_type)
@@ -573,7 +574,7 @@ def group_about(request, acronym, group_type=None):
     can_provide_update = can_provide_status_update(request.user, group)
     status_update = group.latest_event(type="status_update")
 
-    subgroups = Group.objects.filter(parent=group, state="active").exclude(type__slug__in=["sdo", "individ", "nomcom"]).order_by("type", "acronym")
+    subgroups = Group.objects.filter(parent=group, state__in=["active", "proposed"]).exclude(type__slug__in=["sdo", "individ", "nomcom"]).order_by("type", "acronym")
 
     return render(request, 'group/group_about.html',
                   construct_group_menu_context(request, group, "about", group_type, {
@@ -886,6 +887,15 @@ def email_aliases(request, acronym=None, group_type=None):
 def meetings(request, acronym, group_type=None):
     group = get_group_or_404(acronym, group_type)
 
+    # NoMCON is modeled as a full-conference series.  Its conference records
+    # exist before the reviewed MCP pages are migrated, so they cannot yet be
+    # inferred from scheduled Session rows like ordinary group meetings.
+    conferences = (
+        Meeting.objects.filter(type_id='nomcon').order_by('-date')
+        if group.acronym == 'nomcon'
+        else []
+    )
+
     four_years_ago = timezone.now() - datetime.timedelta(days=4 * 365)
 
     stsas = SchedTimeSessAssignment.objects.filter(
@@ -992,6 +1002,7 @@ def meetings(request, acronym, group_type=None):
             group_type,
             {
                 "group": group,
+                "conferences": conferences,
                 "future": future,
                 "in_progress": in_progress,
                 "recent": recent,
@@ -1469,10 +1480,10 @@ def stream_edit(request, acronym):
 @cache_page(30 * 60)
 def group_menu_data(request):
     groups = (
-        Group.objects.filter(state="active", parent__state="active")
+        Group.objects.filter(state__in=["active", "proposed"], parent__state__in=["active", "proposed"])
         .filter(
             Q(type__features__acts_like_wg=True)
-            | Q(type_id__in=["program", "iabasg", "iabworkshop"])
+            | Q(type_id__in=["team", "program", "iabasg", "iabworkshop"])
             | Q(parent__acronym="ietfadminllc")
             | Q(parent__acronym="rfceditor")
         )

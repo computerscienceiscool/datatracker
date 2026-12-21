@@ -8,6 +8,11 @@
 {% block content %}
     {% origin %}
     <h1>Areas</h1>
+    {% if settings.DATATRACKER_SITE_NAME %}
+        <p>Areas organize related work. Proposed records are discussion examples that require team consensus.</p>
+        <ul>{% for area in areas %}<li><a href="{{ area.about_url }}">{{ area.name }} ({{ area.acronym|upper }})</a>
+            {% if area.state_id == "proposed" %}<span class="badge text-bg-info">Proposed</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}
     <p>
         The IETF divides its work into a number of areas, each comprised of working groups that relate to that area's focus. The area structure is defined by the IESG, and the IESG can add areas, redefine areas, merge areas, change the number of ADs assigned to an area, or close down areas.
     </p>
@@ -74,6 +79,7 @@
         {% endif %}
         {% include "group/group_stats_modal.html" with group=area only %}
     {% endfor %}
+    {% endif %}
 {% endblock %}
 {% block js %}
     <script src="{% static 'ietf/js/highcharts.js' %}"></script>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load origin %}
+{% block title %}NoMCON {{ conference.number }}{% endblock %}
+{% block content %}
+    {% origin %}
+    <h1>NoMCON {{ conference.number }}</h1>
+    <p>
+        {{ conference.date|date:"F j, Y" }} to {{ conference.end_date|date:"F j, Y" }}
+        {% if conference.city %}&middot; {{ conference.city }}{% endif %}
+    </p>
+    <p class="text-body-secondary">
+        This is the full-conference container for NoMCON {{ conference.number }}.
+        Reviewed MCP pages will be added here later; no MCP pages, slides, sessions, or materials have been imported yet.
+    </p>
+    <a class="btn btn-outline-primary" href="{% url 'ietf.group.views.group_home' group_type='wg' acronym='nomcon' %}">Nation of Makers Convention group</a>
+{% endblock %}

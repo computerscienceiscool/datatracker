@@ -3,11 +3,14 @@
 {% load origin %}
 {% load static %}
 {% block title %}
-    IETF Datatracker
+    {{ settings.DATATRACKER_SITE_NAME|default:"IETF Datatracker" }}
     {% if server_mode != "production" %}&ndash; {{ server_mode|capfirst }} Mode{% endif %}
 {% endblock %}
 {% block content %}
     {% origin %}
+    {% if demo_roots %}
+        {% include "doc/demo_hierarchy.html" %}
+    {% else %}
     <div class="row">
         <div class="col-md-12">
             <div class="text-center p-5">
@@ -37,6 +40,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 {% endblock %}
 {% block js %}
     <script src="{% static "ietf/js/doc-search.js" %}"></script>

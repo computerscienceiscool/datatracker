@@ -4862,6 +4862,28 @@ def past_interims(request):
                   'selected_tab': 'interim',
                   })
 
+
+def nomcon_conferences(request):
+    """List the locally modeled Nation of Makers conferences.
+
+    NoMCON is a full-conference series, not an interim series.  Its MCP pages
+    are intentionally added later, after review, so this index exposes the
+    conference containers without implying that their legacy material is
+    already migrated.
+    """
+    conferences = Meeting.objects.filter(type_id='nomcon').order_by('date')
+    return render(request, 'meeting/nomcon_conferences.html', {
+        'conferences': conferences,
+    })
+
+
+def nomcon_conference(request, num):
+    """Show one locally modeled NoMCON full-conference container."""
+    conference = get_object_or_404(Meeting, type_id='nomcon', number=num)
+    return render(request, 'meeting/nomcon_conference.html', {
+        'conference': conference,
+    })
+
 def upcoming(request):
     '''List of upcoming meetings'''
     today = datetime_today()

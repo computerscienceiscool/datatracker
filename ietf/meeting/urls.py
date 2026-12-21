@@ -138,6 +138,8 @@ urlpatterns = [
     url(r'^requests.html$', RedirectView.as_view(url='/meeting/requests', permanent=True)),
     url(r'^past/?$', views.past),
     url(r'^past/interim/?$', views.past_interims),
+    url(r'^nomcon/?$', views.nomcon_conferences, name='nomcon-conferences'),
+    url(r'^nomcon/(?P<num>\d+)/?$', views.nomcon_conference, name='nomcon-conference'),
     url(r'^upcoming/?$', views.upcoming),
     url(r'^upcoming\.ics/?$', views.upcoming_ical),
     url(r'^upcoming\.json/?$', views.upcoming_json),
@@ -152,12 +154,16 @@ urlpatterns = [
     url(r'^session/(?P<session_id>\d+)/cancel/?', views.cancel_session),
     url(r'^session/(?P<session_id>\d+)/edit/?', views.edit_session),
     # Then patterns from more specific to less
-    url(r'^(?P<num>interim-[a-z0-9-]+)/', include(type_interim_patterns)),
+    url(r'^interim-2026-cswg-mcp-503/session/cswg/?$', RedirectView.as_view(url='/meeting/mcp-503-cswg-workshop-status/session/cswg', permanent=True)),
+    url(r'^interim-2026-cswg-mcp-503/materials/minutes-interim-2026-cswg-mcp-503-202612032300-00/?$', RedirectView.as_view(url='/meeting/mcp-503-cswg-workshop-status/materials/minutes-mcp-503-cswg-workshop-status-202612032300-00', permanent=True)),
+    url(r'^interim-2026-cswg-mcp-503/materials/slides-interim-2026-cswg-mcp-503-sessa-ietf-trip-report-00/?$', RedirectView.as_view(url='/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00', permanent=True)),
+    url(r'^interim-2026-cswg-mcp-503/materials/slides-interim-2026-cswg-mcp-503-sessa-datatracker-00/?$', RedirectView.as_view(url='/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-datatracker-00', permanent=True)),
+    url(r'^(?P<num>(?:interim|mcp)-[a-z0-9-]+)/', include(type_interim_patterns)),
     url(r'^(?P<num>\d+)/requests.html$', RedirectView.as_view(url='/meeting/%(num)s/requests', permanent=True)),
     # The optionals have to go first of these two, otherwise the agenda/(owner)/(name)/ patterns match things they shouldn't
     url(r'^(?:(?P<num>\d+)/)?', include(type_ietf_only_patterns_id_optional)),
     url(r'^(?P<num>\d+)/', include(type_ietf_only_patterns)),
     #
     url(r'^(?P<num>\d+)/', include(safe_for_all_meeting_types)),
-    url(r'^(?P<num>interim-[a-z0-9-]+)/', include(safe_for_all_meeting_types)),
+    url(r'^(?P<num>(?:interim|mcp)-[a-z0-9-]+)/', include(safe_for_all_meeting_types)),
 ]

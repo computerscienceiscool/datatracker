@@ -376,6 +376,12 @@
             Past interim meetings
         </a>
     </li>
+    <li>
+        <a class="dropdown-item{% if flavor != 'top' %} text-wrap{% endif %}"
+           href="{% url 'nomcon-conferences' %}">
+            NoMCON conferences
+        </a>
+    </li>
     {% if flavor == 'top' %}
     </ul>
 </li>

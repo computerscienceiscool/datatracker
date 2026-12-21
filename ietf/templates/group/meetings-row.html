@@ -4,7 +4,9 @@
 {% for s in sessions %}
     <tr>
         <td>
-            {% if s.meeting.type.slug == 'ietf' %}
+            {% if s.group.acronym == "cswg" and s.name %}
+                {{ s.name }}
+            {% elif s.meeting.type.slug == 'ietf' %}
                 IETF {{ s.meeting.number }}
             {% else %}
                 {{ s.meeting.number }}
@@ -33,7 +35,7 @@
             {% endif %}
         </td>
         <td>
-            {% if s.name %}{{ s.name }}{% endif %}
+            {% if s.name and s.group.acronym != "cswg" %}{{ s.name }}{% endif %}
         </td>
         <td>
             {% if show_ical and s.current_status == "sched" %}

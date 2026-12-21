@@ -20,6 +20,31 @@
 {% block group_content %}
     {% origin %}
     {% include "meeting/tz-display.html" with meeting_timezone=None id_suffix="" minimal=False only %}
+    {% if conferences %}
+        <h2 class="mt-5" id="conferences">NoMCON conferences</h2>
+        <table class="table table-sm table-striped">
+            <thead>
+                <tr>
+                    <th class="col-3" scope="col">Conference</th>
+                    <th class="col-3" scope="col">Dates</th>
+                    <th scope="col">Location</th>
+                    <th scope="col">Public pages</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for conference in conferences %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'nomcon-conference' num=conference.number %}">NoMCON {{ conference.number }}</a>
+                        </td>
+                        <td>{{ conference.date|date:"Y-m-d" }} to {{ conference.end_date|date:"Y-m-d" }}</td>
+                        <td>{% if conference.city %}{{ conference.city }}{% else %}Not recorded{% endif %}</td>
+                        <td>Not imported yet</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
     {% if in_progress %}
         <h2 class="mt-5" id="inprogressmeets">Meetings in progress</h2>
         {% with sessions=in_progress show_request=True show_ical=True can_edit_materials=can_edit %}
@@ -97,7 +122,11 @@
         </table>
     {% endif %}
     {# The following is a temporary performance workaround, not long term design #}
-    {% if group.acronym != "iab" and group.acronym != "iesg" %}
+    {% if group.acronym == "nomcon" %}
+        <p class="alert alert-info my-3">
+            These are full-conference records. Reviewed MCP pages will be added later; no MCP pages, slides, sessions, or materials have been imported yet.
+        </p>
+    {% elif group.acronym != "iab" and group.acronym != "iesg" %}
         <p class="alert alert-info my-3">
             This page shows meetings within the last four years. For earlier meetings, please see the
             <a href="{% url 'ietf.meeting.views.past' %}">proceedings</a>.

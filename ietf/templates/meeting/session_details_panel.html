@@ -177,6 +177,9 @@
                             {% endif %}
                             <a href="{{ pres.document.get_href }}">{{ pres.document.title }}</a>
                             <a href="{{ url }}">({{ pres.document.name }})</a>
+                            {% if pres.document.abstract %}
+                                <div class="small text-body-secondary mt-1">{{ pres.document.abstract|linebreaksbr }}</div>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}

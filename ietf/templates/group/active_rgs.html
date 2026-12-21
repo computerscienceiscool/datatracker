@@ -4,15 +4,17 @@
 {% block pagehead %}
     <link rel="stylesheet" href="{% static "ietf/css/list.css" %}">
 {% endblock %}
-{% block title %}Active IRTF research groups{% endblock %}
+{% block title %}Active and proposed research groups{% endblock %}
 {% block content %}
     {% origin %}
-    <h1>Active IRTF research groups</h1>
+    <h1>Active and proposed research groups</h1>
+    {% if not settings.DATATRACKER_SITE_NAME %}
     <h2 class="mt-4">IRTF chair</h2>
     <p>
         {% person_link irtf.chair.person %}
     </p>
-    <h2 class="mt-4">Active research groups</h2>
+    {% endif %}
+    <h2 class="mt-4">Research groups</h2>
     <a class="btn btn-primary"
        href="{% url "ietf.group.views.all_status" %}">Status reports</a>
     <a class="btn btn-primary"
@@ -33,7 +35,7 @@
                             {{ group.acronym }}
                         </a>
                     </td>
-                    <td>{{ group.name }}</td>
+                    <td>{{ group.name }}{% if group.state_id == "proposed" %} <span class="badge text-bg-info">Proposed</span>{% endif %}</td>
                     <td>
                         {% for chair in group.chairs %}
                             {% person_link chair.person %}{% if not forloop.last %},{% endif %}

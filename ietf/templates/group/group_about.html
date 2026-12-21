@@ -18,6 +18,10 @@ height: 100vh;
 {% endblock %}
 {% block group_content %}
     {% origin %}
+    {% if group.state_id == "proposed" %}
+        <div class="alert alert-info my-3"><strong>Proposal for team discussion.</strong>
+            Adoption requires team consensus and buy-in.</div>
+    {% endif %}
     {% if group.state_id == "conclude" %}
         <p class="alert alert-warning my-3">
             <b>Note:</b> The data for concluded {{ group.type.name }}s is occasionally incorrect.
@@ -380,7 +384,7 @@ height: 100vh;
             </a>
         {% endif %}
     {% endif %}
-    {% if group.features.has_chartering_process %}
+    {% if group.features.has_chartering_process and group.charter %}
         <h2 class="mt-3">
             {% if requested_close or group.state_id == "conclude" %}Final{% endif %}
             Charter for
@@ -433,7 +437,7 @@ height: 100vh;
                                 </a>
                             </div>
                         </td>
-                        <td>{{ sg.name }}</td>
+                        <td>{{ sg.name }}{% if sg.state_id == "proposed" %} <span class="badge text-bg-info">Proposed</span>{% endif %}</td>
                         <td>{{ sg.type }}</td>
                     </tr>
                 {% endfor %}

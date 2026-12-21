@@ -230,11 +230,12 @@ def can_provide_status_update(user, group):
 
 def get_group_or_404(acronym, group_type):
     """Helper to overcome the schism between group-type prefixed URLs and generic."""
-    possible_groups = Group.objects.all()
-    if group_type:
-        possible_groups = possible_groups.filter(type=group_type)
-
-    return get_object_or_404(possible_groups, acronym=acronym)
+    group = get_object_or_404(Group, acronym=acronym)
+    if group_type and group.type_id != group_type:
+        # Preserve typed links after a group type change recorded in history.
+        if not group.history_set.filter(type_id=group_type).exists():
+            return get_object_or_404(Group, acronym=acronym, type=group_type)
+    return group
 
 def setup_default_community_list_for_group(group):
     clist = CommunityList.objects.create(group=group)

@@ -394,7 +394,17 @@ def search(request):
 
 def frontpage(request):
     form = SearchForm()
-    return render(request, 'doc/frontpage.html', {'form':form})
+    demo_roots = []
+    for acronym in getattr(settings, "DATATRACKER_DEMO_ROOTS", ()):
+        group = Group.objects.filter(acronym=acronym).first()
+        if group:
+            group.demo_children = Group.objects.filter(parent=group, state__in=["active", "proposed"]).order_by("type_id", "name")
+            demo_roots.append(group)
+    archive_acronyms = getattr(settings, "DATATRACKER_DEMO_ARCHIVES", ())
+    archive_groups = Group.objects.filter(acronym__in=archive_acronyms).exclude(parent__acronym__in=archive_acronyms).order_by("name")
+    for group in archive_groups:
+        group.demo_children = Group.objects.filter(parent=group, acronym__in=archive_acronyms).order_by("name")
+    return render(request, 'doc/frontpage.html', {'form': form, 'demo_roots': demo_roots, 'demo_archive_groups': archive_groups})
 
 def search_for_name(request, name):
     def find_unique(n):
