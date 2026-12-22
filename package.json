@@ -143,6 +143,7 @@
         "ietf/static/js/edit_action_holders.js",
         "ietf/static/js/edit_authors.js",
         "ietf/static/js/fullcalendar.js",
+        "ietf/static/js/grid_editor_workspace.js",
         "ietf/static/js/highcharts.js",
         "ietf/static/js/highstock.js",
         "ietf/static/js/ietf.js",

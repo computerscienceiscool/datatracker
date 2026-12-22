@@ -123,6 +123,9 @@ urlpatterns = [
     # reviewed snapshot can be addressed by the minutes document identity.
     url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/import$', grid_editor_views.import_minutes),
     url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration$', grid_editor_views.open_minutes),
+    # Intent: Give the host page its own URL for authorized editing and review.
+    # Source: DI-bonub; DI-mukuf.
+    url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/workspace$', grid_editor_views.collaborative_minutes),
     url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/review-snapshots$', grid_editor_views.list_review_snapshots),
     url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/review-snapshots/freeze$', grid_editor_views.freeze_review_snapshot),
     url(r'^meeting-minutes/(?P<minutes_id>\d+)/collaboration/review-snapshots/(?P<snapshot_id>[-A-Za-z0-9_]+)/export$', grid_editor_views.export_review_snapshot),

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Collaborative minutes · {{ session.group.acronym }}{% endblock %}
+{% block content %}
+    {# Intent: Keep meeting identity and reviewed artifacts in the host page. Source: DI-bonub; DI-mukuf. #}
+    <div id="grid-editor-workspace" data-editor-origin="{{ editor_origin }}">
+        <p class="mb-2">
+            <a href="{% url 'ietf.meeting.views.session_details' num=session.meeting.number acronym=session.group.acronym %}">Back to sessions</a>
+        </p>
+        <h1>{{ minutes.title }}</h1>
+        <p class="text-body-secondary">{{ session.meeting }} · {{ session.group.acronym }}</p>
+        <p id="grid-editor-workspace-status" role="status" aria-live="polite"></p>
+
+        {% if not mapping and permissions.import %}
+            <form method="post"
+                  action="{% url 'ietf.meeting.grid_editor_views.import_minutes' minutes_id=minutes.pk %}"
+                  data-grid-editor-action="import">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Start collaboration</button>
+            </form>
+        {% elif not mapping %}
+            <p>Collaboration has not been started for these minutes.</p>
+        {% endif %}
+
+        {% if mapping and permissions.open %}
+            <h2 class="h4">Live minutes</h2>
+            <iframe id="grid-editor-frame" class="w-100 border rounded"
+                    height="660" title="Live minutes editor" referrerpolicy="no-referrer"
+                    src="{% url 'ietf.meeting.grid_editor_views.open_minutes' minutes_id=minutes.pk %}?view=embed"></iframe>
+        {% endif %}
+
+        {% if mapping and permissions.list or mapping and permissions.freeze or mapping and permissions.export %}
+            <section class="mt-4" aria-labelledby="grid-editor-review-heading">
+                <h2 class="h4" id="grid-editor-review-heading">Reviewed versions</h2>
+                {% if permissions.freeze %}
+                    <form method="post" class="mb-3"
+                          action="{% url 'ietf.meeting.grid_editor_views.freeze_review_snapshot' minutes_id=minutes.pk %}"
+                          data-grid-editor-action="freeze">
+                        {% csrf_token %}
+                        <label class="form-label" for="grid-editor-snapshot-label">Snapshot label</label>
+                        <div class="input-group">
+                            <input class="form-control" id="grid-editor-snapshot-label" name="label"
+                                   type="text" maxlength="255" value="Reviewed minutes" required>
+                            <button type="submit" class="btn btn-outline-primary">Freeze snapshot</button>
+                        </div>
+                    </form>
+                {% endif %}
+                <div id="grid-editor-reviewed-versions">
+                    {% if review_snapshots %}
+                        <ul class="list-group">
+                            {% for snapshot in review_snapshots %}
+                                <li class="list-group-item d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                                    <span>
+                                        {{ snapshot.label }}
+                                        <time class="text-body-secondary" datetime="{{ snapshot.created_at|date:'c' }}">
+                                            {{ snapshot.created_at|date:"Y-m-d H:i T" }}
+                                        </time>
+                                    </span>
+                                    {% if permissions.export %}
+                                        <a href="{% url 'ietf.meeting.grid_editor_views.export_review_snapshot' minutes_id=minutes.pk snapshot_id=snapshot.grid_editor_snapshot_id %}?format=markdown">Download Markdown</a>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% elif permissions.list or permissions.export %}
+                        <p>No reviewed versions are available.</p>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}
+{% block js %}
+    {{ block.super }}
+    <script src="{% static 'ietf/js/grid_editor_workspace.js' %}"></script>
+{% endblock %}

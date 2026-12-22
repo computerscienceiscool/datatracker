@@ -1,4 +1,4 @@
-{% load origin ietf_filters textfilters tz dateformat %}
+{% load origin ietf_filters textfilters tz dateformat session_filters %}
 {% origin %}
 {% for session in sessions %}
     {% with item=session.official_timeslotassignment %} {% with timeslot=item.timeslot %}
@@ -70,6 +70,12 @@
                             <td>
                                 <a href="{{ pres.document.get_href }}">{{ pres.document.title }}</a>
                                 <a href="{{ url }}">({{ pres.document.name }})</a>
+                                {% if pres.document.type.slug == 'minutes' and pres.document|can_use_minutes_workspace:user %}
+                                    <a class="btn btn-outline-primary btn-sm float-end ms-1"
+                                       href="{% url 'ietf.meeting.grid_editor_views.collaborative_minutes' minutes_id=pres.document.pk %}">
+                                        Collaborative minutes
+                                    </a>
+                                {% endif %}
                                 {% if not session.inactive and user|has_role:"Secretariat" or not session.inactive and can_manage_materials %}
                                     {% if pres.document.type.slug == 'minutes' %}
                                         {% url 'ietf.meeting.views.upload_session_minutes' session_id=session.pk num=session.meeting.number as upload_url %}

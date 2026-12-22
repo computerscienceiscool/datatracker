@@ -6,7 +6,7 @@ they never receive a lifecycle capability or the bootstrap credential.
 """
 
 from dataclasses import dataclass
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import requests
 
@@ -59,6 +59,36 @@ class GridEditorBrowserHandoff:
 
 def _setting(name, default=None):
     return getattr(settings, name, default)
+
+
+def grid_editor_origin(url):
+    """Return the browser's HTTP(S) origin for an editor URL."""
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("https", "http") or not parsed.hostname or parsed.username is not None:
+        raise ValueError("Grid Editor URL must have an HTTP(S) origin.")
+    hostname = parsed.hostname
+    if ":" in hostname:
+        hostname = f"[{hostname}]"
+    port = parsed.port
+    if port is not None and port != (443 if parsed.scheme == "https" else 80):
+        hostname = f"{hostname}:{port}"
+    return f"{parsed.scheme}://{hostname}"
+
+
+def validate_embed_handoff_url(handoff_url, base_url):
+    # Intent: Deliver embedded launches only to the configured editor's
+    # compact view. The Datatracker page trusts that same origin for renewal.
+    # Source: DI-bonub; DI-mukuf.
+    try:
+        valid = (
+            grid_editor_origin(handoff_url) == grid_editor_origin(base_url)
+            and urlsplit(handoff_url).path == "/embed"
+            and not urlsplit(handoff_url).fragment
+        )
+    except (ValueError, TypeError) as exc:
+        raise GridEditorRemoteError("Grid Editor returned an invalid embedded handoff URL.") from exc
+    if not valid:
+        raise GridEditorRemoteError("Grid Editor returned an invalid embedded handoff URL.")
 
 
 def _bootstrap_credential():
@@ -187,22 +217,27 @@ class GridEditorClient:
         except (KeyError, TypeError) as exc:
             raise GridEditorRemoteError("Grid Editor returned an incomplete review snapshot.") from exc
 
-    def create_browser_handoff(self, *, participant_id, document_id, expires_in_seconds):
+    def create_browser_handoff(self, *, participant_id, document_id, expires_in_seconds, view=""):
         """Create the documented one-time browser handoff server-to-server.
 
         The bootstrap credential is accepted by this endpoint only in the
         request header.  Its returned URL contains Grid Editor's one-time
         opaque handoff value, never the bootstrap credential.
         """
+        payload = {
+            "document_id": document_id,
+            "participant_id": participant_id,
+            "expires_in_seconds": expires_in_seconds,
+        }
+        if view:
+            if view != "embed":
+                raise GridEditorConfigurationError("Unsupported Grid Editor browser view.")
+            payload["view"] = view
         response = self._request(
             "POST",
             "/api/browser-handoffs",
             headers={"X-Grid-Access-Token": self.bootstrap_credential},
-            json={
-                "document_id": document_id,
-                "participant_id": participant_id,
-                "expires_in_seconds": expires_in_seconds,
-            },
+            json=payload,
         )
         if response.status_code != 201:
             raise GridEditorRemoteError(
@@ -221,6 +256,8 @@ class GridEditorClient:
             raise GridEditorRemoteError("Grid Editor returned a browser handoff for a different subject.")
         if not isinstance(handoff_url, str) or not handoff_url:
             raise GridEditorRemoteError("Grid Editor returned an invalid browser handoff URL.")
+        if view == "embed":
+            validate_embed_handoff_url(handoff_url, self.base_url)
         return GridEditorBrowserHandoff(handoff_url, expires_at, response.status_code)
 
     def export_snapshot(self, *, participant_id, snapshot_id, export_format):
@@ -261,7 +298,7 @@ def participant_id_for(user):
     return f"datatracker-{user.pk}"
 
 
-def datatracker_browser_handoff(*, user, document_id):
+def datatracker_browser_handoff(*, user, document_id, view=""):
     """Configured Datatracker provider for Grid Editor's DI-sokor handoff."""
     expiry = _setting("GRID_EDITOR_BROWSER_HANDOFF_EXPIRY_SECONDS", 120)
     if not isinstance(expiry, int) or not 1 <= expiry <= 300:
@@ -270,5 +307,6 @@ def datatracker_browser_handoff(*, user, document_id):
         participant_id=participant_id_for(user),
         document_id=document_id,
         expires_in_seconds=expiry,
+        view=view,
     )
     return handoff.handoff_url

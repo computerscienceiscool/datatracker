@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from django.test import SimpleTestCase
 from django.test import override_settings
 
-from ietf.meeting.grid_editor import GridEditorClient, GridEditorConfigurationError, datatracker_browser_handoff
+from ietf.meeting.grid_editor import GridEditorClient, GridEditorConfigurationError, GridEditorRemoteError, datatracker_browser_handoff
 from ietf.meeting.grid_editor_views import _browser_handoff_url
 
 
@@ -144,3 +144,25 @@ class GridEditorClientTests(SimpleTestCase):
             "participant_id": "datatracker-17",
             "expires_in_seconds": 120,
         })
+
+
+    def test_embedded_handoff_requires_compact_url_on_configured_origin(self):
+        # Intent: An embedded launch must stay on the editor origin the host
+        # uses to validate renewal messages. Source: DI-mukuf.
+        client = GridEditorClient("https://grid.example", "fixture", timeout=5)
+        subject = {"document_id": "grid-document-1", "participant_id": "datatracker-17", "expires_in_seconds": 120}
+        payload = {"document_id": subject["document_id"], "participant_id": subject["participant_id"],
+                   "expires_at": "2026-12-14T07:00:00Z"}
+        with patch("ietf.meeting.grid_editor.requests.request", return_value=response(
+            201, dict(payload, handoff_url="https://grid.example/embed?handoff=fixture")
+        )) as request:
+            handoff = client.create_browser_handoff(view="embed", **subject)
+        self.assertEqual(handoff.handoff_url, "https://grid.example/embed?handoff=fixture")
+        self.assertEqual(request.call_args.kwargs["json"], dict(subject, view="embed"))
+
+        for url in ("https://other.example/embed?handoff=fixture", "https://grid.example/?handoff=fixture"):
+            with self.subTest(url=url), patch("ietf.meeting.grid_editor.requests.request", return_value=response(
+                201, dict(payload, handoff_url=url)
+            )):
+                with self.assertRaises(GridEditorRemoteError):
+                    client.create_browser_handoff(view="embed", **subject)

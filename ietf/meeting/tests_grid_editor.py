@@ -15,8 +15,10 @@ from ietf.person.factories import PersonFactory
 from ietf.utils.test_utils import TestCase
 
 
-def safe_browser_handoff(*, user, document_id):
+def safe_browser_handoff(*, user, document_id, view=""):
     """Test-only stand-in for the jointly deployed handoff provider."""
+    if view == "embed":
+        return f"https://grid.example/embed?doc={document_id}&handoff=fixture"
     return f"https://handoff.example/open/{document_id}"
 
 
@@ -322,3 +324,28 @@ class GridEditorMinutesIntegrationTests(TestCase):
             for method, url in (("post", self.import_url), *urls):
                 with self.subTest(url=url, session=None):
                     self.assertEqual(getattr(self.client, method)(url).status_code, 403)
+
+
+    @override_settings(GRID_EDITOR_BASE_URL="https://grid.example")
+    def test_collaborative_minutes_workspace_authorizes_embedded_handoff(self):
+        # Intent: The host page points the iframe at Datatracker's authorized
+        # launch route and keeps the one-time handoff out of its HTML. Source: DI-mukuf.
+        workspace = urlreverse("ietf.meeting.grid_editor_views.collaborative_minutes", kwargs={"minutes_id": self.minutes.pk})
+        editor = urlreverse("ietf.meeting.grid_editor_views.open_minutes", kwargs={"minutes_id": self.minutes.pk}) + "?view=embed"
+        self.assertContains(self.client.get(workspace), "Start collaboration")
+        with self._patch_import():
+            self.assertEqual(self.client.post(self.import_url).status_code, 201)
+
+        page = self.client.get(workspace)
+        self.assertContains(page, editor)
+        self.assertContains(page, "Freeze snapshot")
+        self.assertNotContains(page, "handoff=fixture")
+        launch = self.client.get(editor)
+        self.assertEqual(launch.status_code, 302)
+        self.assertEqual(launch["Location"], "https://grid.example/embed?doc=grid-document-1&handoff=fixture")
+        self.assertIn("no-store", launch["Cache-Control"])
+
+        outsider = User.objects.create_user(username="workspace-outsider", password="test-password")
+        self.client.force_login(outsider)
+        self.assertEqual(self.client.get(workspace).status_code, 403)
+        self.assertEqual(self.client.get(editor).status_code, 403)

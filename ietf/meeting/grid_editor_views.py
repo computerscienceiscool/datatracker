@@ -13,10 +13,12 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseRedirect, JsonResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.utils.cache import patch_cache_control
 from django.utils.dateparse import parse_datetime
 from django.utils.module_loading import import_string
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from ietf.doc.models import Document
@@ -27,7 +29,9 @@ from ietf.meeting.grid_editor import (
     GridEditorError,
     GridEditorRemoteError,
     get_grid_editor_client,
+    grid_editor_origin,
     participant_id_for,
+    validate_embed_handoff_url,
 )
 from ietf.meeting.models import (
     GridEditorMinutesImport,
@@ -102,7 +106,7 @@ def _mapping_payload(mapping):
     }
 
 
-def _browser_handoff_url(mapping, user):
+def _browser_handoff_url(mapping, user, *, view=""):
     """Get a deployment-provided one-time browser handoff, if one exists.
 
     Returning the ordinary editor URL here would bypass the required
@@ -114,14 +118,61 @@ def _browser_handoff_url(mapping, user):
     if not provider_path:
         raise GridEditorConfigurationError("Grid Editor browser handoff is not configured.")
     provider = import_string(provider_path)
-    handoff_url = provider(user=user, document_id=mapping.grid_editor_document_id)
+    if view == "embed":
+        handoff_url = provider(user=user, document_id=mapping.grid_editor_document_id, view=view)
+    else:
+        handoff_url = provider(user=user, document_id=mapping.grid_editor_document_id)
     if not isinstance(handoff_url, str) or not handoff_url:
         raise GridEditorConfigurationError("Grid Editor browser handoff did not return a URL.")
     # Explicitly reject the legacy URL form that would put the long-lived
     # bootstrap credential in browser history and request diagnostics.
     if "access_token" in parse_qs(urlsplit(handoff_url).query):
         raise GridEditorConfigurationError("Grid Editor browser handoff returned an unsafe URL.")
+    if view == "embed":
+        validate_embed_handoff_url(handoff_url, settings.GRID_EDITOR_BASE_URL)
     return handoff_url
+
+
+def collaboration_permissions(user, minutes):
+    if not user.is_authenticated or not getattr(settings, "GRID_EDITOR_BASE_URL", None):
+        return {}
+    # Intent: UI visibility uses the same per-action ownership and role
+    # checks as the endpoints. Source: DI-vogun; DI-mukuf.
+    return {
+        action: bool(roles) and _is_authorized(user, roles, minutes)
+        for action in ("import", "open", "list", "freeze", "export")
+        if (roles := _roles_for(action))
+    }
+
+
+@login_required
+@never_cache
+@require_GET
+def collaborative_minutes(request, minutes_id):
+    minutes = _minutes_document(minutes_id)
+    permissions = collaboration_permissions(request.user, minutes)
+    if not any(permissions.values()):
+        return HttpResponseForbidden("You are not authorized to use collaborative minutes.")
+    try:
+        editor_origin = grid_editor_origin(settings.GRID_EDITOR_BASE_URL)
+    except (ValueError, TypeError):
+        return _error_response(GridEditorConfigurationError("Grid Editor base URL is invalid."))
+
+    mapping = GridEditorMinutesMapping.objects.filter(meeting_minutes=minutes).first()
+    review_snapshots = ()
+    if mapping and permissions.get("list"):
+        review_snapshots = mapping.review_snapshots.all()
+    elif mapping and permissions.get("export") and mapping.current_review_snapshot_id:
+        review_snapshots = mapping.review_snapshots.filter(grid_editor_snapshot_id=mapping.current_review_snapshot_id)
+
+    return render(request, "meeting/grid_editor_workspace.html", {
+        "minutes": minutes,
+        "session": minutes.presentations.all()[0].session,
+        "permissions": permissions,
+        "mapping": mapping,
+        "review_snapshots": review_snapshots,
+        "editor_origin": editor_origin,
+    })
 
 
 def _minutes_source(document):
@@ -266,6 +317,9 @@ def import_minutes(request, minutes_id):
 @login_required
 @require_GET
 def open_minutes(request, minutes_id):
+    view = request.GET.get("view", "")
+    if view not in ("", "embed"):
+        return HttpResponseBadRequest("Unsupported Grid Editor browser view.")
     denied, minutes = _forbidden_if_unauthorized(request, "open", minutes_id)
     if denied:
         return denied
@@ -274,7 +328,7 @@ def open_minutes(request, minutes_id):
         meeting_minutes=minutes,
     )
     try:
-        handoff_url = _browser_handoff_url(mapping, request.user)
+        handoff_url = _browser_handoff_url(mapping, request.user, view=view)
     except GridEditorError as error:
         _audit(
             minutes=mapping.meeting_minutes,
@@ -294,7 +348,11 @@ def open_minutes(request, minutes_id):
         http_status=200,
         document_id=mapping.grid_editor_document_id,
     )
-    return HttpResponseRedirect(handoff_url)
+    response = HttpResponseRedirect(handoff_url)
+    if view == "embed":
+        patch_cache_control(response, no_store=True)
+        response["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @login_required

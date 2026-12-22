@@ -1,6 +1,7 @@
 # Copyright The IETF Trust 2023, All Rights Reserved
 from django import template
 
+from ietf.meeting.grid_editor_views import collaboration_permissions
 from ietf.name.models import SessionStatusName
 
 register = template.Library()
@@ -19,6 +20,13 @@ def presented_versions(session, doc):
 @register.filter
 def can_manage_materials(session, user):
     return session.can_manage_materials(user)
+
+
+@register.filter
+def can_use_minutes_workspace(minutes, user):
+    # Intent: Offer workspace navigation only for the user's own authorized
+    # minutes actions. Source: DI-vogun; DI-mukuf.
+    return any(collaboration_permissions(user, minutes).values())
 
 
 @register.filter
