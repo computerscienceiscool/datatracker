@@ -217,7 +217,9 @@ class GridEditorClient:
         except (KeyError, TypeError) as exc:
             raise GridEditorRemoteError("Grid Editor returned an incomplete review snapshot.") from exc
 
-    def create_browser_handoff(self, *, participant_id, document_id, expires_in_seconds, view=""):
+    def create_browser_handoff(
+        self, *, participant_id, document_id, expires_in_seconds, view="", display_name=""
+    ):
         """Create the documented one-time browser handoff server-to-server.
 
         The bootstrap credential is accepted by this endpoint only in the
@@ -233,6 +235,10 @@ class GridEditorClient:
             if view != "embed":
                 raise GridEditorConfigurationError("Unsupported Grid Editor browser view.")
             payload["view"] = view
+            if display_name:
+                # Intent: Show the authenticated host's name in presence
+                # without adding it to the launch URL. Source: DI-lifir.
+                payload["display_name"] = display_name
         response = self._request(
             "POST",
             "/api/browser-handoffs",
@@ -303,10 +309,13 @@ def datatracker_browser_handoff(*, user, document_id, view=""):
     expiry = _setting("GRID_EDITOR_BROWSER_HANDOFF_EXPIRY_SECONDS", 120)
     if not isinstance(expiry, int) or not 1 <= expiry <= 300:
         raise GridEditorConfigurationError("Grid Editor browser handoff expiry must be 1 through 300 seconds.")
+    participant_id = participant_id_for(user)
+    display_name = getattr(getattr(user, "person", None), "name", "") if view == "embed" else ""
     handoff = get_grid_editor_client().create_browser_handoff(
-        participant_id=participant_id_for(user),
+        participant_id=participant_id,
         document_id=document_id,
         expires_in_seconds=expiry,
         view=view,
+        display_name=display_name,
     )
     return handoff.handoff_url
