@@ -69,6 +69,31 @@
                     </td>
                 </tr>
             {% endif %}
+            {% if doc.type_id == 'slides' %}
+                {% if snapshot %}
+                    <tr class="slide-related-links">
+                        <th scope="row">Related links</th>
+                        <td class="edit"></td>
+                        <td>Links are maintained on the <a href="{% url 'ietf.doc.views_doc.document_main' name=doc.name %}">current document page</a>; they are not recorded per revision.</td>
+                    </tr>
+                {% elif related_links or can_edit_related_links %}
+                    <tr class="slide-related-links">
+                        <th scope="row">Related links</th>
+                        <td class="edit">
+                            {% if can_edit_related_links %}
+                                {% doc_edit_button 'ietf.doc.views_draft.edit_doc_extresources' name=doc.name %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% for resource in related_links %}
+                                <a href="{{ resource.value }}" title="{{ resource.name.name }}">{% firstof resource.display_name resource.value %}</a>{% if not forloop.last %}<br>{% endif %}
+                            {% empty %}
+                                <span class="text-body-secondary">Not recorded</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% endif %}
+            {% endif %}
             {% if doc.abstract or doc.type_id == 'slides' and can_manage_material and not snapshot %}
                 <tr>
                     <th scope="row">Abstract</th>

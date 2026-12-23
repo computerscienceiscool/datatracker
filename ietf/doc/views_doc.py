@@ -70,7 +70,7 @@ from ietf.doc.utils import (augment_events_with_revision, show_rpc_action_holder
     add_events_message_info, get_unicode_document_content,
     augment_docs_and_person_with_person_info, irsg_needed_ballot_positions, add_action_holder_change_event,
     build_file_urls, update_documentauthors, fuzzy_find_documents,
-    bibxml_for_draft, get_doc_email_aliases)
+    bibxml_for_draft, get_doc_email_aliases, can_edit_docextresources)
 from ietf.doc.utils_bofreq import bofreq_editors, bofreq_responsible
 from ietf.group.models import Role, Group
 from ietf.group.utils import can_manage_all_groups_of_type, can_manage_materials, group_features_role_filter
@@ -108,6 +108,19 @@ def _material_browser_url(url):
         ):
             return urlunsplit(("", "", parsed.path, parsed.query, parsed.fragment))
     return url
+
+
+def _slide_related_links(doc):
+    """Only expose HTTP(S) resource links; resources have no revision snapshots."""
+    links = []
+    for resource in doc.docextresource_set.filter(name__type_id="url").select_related("name"):
+        try:
+            parsed = urlsplit(resource.value)
+            if parsed.scheme in ("http", "https") and parsed.hostname and not parsed.username and not parsed.password:
+                links.append(resource)
+        except ValueError:
+            continue
+    return links
 
 
 def render_document_top(request, doc, tab, name):
@@ -963,6 +976,10 @@ def document_main(request, name, rev=None, document_html=False):
                                        # DocHistory exposes its own saved author relationships.
                                        slide_authors=doc.documentauthor_set.select_related("person")
                                        if doc.type_id == "slides" else (),
+                                       related_links=_slide_related_links(doc)
+                                       if doc.type_id == "slides" and not snapshot else (),
+                                       can_edit_related_links=doc.type_id == "slides" and not snapshot
+                                       and can_edit_docextresources(request.user, actual_doc),
                                        ))
 
 

@@ -17,7 +17,7 @@ from django.test import override_settings
 from django.urls import reverse as urlreverse
 from django.utils import timezone
 
-from ietf.doc.models import Document, DocumentAuthor, State, NewRevisionDocEvent
+from ietf.doc.models import Document, DocumentAuthor, DocExtResource, DocEvent, State, NewRevisionDocEvent
 from ietf.doc.storage_utils import retrieve_str
 from ietf.doc.utils import save_document_in_history
 from ietf.group.factories import RoleFactory
@@ -132,6 +132,58 @@ class GroupMaterialTests(TestCase):
             'ietf.doc.views_doc.document_main', kwargs=dict(name=doc.name)))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(PyQuery(response.content)("tr.slide-attribution")), 0)
+
+    @patch("ietf.utils.mail.send_smtp")
+    def test_slide_existing_resource_editor_preserves_credit_and_material(self, _send_smtp):
+        doc = self.create_slides()
+        author = DocumentAuthor.objects.create(document=doc, person=PersonFactory(), order=1)
+        DocExtResource.objects.create(doc=doc, name_id="webpage", value="https://example.test/original", display_name="JJ original link")
+        url = urlreverse('ietf.doc.views_draft.edit_doc_extresources', kwargs=dict(name=doc.name))
+        self.assertIn(self.client.post(url, {"resources": ""}).status_code, (302, 403))
+        self.assertEqual(doc.docextresource_set.count(), 1)
+        self.client.force_login(Person.objects.get(user__username="secretary").user)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        value = response.context["form"].initial["resources"]
+        self.assertIn("webpage https://example.test/original (JJ original link)", value)
+        response = self.client.post(url, {"resources": value + "\nwebpage https://example.test/new"})
+        self.assertEqual(response.status_code, 302)
+        doc.refresh_from_db()
+        self.assertEqual(doc.rev, "01")
+        self.assertEqual(list(doc.documentauthor_set.values_list("pk", flat=True)), [author.pk])
+        self.assertEqual(doc.docextresource_set.count(), 2)
+        event = DocEvent.objects.filter(doc=doc, desc__startswith="Changed document external resources").latest("time")
+        self.assertEqual(event.by.user.username, "secretary")
+        response = self.client.get(urlreverse('ietf.doc.views_doc.document_main', kwargs=dict(name=doc.name)))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("https://example.test/new", PyQuery(response.content)("tr.slide-related-links").html())
+
+    def test_slide_related_links_escape_labels_and_skip_non_http_values(self):
+        doc = self.create_slides()
+        DocExtResource.objects.create(doc=doc, name_id="webpage", value="https://example.test/deck?a=1&b=2", display_name="JJ <script>related</script>")
+        for value in ("javascript:alert(1)", "ftp://example.test/deck", "https://user:password@example.test/private", "https://[broken"):
+            DocExtResource.objects.create(doc=doc, name_id="webpage", value=value)
+        response = self.client.get(urlreverse('ietf.doc.views_doc.document_main', kwargs=dict(name=doc.name)))
+        self.assertEqual(response.status_code, 200)
+        row = PyQuery(response.content)("tr.slide-related-links")
+        self.assertEqual(len(row.find("a")), 1)
+        self.assertEqual(row.find("a").text(), "JJ <script>related</script>")
+        self.assertEqual(len(row.find("script")), 0)
+
+    @patch("ietf.utils.mail.send_smtp")
+    def test_old_slide_revision_does_not_show_current_resources_as_history(self, _send_smtp):
+        doc = self.create_slides()
+        save_document_in_history(doc)
+        DocExtResource.objects.create(doc=doc, name_id="webpage", value="https://example.test/new-current-resource")
+        doc.rev = "02"
+        event = NewRevisionDocEvent.objects.create(doc=doc, by=Person.objects.get(name="(System)"), rev="02", type="new_revision", desc="New revision available")
+        doc.save_with_history([event])
+        response = self.client.get(urlreverse('ietf.doc.views_doc.document_main', kwargs=dict(name=doc.name, rev="01")))
+        self.assertEqual(response.status_code, 200)
+        row = PyQuery(response.content)("tr.slide-related-links")
+        self.assertIn("not recorded per revision", row.text())
+        self.assertNotIn("new-current-resource", row.html())
+        self.assertEqual(row.find("a").attr("href"), urlreverse('ietf.doc.views_doc.document_main', kwargs=dict(name=doc.name)))
 
     def test_choose_material_type(self):
         group = Group.objects.create(type_id="team", acronym="testteam", name="Test Team", state_id="active")
