@@ -17,13 +17,15 @@ from django.test import override_settings
 from django.urls import reverse as urlreverse
 from django.utils import timezone
 
-from ietf.doc.models import Document, State, NewRevisionDocEvent
+from ietf.doc.models import Document, DocumentAuthor, State, NewRevisionDocEvent
 from ietf.doc.storage_utils import retrieve_str
+from ietf.doc.utils import save_document_in_history
 from ietf.group.factories import RoleFactory
 from ietf.group.models import Group
 from ietf.meeting.factories import MeetingFactory, SessionFactory, SessionPresentationFactory
 from ietf.meeting.models import Meeting, SessionPresentation, SchedulingEvent
 from ietf.name.models import SessionStatusName
+from ietf.person.factories import PersonFactory
 from ietf.person.models import Person
 from ietf.utils.test_utils import TestCase, login_testing_unauthorized
 
@@ -65,6 +67,71 @@ class GroupMaterialTests(TestCase):
         NewRevisionDocEvent.objects.create(doc=doc,by=Person.objects.get(name="(System)"),rev='01',type='new_revision',desc='New revision available')
 
         return doc
+
+    def test_slide_attribution_orders_authors_and_escapes_names(self):
+        doc = self.create_slides()
+        first = PersonFactory(name="JJ <script>first</script>")
+        second = PersonFactory(name="JJ Second Presenter")
+        DocumentAuthor.objects.create(document=doc, person=second, order=2)
+        DocumentAuthor.objects.create(document=doc, person=first, order=1)
+
+        response = self.client.get(urlreverse(
+            'ietf.doc.views_doc.document_main', kwargs=dict(name=doc.name)))
+        self.assertEqual(response.status_code, 200)
+        row = PyQuery(response.content)("tr.slide-attribution")
+        self.assertEqual(row.find("th").text(), "Author / presenter")
+        self.assertEqual(list(row.find("td a").map(lambda i, el: PyQuery(el).text())),
+                         [first.name, second.name])
+        self.assertEqual(len(row.find("script")), 0)
+        self.assertEqual(len(row.find('a[href^="mailto:"]')), 0)
+        self.assertNotIn("(System)", row.text())
+
+    def test_slide_attribution_is_not_inferred_from_upload_actor(self):
+        doc = self.create_slides()
+        response = self.client.get(urlreverse(
+            'ietf.doc.views_doc.document_main', kwargs=dict(name=doc.name)))
+        self.assertEqual(response.status_code, 200)
+        row = PyQuery(response.content)("tr.slide-attribution")
+        self.assertIn("Not recorded", row.text())
+        self.assertEqual(len(row.find("a")), 0)
+        self.assertFalse(doc.documentauthor_set.exists())
+
+    @patch("ietf.utils.mail.send_smtp")
+    def test_slide_attribution_uses_snapshot_authors(self, _send_smtp):
+        doc = self.create_slides()
+        original = PersonFactory(name="JJ Original Presenter")
+        replacement = PersonFactory(name="JJ Replacement Presenter")
+        author = DocumentAuthor.objects.create(document=doc, person=original, order=1)
+        save_document_in_history(doc)
+        author.person = replacement
+        author.save()
+        doc.rev = "02"
+        event = NewRevisionDocEvent.objects.create(
+            doc=doc, by=Person.objects.get(name="(System)"), rev="02",
+            type="new_revision", desc="New revision available")
+        doc.save_with_history([event])
+
+        for revision, expected, excluded in ((None, replacement, original),
+                                             ("01", original, replacement)):
+            with self.subTest(revision=revision):
+                kwargs = dict(name=doc.name)
+                if revision:
+                    kwargs["rev"] = revision
+                response = self.client.get(urlreverse(
+                    'ietf.doc.views_doc.document_main', kwargs=kwargs))
+                self.assertEqual(response.status_code, 200)
+                row = PyQuery(response.content)("tr.slide-attribution")
+                self.assertIn(expected.name, row.text())
+                self.assertNotIn(excluded.name, row.text())
+
+    def test_minutes_do_not_use_slide_attribution_label(self):
+        session = SessionFactory(meeting__type_id="ietf", meeting__number="42")
+        doc = Document.objects.create(name="minutes-42-jj-attribution", rev="00",
+                                      type_id="minutes", group=session.group)
+        response = self.client.get(urlreverse(
+            'ietf.doc.views_doc.document_main', kwargs=dict(name=doc.name)))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(PyQuery(response.content)("tr.slide-attribution")), 0)
 
     def test_choose_material_type(self):
         group = Group.objects.create(type_id="team", acronym="testteam", name="Test Team", state_id="active")

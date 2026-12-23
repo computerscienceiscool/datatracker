@@ -2,7 +2,7 @@
 {# Copyright The IETF Trust 2015, All Rights Reserved #}
 {% load origin %}
 {% load static %}
-{% load ietf_filters textfilters tz %}
+{% load ietf_filters textfilters tz person_filters %}
 {% block title %}{{ doc.title|default:"Untitled" }}{% endblock %}
 {% block content %}
     {% origin %}
@@ -56,6 +56,19 @@
                 </td>
                 <th scope="row">{{ doc.title|default:'<span class="text-body-secondary">(None)</span>' }}</th>
             </tr>
+            {% if doc.type_id == 'slides' %}
+                <tr class="slide-attribution">
+                    <th scope="row">Author / presenter</th>
+                    <td class="edit"></td>
+                    <td>
+                        {% for author in slide_authors %}
+                            {% person_link author.person with_email=False %}{% if not forloop.last %}<br>{% endif %}
+                        {% empty %}
+                            <span class="text-body-secondary">Not recorded</span>
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% endif %}
             {% if doc.abstract or doc.type_id == 'slides' and can_manage_material and not snapshot %}
                 <tr>
                     <th scope="row">Abstract</th>

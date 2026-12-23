@@ -960,6 +960,9 @@ def document_main(request, name, rev=None, document_html=False):
                                        other_types=other_types,
                                        presentations=presentations,
                                        session_statusid=session_statusid,
+                                       # DocHistory exposes its own saved author relationships.
+                                       slide_authors=doc.documentauthor_set.select_related("person")
+                                       if doc.type_id == "slides" else (),
                                        ))
 
 
