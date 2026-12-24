@@ -2,7 +2,9 @@
 
 December 23, 2026 · Personal TODO 122
 
-**Code change verified; editor activation in the main instance remains pending.**
+**Current status: the main port-8000 editor is now enabled and browser-verified.**
+See [local setup, selected permission policy, and current proof](main-local-editor-setup.md).
+The sections below retain the earlier code-only checkpoint and its original test scope.
 JJ approved replacing the inherited “Notepad for note-takers” destination with
 the existing local collaborative workspace while preserving its access checks.
 
@@ -43,7 +45,7 @@ not globally changed: other consumers/import actions need their separate review.
 | No imported editor mapping yet | Authorized users reach the existing workspace's explicit Start collaboration action. GET navigation itself does not import or allocate a document. |
 | Reviewed snapshots | Existing workspace snapshot handling is retained; no published artifact was modified. |
 
-## Important runtime distinction
+## Important runtime distinction — earlier checkpoint
 
 The read-only configuration inspection found **two different Datatracker instances**:
 
@@ -56,9 +58,9 @@ The proof container/source copy was not changed or restarted. This repository
 change does not automatically update that separate source copy. No credentials
 were printed, copied, changed, or committed during the configuration inspection.
 
-**Do not claim the main instance can now launch the live editor.** Its editor
-configuration remains disabled, so the new link fails closed there. Restoring
-or choosing the intended integration configuration is a distinct follow-up.
+**At that earlier checkpoint the main editor was disabled.** That limitation
+is now resolved by the explicitly selected local material-manager profile in
+the linked setup guide; the old WG Chair-only proof was not blindly copied.
 The existing proof policy is not automatically appropriate for every main-site
 group: `WG Chair` in `ietf/ietfauth/utils.py:91` is scoped to groups of type `wg`;
 the inspected MCP 503 document identifies CSWG as an Area. Do not silently
@@ -122,5 +124,5 @@ It allows only local GET browser requests and writes its result to
 `/tmp/t122-notepad-browser-results.json` on the host. Reconfirm those source/target
 identities before running it against another dataset.
 
-Next: reconcile the main site's editor configuration with the intended existing
-setup and access policy; then verify an authorized live-editor click there.
+Next: use the main port-8000 workspace; consult the linked current setup guide
+for its activation proof and remaining local/remote boundaries.

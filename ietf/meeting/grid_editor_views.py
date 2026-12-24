@@ -23,6 +23,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from ietf.doc.models import Document
 from ietf.ietfauth.utils import has_role
+from ietf.group.utils import can_manage_materials
 from ietf.meeting.grid_editor import (
     GridEditorConfigurationError,
     GridEditorConflictError,
@@ -67,6 +68,13 @@ def _is_authorized(user, roles, minutes):
         for presentation in presentations
     ):
         return False
+    mode = getattr(settings, "GRID_EDITOR_AUTHORIZATION_MODE", "roles")
+    if mode == "material-managers":
+        # Reuse the owning group's existing policy, including area delegates;
+        # enabling the editor must not assign new roles or assume a WG type.
+        return can_manage_materials(user, minutes.group)
+    if mode != "roles":
+        return False
     return (
         "Secretariat" in roles and has_role(user, "Secretariat")
     ) or has_role(user, roles, group_id=minutes.group_id)
@@ -74,7 +82,8 @@ def _is_authorized(user, roles, minutes):
 
 def _forbidden_if_unauthorized(request, action, minutes_id):
     roles = _roles_for(action)
-    if roles and has_role(request.user, roles):
+    mode = getattr(settings, "GRID_EDITOR_AUTHORIZATION_MODE", "roles")
+    if mode == "material-managers" or (mode == "roles" and roles and has_role(request.user, roles)):
         minutes = _minutes_document(minutes_id)
         if _is_authorized(request.user, roles, minutes):
             return None, minutes
@@ -138,6 +147,12 @@ def collaboration_permissions(user, minutes):
         return {}
     # Intent: UI visibility uses the same per-action ownership and role
     # checks as the endpoints. Source: DI-vogun; DI-mukuf.
+    mode = getattr(settings, "GRID_EDITOR_AUTHORIZATION_MODE", "roles")
+    if mode == "material-managers":
+        allowed = _is_authorized(user, (), minutes)
+        return dict.fromkeys(("import", "open", "list", "freeze", "export"), allowed)
+    if mode != "roles":
+        return {}
     return {
         action: bool(roles) and _is_authorized(user, roles, minutes)
         for action in ("import", "open", "list", "freeze", "export")

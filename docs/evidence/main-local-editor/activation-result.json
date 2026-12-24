@@ -1,0 +1,21 @@
+{
+  "main_origin": "http://127.0.0.1:8000",
+  "also_verified_origin": "http://localhost:8000",
+  "editor_origin": "http://127.0.0.1:3000",
+  "authorization_mode": "material-managers",
+  "session_id": 36233,
+  "minutes_id": 164737,
+  "grid_document_id": "document-24be0a8eb0ba56ea1529a529",
+  "existing_account_roles": [
+    "delegate"
+  ],
+  "role_assignments_changed": false,
+  "password_changed": false,
+  "temporary_verification_session_deleted": true,
+  "temporary_cookie_file_removed": true,
+  "successful_import_audit_verified": true,
+  "published_minutes_sha256": "86a9020e0f54d21ac6d20fb1f391c82ec401247697a11549d89656d219fef21b",
+  "editor_source_commit": "9364d0694291fadbc32176533ff76e5d69d94f7f",
+  "editor_repository_changed": false,
+  "vesta_editor_configured_or_verified": false
+}

@@ -5,8 +5,8 @@ December 23, 2026 · Related personal TODO 122
 **Status: JJ approved the slide-search, session slide/minutes title, and direct
 PDF-download behavior. That bounded navigation change is implemented:** seven
 regression tests and 31 actual local browser checks passed. The approved
-notepad navigation is also implemented and tested, with main-instance editor
-activation still pending as explained below. The other link, branding,
+notepad navigation and main-instance editor activation are now implemented
+and tested as recorded in the linked local setup guide. The other link, branding,
 service, and content changes remain proposals.
 
 [Implementation, proof, and reproduction steps](local-material-navigation-proof.md).
@@ -51,7 +51,7 @@ placeholder replaces only the mail-archive search button as recorded below. The 
 **before-change** destinations; the four approved rows above and linked proof
 record the implemented result. Source line numbers are baseline references.
 
-## Approved notepad navigation — code verified; main activation pending
+## Approved notepad navigation — main instance active and verified
 
 JJ approved connecting “Notepad for note-takers” to the existing collaborative
 workspace with its access checks preserved. Both session notepad locations now
@@ -60,12 +60,14 @@ Sixteen focused tests and seven actual anonymous main-instance browser checks
 passed. Missing minutes/configuration do not produce a false editor link or
 create records by GET. [Implementation and proof](collaborative-notes-navigation.md).
 
-The main instance on port 8000 currently has editor access disabled; the
-previous editor proof runs separately on port 18443 with a WG Chair policy.
-No roles/settings were copied or broadened. The separate proof source was not
-modified. Main-instance live editor activation and its appropriate role policy
-remain pending; code verification is not proof of a working signed-in editor
-there. Old IETF notes-import actions and other consumers still need review.
+JJ selected the existing group materials managers for initial main-site editor
+access. The main port-8000 instance now uses that explicit local profile and
+the editor helper on port 3000. Twenty-six regression tests and 13 real browser
+checks on each of the two local origins passed. No account roles/passwords
+changed; the earlier port-18443 proof and its source copy were not modified.
+[Current setup and activation proof](main-local-editor-setup.md). Old IETF
+notes-import actions, other consumers, and remote-editor pass-through still
+need separate review.
 
 ## Mailing-list signup — placeholder approved; provider undecided
 
@@ -133,7 +135,7 @@ are not interchangeable with a URL stored directly in a database field.
 | Slide search result, both MCP 503 decks | `https://www.ietf.org/proceedings/mcp-503-cswg-workshop-status/slides/...-00.pdf` | **Generated in code:** `ietf/templates/doc/search/search_result_row.html:51` calls `doc.get_absolute_url`; the slide branch in `ietf/doc/models.py:1126–1134` uses `settings.IETF_HOST_URL`. Default host is in `ietf/settings.py:194`. | Approved and implemented: open the existing local document page with title, summary, revisions, and PDF download through the root-relative `ietf.doc.views_doc.document_main` named route. The shared `Document.get_absolute_url` method and explicit PDF download behavior were preserved. |
 | Session's slide-title links | Absolute `http://vesta.d4.t7a.org:3050/meeting/.../materials/...` | **Generated:** `ietf/templates/meeting/session_details_panel.html:184` calls `pres.document.get_href`. `Document._get_ref` in `ietf/doc/models.py:273–348` formats `MEETING_DOC_HREFS` and prefixes root-relative paths with `IDTRACKER_BASE_URL`. The inspected `ietf/settings_local.py:183` sets Vesta. | Approved and implemented: titles open the existing local document record through its named root-relative route. Existing URL identities, revision behavior, and explicit file downloads are preserved. |
 | Session's minutes-title link | Absolute Vesta material URL | **Generated:** same reference builder/settings; title anchor is `ietf/templates/meeting/session_details_panel.html:71`. | Approved and implemented: the minutes title opens the existing root-relative document record. Its Markdown-version link and approved/live-editor distinction are preserved. |
-| Notepad for note-takers | `https://notes.ietf.org/notes-ietf-mcp-503-cswg-workshop-status-cswg` | **Generated:** `Session.notes_url()` in `ietf/meeting/models.py:1504–1505` combines `IETF_NOTES_URL` with `notes_id()`. Default setting is `ietf/settings.py:199`. The identifier generator at `ietf/meeting/models.py:1499–1501` also contains `notes-ietf-`. Session template uses `session.notes_url` at lines 254 and 334. | Approved and wired through `ietf/templates/meeting/collaborative_notes_link.html`, reusing `Session.minutes()` and `can_use_minutes_workspace`. Main editor configuration is still disabled, so live access there is pending. The existing collaborative-minutes named route is `ietf.meeting.grid_editor_views.collaborative_minutes`, already used at `session_details_panel.html:75`; it takes a minutes ID and is permission-gated. Sessions without minutes show a setup status to material managers; this link creates no record automatically. Changing only the host does not integrate an editor or remove the inherited identifier prefix. |
+| Notepad for note-takers | `https://notes.ietf.org/notes-ietf-mcp-503-cswg-workshop-status-cswg` | **Generated:** `Session.notes_url()` in `ietf/meeting/models.py:1504–1505` combines `IETF_NOTES_URL` with `notes_id()`. Default setting is `ietf/settings.py:199`. The identifier generator at `ietf/meeting/models.py:1499–1501` also contains `notes-ietf-`. Session template uses `session.notes_url` at lines 254 and 334. | Approved and wired through `ietf/templates/meeting/collaborative_notes_link.html`, reusing `Session.minutes()` and `can_use_minutes_workspace`. Main local editor access is enabled through the selected material-manager profile and verified on port 8000. The existing collaborative-minutes named route is `ietf.meeting.grid_editor_views.collaborative_minutes`, already used at `session_details_panel.html:75`; it takes a minutes ID and is permission-gated. Sessions without minutes show a setup status to material managers; this link creates no record automatically. Changing only the host does not integrate an editor or remove the inherited identifier prefix. |
 | Import minutes from notes.ietf.org | Local action, but its label/workflow references the IETF notes service | **Template labels/actions:** `ietf/templates/meeting/session_details_panel.html:91,118`. **Handler:** `ietf/meeting/views.py:5781`, `import_session_minutes`, constructs `Note(session.notes_id())` at line 5800. | Review the actual importer and selected editor together. Adapt the integration and labels or omit an unavailable action. Do not relabel the button while leaving it importing from the inherited service. This signed-in action was source-inspected, not exercised in the anonymous audit. |
 | Group/session chat | `https://zulip.ietf.org/#narrow/stream/cswg` in the inspected CSWG page | **Generated from settings and records:** `CHAT_URL_PATTERN` at `ietf/settings.py:1207`; `Group.chat_room_url()` at `ietf/group/models.py:217–218` formats the group acronym. `Session.chat_room_url()` at `ietf/meeting/models.py:1473–1474` uses the session room name. | Use the team's selected chat destination and correct room mapping. For a service without the same stream-URL convention, adapt the URL builder, not merely the hostname. Do not send team chat to IETF Zulip. |
 | Registration | `https://www.ietf.org/how/meetings/register/` | **Template literal:** `ietf/templates/base/menu.html:301`. | Point to actual conference registration if needed. Otherwise omit this entry until configured. Local weekly meetings and NoMCON conferences may need different behavior; do not invent a registration system. |

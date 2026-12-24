@@ -42,3 +42,6 @@ tmp/
 
 # Private local development login details.
 docker/local-test-login.txt
+
+# Private local collaborative-editor state and bootstrap credential.
+/.local-grid-editor/

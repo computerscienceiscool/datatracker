@@ -1,0 +1,16 @@
+{
+  "scope": "Assistant-run real browser using a temporary session for the existing JJ account; no password/role change",
+  "main_origin": "http://127.0.0.1:8000",
+  "editor_origin": "http://127.0.0.1:3000",
+  "checks": [
+    "main session is available on port 8000",
+    "existing JJ material-manager account sees one notepad link",
+    "notepad maps to the exact existing MCP 503 minutes record",
+    "notepad click opens the main-site collaborative workspace",
+    "explicit Start collaboration imports through the existing authorized endpoint"
+  ],
+  "existing_minutes_imported": true,
+  "successful": false,
+  "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#grid-editor-frame') to be visible\u001b[22m\n",
+  "checked_at": "2026-12-24T04:25:01.623Z"
+}

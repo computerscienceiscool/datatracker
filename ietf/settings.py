@@ -1338,8 +1338,11 @@ GRID_EDITOR_BOOTSTRAP_SECRET_RESOLVER = None
 GRID_EDITOR_BROWSER_HANDOFF_PROVIDER = "ietf.meeting.grid_editor.datatracker_browser_handoff"
 GRID_EDITOR_BROWSER_HANDOFF_EXPIRY_SECONDS = 120
 GRID_EDITOR_REQUEST_TIMEOUT = 10
-# Each action is fail-closed until deployment supplies its Datatracker role
-# names.  Values are standard Datatracker role names, not Grid Editor roles.
+# Role-list mode remains the default. Local integrations may explicitly reuse
+# the existing owning-group material-management policy without assigning roles.
+GRID_EDITOR_AUTHORIZATION_MODE = "roles"
+# In the default role-list mode, each action is fail-closed until deployment
+# supplies Datatracker role names. Values are not Grid Editor roles.
 GRID_EDITOR_AUTHORIZED_ROLES = {
     "import": (),
     "open": (),
