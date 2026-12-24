@@ -42,15 +42,7 @@
                     </a>
                 {% endif %}
                 {# Notes #}
-                {% if meeting.uses_notes %}
-                    <a class="btn btn-outline-primary"
-                        role="button"
-                        href="{{ session.notes_url }}"
-                        aria-label="Notepad for note-takers"
-                        title="Notepad for note-takers">
-                        <i class="bi bi-journal-text"></i>
-                    </a>
-                {% endif %}
+                {% include "meeting/grid_editor_notes_button.html" %}
                 {# show stream buttons up till end of session, then show archive buttons #}
                 {% if timezone_now < timeslot.end_time %}
                     {# chat #}
@@ -230,13 +222,7 @@
                         </li>
                     {% endif %}
                     {# Notes #}
-                    {% if meeting.uses_notes %}
-                        <li>
-                            <a class="dropdown-item" href="{{ session.notes_url }}">
-                                <i class="bi bi-journal-text"></i> Notepad for note-takers
-                            </a>
-                        </li>
-                    {% endif %}
+                    {% include "meeting/grid_editor_notes_button.html" with variant="dropdown" %}
                     {# show stream buttons up till end of session, then show archive buttons #}
                     {% if timezone_now < timeslot.end_time %}
                         {# chat #}

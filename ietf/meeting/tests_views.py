@@ -41,7 +41,7 @@ from django.utils.text import slugify
 
 import debug           # pyflakes:ignore
 
-from ietf.doc.models import Document, NewRevisionDocEvent, State, StoredObject
+from ietf.doc.models import Document, DocEvent, NewRevisionDocEvent, State, StoredObject
 from ietf.doc.storage_utils import exists_in_storage, remove_from_storage, retrieve_bytes, retrieve_str, store_bytes
 from ietf.group.models import Group, Role, GroupFeatures
 from ietf.group.utils import can_manage_group
@@ -9288,228 +9288,95 @@ class MaterialsTests(TestCase):
             )
 
 
-@override_settings(IETF_NOTES_URL='https://notes.ietf.org/')
+@override_settings(GRID_EDITOR_BASE_URL="https://grid.example", GRID_EDITOR_AUTHORIZATION_MODE="material-managers")
 class ImportNotesTests(TestCase):
-    settings_temp_path_overrides = TestCase.settings_temp_path_overrides + ['AGENDA_PATH']
+    """The retired import URL can only navigate to the local Grid Editor."""
 
     def setUp(self):
         super().setUp()
-        self.session = SessionFactory(meeting__type_id='ietf')
-        self.meeting = self.session.meeting
+        self.session = SessionFactory(meeting__type_id="interim")
+        self.minutes = SessionPresentationFactory(
+            session=self.session, document__type_id="minutes",
+            document__group=self.session.group, document__rev="00").document
+        self.url = urlreverse("ietf.meeting.views.import_session_minutes", kwargs={
+            "num": self.session.meeting.number, "session_id": self.session.pk})
+        self.workspace = urlreverse("ietf.meeting.grid_editor_views.collaborative_minutes",
+                                    kwargs={"minutes_id": self.minutes.pk})
+        self.client.login(username="secretary", password="secretary+password")
 
-    def test_retrieves_note(self):
-        """Can import and preview a note from notes.ietf.org"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
+    def test_old_bookmark_redirects_to_exact_local_workspace_without_fetch_or_write(self):
+        from ietf.meeting.models import GridEditorMinutesMapping
+        before = (Document.objects.count(), DocEvent.objects.count(), GridEditorMinutesMapping.objects.count())
+        with requests_mock.Mocker() as network:
+            response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], self.workspace)
+        self.assertEqual(network.call_count, 0)
+        self.assertEqual(before, (Document.objects.count(), DocEvent.objects.count(), GridEditorMinutesMapping.objects.count()))
 
-        self.client.login(username='secretary', password='secretary+password')
-        with requests_mock.Mocker() as mock:
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/download', text='markdown text')
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/info',
-                     text=json.dumps({"title": "title", "updatetime": "2021-12-02T11:22:33z"}))
-            r = self.client.get(url)
-            self.assertEqual(r.status_code, 200)
-            q = PyQuery(r.content)
-            iframe = q('iframe#preview')
-            self.assertEqual('<p>markdown text</p>', iframe.attr('srcdoc'))
-            markdown_text_input = q('form #id_markdown_text')
-            self.assertEqual(markdown_text_input.val(), 'markdown text')
+    def test_old_post_is_rejected_without_fetch_or_revision(self):
+        before = DocEvent.objects.count()
+        with requests_mock.Mocker() as network:
+            response = self.client.post(self.url, {"markdown_text": "Must not be published"})
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(response["Allow"], "GET")
+        self.assertEqual(network.call_count, 0)
+        self.minutes.refresh_from_db()
+        self.assertEqual(self.minutes.rev, "00")
+        self.assertEqual(DocEvent.objects.count(), before)
 
-    def test_retrieves_with_broken_metadata(self):
-        """Can import and preview a note even if it has a metadata problem"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
+    def test_anonymous_requires_login(self):
+        self.client.logout()
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].startswith("/accounts/login/"))
 
-        self.client.login(username='secretary', password='secretary+password')
-        with requests_mock.Mocker() as mock:
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/download', text='markdown text')
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/info', text='this is not valid json {]')
-            r = self.client.get(url)
-            self.assertEqual(r.status_code, 200)
-            q = PyQuery(r.content)
-            iframe = q('iframe#preview')
-            self.assertEqual('<p>markdown text</p>', iframe.attr('srcdoc'))
-            markdown_text_input = q('form #id_markdown_text')
-            self.assertEqual(markdown_text_input.val(), 'markdown text')
+    def test_other_groups_chair_is_denied(self):
+        outsider = PersonFactory()
+        RoleFactory(name_id="chair", group__type_id="wg", person=outsider)
+        self.client.force_login(outsider.user)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
 
-    def test_redirects_on_success(self):
-        """Redirects to session details page after import"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
+    def test_ordinary_participant_is_denied(self):
+        participant = PersonFactory()
+        self.client.force_login(participant.user)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
 
-        self.client.login(username='secretary', password='secretary+password')
-        r = self.client.post(url, {'markdown_text': 'markdown text'})
-        self.assertRedirects(
-            r,
-            urlreverse(
-                'ietf.meeting.views.session_details',
-                kwargs={
-                    'num': self.meeting.number,
-                    'acronym': self.session.group.acronym,
-                },
-            ),
-        )
+    def test_mismatched_meeting_is_not_followed(self):
+        wrong = urlreverse("ietf.meeting.views.import_session_minutes", kwargs={
+            "num": "mcp-wrong-meeting", "session_id": self.session.pk})
+        self.assertEqual(self.client.get(wrong).status_code, 404)
 
-    def test_import_offers_the_same_choices_as_upload(self):
-        """Importing onto shared minutes asks whether to revise them or replace them here"""
-        first, last = make_group_sessions(['sched', 'sched'])
-        self.client.login(username='secretary', password='secretary+password')
-        f = BytesIO(b'shared minutes'); f.name = 'minutes.txt'
-        r = self.client.post(
-            urlreverse('ietf.meeting.views.upload_session_minutes', kwargs={'num': first.meeting.number, 'session_id': first.pk}),
-            dict(file=f, apply_to_sessions=[last.pk]),
-        )
-        self.assertEqual(r.status_code, 302)
-        def minutes_of(session):  # Session.minutes() caches on the instance
-            return session.presentations.get(document__type_id='minutes').document
-        shared = minutes_of(first)
-        self.assertEqual(minutes_of(last), shared)
+    def test_missing_minutes_go_to_local_setup_without_creating_record(self):
+        session = SessionFactory(meeting__type_id="interim")
+        url = urlreverse("ietf.meeting.views.import_session_minutes", kwargs={
+            "num": session.meeting.number, "session_id": session.pk})
+        before = Document.objects.count()
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], urlreverse("ietf.meeting.views.upload_session_minutes", kwargs={
+            "num": session.meeting.number, "session_id": session.pk}))
+        self.assertIsNone(session.minutes())
+        self.assertEqual(Document.objects.count(), before)
 
-        url = urlreverse('ietf.meeting.views.import_session_minutes', kwargs={'num': first.meeting.number, 'session_id': first.pk})
-        with requests_mock.Mocker() as mock:
-            mock.get(f'https://notes.ietf.org/{first.notes_id()}/download', text='notes for the first session')
-            mock.get(f'https://notes.ietf.org/{first.notes_id()}/info', text=json.dumps({"title": "title", "updatetime": "2021-12-02T11:22:33z"}))
-            r = self.client.get(url)
-            self.assertEqual(r.status_code, 200)
-            q = PyQuery(r.content)
-            scopes = q('input[name=scope]')
-            self.assertEqual(len(scopes), 2)
-            self.assertIn('Session 2', q('label[for=%s]' % scopes.eq(0).attr('id')).text())
-            self.assertFalse(q('input[name=apply_to_sessions]'), 'every scheduled session is linked, nothing to choose')
+    @override_settings(GRID_EDITOR_BASE_URL=None)
+    def test_disabled_editor_does_not_fall_back_to_an_external_service(self):
+        with requests_mock.Mocker() as network:
+            response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(network.call_count, 0)
 
-            r = self.client.post(url, {'markdown_text': 'notes for the first session', 'scope': 'replace'})
-        self.assertEqual(r.status_code, 302)
-        own = minutes_of(first)
-        self.assertNotEqual(own, shared)
-        self.assertEqual(retrieve_bytes('minutes', own.uploaded_filename), b'notes for the first session')
-        self.assertEqual(minutes_of(last), shared, 'the other session keeps the shared minutes')
-        shared.refresh_from_db()
-        self.assertEqual(shared.rev, '00')
+    def test_cross_group_minutes_remain_denied(self):
+        other = SessionFactory(meeting=self.session.meeting, group__type_id="wg")
+        SessionPresentationFactory(session=other, document=self.minutes)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
 
-        # and a plain import onto shared minutes revises them for everyone, as before
-        url = urlreverse('ietf.meeting.views.import_session_minutes', kwargs={'num': last.meeting.number, 'session_id': last.pk})
-        r = self.client.post(url, {'markdown_text': 'revised shared notes'})
-        self.assertEqual(r.status_code, 302)
-        shared.refresh_from_db()
-        self.assertEqual(shared.rev, '01')
+    def test_legacy_hedgedoc_client_is_disabled_by_default(self):
+        from ietf.utils.hedgedoc import Note, NoteError
+        with requests_mock.Mocker() as network, self.assertRaises(NoteError):
+            Note("retired-notes")
+        self.assertEqual(network.call_count, 0)
 
-    def test_imports_previewed_text(self):
-        """Import text that was shown as preview even if notes site is updated"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
-
-        self.client.login(username='secretary', password='secretary+password')
-        with requests_mock.Mocker() as mock:
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/download', text='updated markdown text')
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/info',
-                     text=json.dumps({"title": "title", "updatetime": "2021-12-02T11:22:33z"}))
-            r = self.client.post(url, {'markdown_text': 'original markdown text'})
-        self.assertEqual(r.status_code, 302)
-        minutes_path = Path(self.meeting.get_materials_path()) / 'minutes'
-        with (minutes_path / self.session.minutes().uploaded_filename).open() as f:
-            self.assertEqual(f.read(), 'original markdown text')
-        self.assertEqual(
-            retrieve_str("minutes", self.session.minutes().uploaded_filename),
-            'original markdown text'
-        )
-
-    def test_refuses_identical_import(self):
-        """Should not be able to import text identical to the current revision"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
-
-        self.client.login(username='secretary', password='secretary+password')
-        with requests_mock.Mocker() as mock:
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/download', text='original markdown text')
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/info',
-                     text=json.dumps({"title": "title", "updatetime": "2021-12-02T11:22:33z"}))
-            # Create a revision. Run the original text through the preprocessing done when importing
-            # from the notes site.
-            r = self.client.get(url)  # let GET do its preprocessing
-            q = PyQuery(r.content)
-            r = self.client.post(url, {'markdown_text': q('input[name="markdown_text"]').attr['value']})
-            self.assertEqual(r.status_code, 302)
-
-            r = self.client.get(url)  # try to import the same text
-            self.assertContains(r, "This document is identical", status_code=200)
-            q = PyQuery(r.content)
-            self.assertEqual(len(q('#content button:disabled[type="submit"]')), 1)
-            self.assertEqual(len(q('#content button:enabled[type="submit"]')), 0)
-
-    def test_allows_import_on_existing_bad_unicode(self):
-        """Should not be able to import text identical to the current revision"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
-
-        self.client.login(username='secretary', password='secretary+password')
-        r = self.client.post(url, {'markdown_text': 'replaced below'})  # create a rev
-        with open(
-                self.session.presentations.filter(document__type="minutes").first().document.get_file_name(),
-                'wb'
-        ) as f:
-            # Replace existing content with an invalid Unicode byte string. The particular invalid
-            # values here are accented characters in the MacRoman charset (see ticket #3756).
-            f.write(b'invalid \x8e unicode \x99\n')
-        self.assertEqual(r.status_code, 302)
-        with requests_mock.Mocker() as mock:
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/download', text='original markdown text')
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/info',
-                     text=json.dumps({"title": "title", "updatetime": "2021-12-02T11:22:33z"}))
-            r = self.client.get(url)  # try to import the same text
-            self.assertNotContains(r, "This document is identical", status_code=200)
-            q = PyQuery(r.content)
-            self.assertEqual(len(q('#content button:enabled[type="submit"]')), 1)
-            self.assertEqual(len(q('#content button:disabled[type="submit"]')), 0)
-
-    def test_handles_missing_previous_revision_file(self):
-        """Should still allow import if the file for the previous revision is missing"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
-
-        self.client.login(username='secretary', password='secretary+password')
-        r = self.client.post(url, {'markdown_text': 'original markdown text'})  # create a rev
-        # remove the file uploaded for the first rev
-        minutes_docs = self.session.presentations.filter(document__type='minutes')
-        self.assertEqual(minutes_docs.count(), 1)
-        to_remove = Path(minutes_docs.first().document.get_file_name())
-        to_remove.unlink()
-        remove_from_storage("minutes", to_remove.name)
-
-        self.assertEqual(r.status_code, 302)
-        with requests_mock.Mocker() as mock:
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/download', text='original markdown text')
-            mock.get(f'https://notes.ietf.org/{self.session.notes_id()}/info',
-                     text=json.dumps({"title": "title", "updatetime": "2021-12-02T11:22:33z"}))
-            r = self.client.get(url)
-            self.assertEqual(r.status_code, 200)
-            q = PyQuery(r.content)
-            iframe = q('iframe#preview')
-            self.assertEqual('<p>original markdown text</p>', iframe.attr('srcdoc'))
-            markdown_text_input = q('form #id_markdown_text')
-            self.assertEqual(markdown_text_input.val(), 'original markdown text')
-
-    def test_handles_note_does_not_exist(self):
-        """Should not try to import a note that does not exist"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
-
-        self.client.login(username='secretary', password='secretary+password')
-        with requests_mock.Mocker() as mock:
-            mock.get(requests_mock.ANY, status_code=404)
-            r = self.client.get(url, follow=True)
-        self.assertContains(r, 'Could not import', status_code=200)
-
-    def test_handles_notes_server_failure(self):
-        """Problems communicating with the notes server should be handled gracefully"""
-        url = urlreverse('ietf.meeting.views.import_session_minutes',
-                         kwargs={'num': self.meeting.number, 'session_id': self.session.pk})
-        self.client.login(username='secretary', password='secretary+password')
-
-        with requests_mock.Mocker() as mock:
-            mock.get(re.compile(r'.+/download'), exc=requests.exceptions.ConnectTimeout)
-            mock.get(re.compile(r'.+//info'), text='{}')
-            r = self.client.get(url, follow=True)
-        self.assertContains(r, 'Could not reach the notes server', status_code=200)
 
 
 class SessionTests(TestCase):

@@ -101,7 +101,6 @@ from ietf.meeting.forms import (
     CustomDurationField,
     SwapDaysForm,
     SwapTimeslotsForm,
-    ImportMinutesForm,
     TimeSlotCreateForm,
     TimeSlotEditForm,
     SessionCancelForm,
@@ -200,7 +199,6 @@ from ietf.name.models import (
     CountryName,
 )
 from ietf.utils import markdown
-from ietf.utils.hedgedoc import Note, NoteError
 from ietf.utils.http import is_safe_next_url
 from ietf.utils.meetecho import MeetechoAPIError, SlidesManager
 from ietf.utils.log import assertion, log
@@ -5778,96 +5776,24 @@ def notify_meetecho_of_all_slides(request, num, acronym):
     )
 
 
+@login_required
 def import_session_minutes(request, session_id, num):
-    """Import session minutes from the ietf.notes.org site
+    """Keep old bookmarks local; external notes import is retired.
 
-    A GET pulls in the markdown for a session's notes using the HedgeDoc API. An HTML preview of how
-    the datatracker will render the result is sent back. The confirmation form presented to the user
-    contains a hidden copy of the markdown source that will be submitted back if approved.
-
-    A POST accepts the hidden source and creates a new revision of the notes. This step does *not*
-    retrieve the note from the HedgeDoc API again - it posts the hidden source from the form. Any
-    changes to the HedgeDoc site after the preview was retrieved will be ignored. We could also pull
-    the source again and re-display the updated preview with an explanatory message, but there will
-    always be a race condition. Rather than add that complication, we assume that the user previewing
-    the imported minutes will be aware of anyone else changing the notes and coordinate with them.
-
-    A consequence is that the user could tamper with the hidden form and it would be accepted. This is
-    ok, though, because they could more simply upload whatever they want through the upload form with
-    the same effect so no exploit is introduced.
+    GET navigates to Grid Editor without importing or publishing anything.
+    Old POST bodies must never become a minutes revision through this route.
+    Reviewed Grid Editor snapshots use the existing minutes upload workflow.
     """
-    session = get_object_or_404(Session, pk=session_id)
-    note = Note(session.notes_id())
-
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
+    session = get_object_or_404(Session, pk=session_id, meeting__number=num)
     if not session.can_manage_materials(request.user):
-        permission_denied(request, "You don't have permission to import minutes for this session.")
-    if session.is_material_submission_cutoff() and not has_role(request.user, "Secretariat"):
-        permission_denied(request, "The materials cutoff for this session has passed. Contact the secretariat for further action.")
-    if session_is_inactive(session):
-        permission_denied(request, "This session was cancelled or rescheduled, so its materials can no longer be changed.")
-
-    minutes_sp = session.presentations.filter(document__type='minutes').first()
-    choices, select_all, shared_with = material_upload_choices(session, 'minutes', minutes_sp)
-
-    if request.method == 'POST':
-        form = ImportMinutesForm(choices, select_all, request.POST, shared_with=shared_with)
-        if not form.is_valid():
-            import_contents = form.data['markdown_text']
-        else:
-            import_contents = form.cleaned_data['markdown_text']
-            try:
-                warnings = save_session_minutes_revision(
-                    session=session,
-                    also_sessions=form.sessions_to_apply(),
-                    replace=form.replace_shared(),
-                    file=io.BytesIO(import_contents.encode('utf8')),
-                    ext='.md',
-                    request=request,
-                )
-            except SessionNotScheduledError:
-                return HttpResponseGone(
-                    "Cannot import minutes for an unscheduled session. Please check the session ID.",
-                    content_type=f"text/plain; charset={settings.DEFAULT_CHARSET}",
-                )
-            except SaveMaterialsError as err:
-                form.add_error(None, str(err))
-            else:
-                for warning in warnings:
-                    messages.warning(request, warning)
-                resolve_uploaded_material(meeting=session.meeting, doc=session.minutes())
-                messages.success(request, f'Successfully imported minutes as revision {session.minutes().rev}.')
-                return redirect('ietf.meeting.views.session_details', num=num, acronym=session.group.acronym)
-    else:
-        try:
-            import_contents = note.get_source()
-        except NoteError as err:
-            messages.error(request, f'Could not import notes with id {note.id}: {err}.')
-            return redirect('ietf.meeting.views.session_details', num=num, acronym=session.group.acronym)
-        form = ImportMinutesForm(choices, select_all, initial={'markdown_text': import_contents}, shared_with=shared_with)
-
-    # Try to prevent pointless revision creation. Note that we do not block replacing
-    # a document with an identical copy in the validation above. We cannot entirely
-    # avoid a race condition and the likelihood/amount of damage is very low so no
-    # need to complicate things further.
-    current_minutes = session.minutes()
-    contents_changed = True
-    if current_minutes:
-        try:
-            with open(current_minutes.get_file_name()) as f:
-                if import_contents == f.read():
-                    contents_changed = False
-                    messages.warning(request, 'This document is identical to the current revision, no need to import.')
-        except Exception:
-            pass  # Do not let a failure here prevent minutes from being updated.
-
-    return render(
-        request,
-        'meeting/import_minutes.html',
-        {
-            'form': form,
-            'note': note,
-            'session': session,
-            'contents_unchanged': not contents_changed,
-        },
-    )
-
+        return HttpResponseForbidden("You are not authorized to manage these minutes.")
+    minutes = session.minutes()
+    if minutes is None:
+        messages.info(request, "Upload minutes to set up Grid Editor for this session.")
+        return redirect("ietf.meeting.views.upload_session_minutes", num=num, session_id=session.pk)
+    from ietf.meeting.grid_editor_views import collaboration_permissions
+    if not any(collaboration_permissions(request.user, minutes).values()):
+        return HttpResponseForbidden("Grid Editor is unavailable for this account or session.")
+    return redirect("ietf.meeting.grid_editor_views.collaborative_minutes", minutes_id=minutes.pk)

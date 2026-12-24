@@ -196,7 +196,7 @@ IETF_ID_URL = IETF_HOST_URL + 'id/' # currently unused
 IETF_ID_ARCHIVE_URL = IETF_HOST_URL + 'archive/id/'
 IETF_AUDIO_URL = IETF_HOST_URL + 'audio/'
 
-IETF_NOTES_URL = 'https://notes.ietf.org/'  # HedgeDoc base URL
+IETF_NOTES_URL = None  # Legacy HedgeDoc integration disabled; meetings use Grid Editor.
 
 # Absolute path to the directory static files should be collected to.
 # Example: "/var/www/example.com/static/"

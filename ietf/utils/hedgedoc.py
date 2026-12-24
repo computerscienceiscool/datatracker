@@ -16,6 +16,8 @@ class Note:
     base_url = settings.IETF_NOTES_URL
 
     def __init__(self, id):
+        if not self.base_url:
+            raise NoteError("Legacy notes integration is disabled; use Grid Editor.")
         self.id = id
         self.url = urljoin(self.base_url, self.id)  # URL on notes site
         self._metadata = None

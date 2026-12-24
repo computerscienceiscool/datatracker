@@ -15,7 +15,6 @@ import string
 
 from collections import namedtuple
 from pathlib import Path
-from urllib.parse import urljoin
 
 import debug                            # pyflakes:ignore
 
@@ -1502,7 +1501,12 @@ class Session(models.Model):
         return f'notes-ietf-{self.meeting.number}-{note_id_fragment}'
 
     def notes_url(self):
-        return urljoin(settings.IETF_NOTES_URL, self.notes_id())
+        """Local Grid Editor workspace; callers still enforce editor permissions."""
+        minutes = self.minutes()
+        if minutes is None:
+            return ""
+        return urlreverse("ietf.meeting.grid_editor_views.collaborative_minutes",
+                          kwargs={"minutes_id": minutes.pk})
 
 
     def group_at_the_time(self):

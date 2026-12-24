@@ -137,3 +137,75 @@ class CollaborativeNotesNavigationTests(TestCase):
         self.assertContains(response, "Start collaboration")
         self.assertEqual(Document.objects.count(), documents_before)
         self.assertEqual(GridEditorMinutesMapping.objects.count(), mappings_before)
+
+    def test_session_model_notes_url_is_local_and_empty_without_minutes(self):
+        self.assertEqual(self.session.notes_url(), self.workspace_path())
+        self.assertEqual(self.make_session(1).notes_url(), "")
+
+    def test_all_notes_shortcuts_use_local_workspace_and_access_checks(self):
+        from django.contrib.auth.models import AnonymousUser
+        from django.template.loader import render_to_string
+        for template, expected in (("meeting/session_buttons_include.html", 2),
+                                   ("meeting/interim_session_buttons.html", 1)):
+            for user, count in ((self.chair.user, expected), (AnonymousUser(), 0)):
+                with self.subTest(template=template, authorized=bool(count)):
+                    markup = render_to_string(template, {
+                        "session": self.session, "meeting": self.session.meeting,
+                        "item": self.session.official_timeslotassignment(), "user": user})
+                    page = PyQuery(markup)
+                    links = page("a.grid-editor-notes-shortcut")
+                    self.assertEqual(len(links), count)
+                    for link in links:
+                        self.assertEqual(link.attrib["href"], self.workspace_path())
+                    self.assertNotIn("notes.ietf.org", markup)
+
+    def test_minutes_controls_offer_grid_editor_and_upload_without_external_import(self):
+        self.client.force_login(self.chair.user)
+        response = self.client.get(self.session_path())
+        self.assertContains(response, "Open Grid Editor")
+        self.assertContains(response, "Upload revision")
+        self.assertNotContains(response, "notes.ietf.org")
+        self.assertNotContains(response, "/import/minutes")
+
+    def test_snapshot_download_can_be_uploaded_as_a_new_minutes_revision(self):
+        from unittest.mock import patch
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from ietf.doc.storage_utils import retrieve_bytes
+        from ietf.meeting.tests_grid_editor import FakeGridEditorClient
+        # Use a current, disposable session so upload cutoff policy is unchanged.
+        session = self.make_session(0)
+        self.client.force_login(self.chair.user)
+        upload = reverse("ietf.meeting.views.upload_session_minutes", kwargs={
+            "num": session.meeting.number, "session_id": session.pk})
+        original = b"# Fictional minutes\nOriginal text.\n"
+        response = self.client.post(upload, {"file": SimpleUploadedFile("minutes.md", original)})
+        self.assertEqual(response.status_code, 302)
+        minutes = session.presentations.get(document__type_id="minutes").document
+        original_name = minutes.uploaded_filename
+        grid = FakeGridEditorClient()
+        reviewed = b"# Fictional minutes\nReviewed correction.\n"
+        with patch("ietf.meeting.grid_editor_views.get_grid_editor_client", return_value=grid):
+            imported = self.client.post(reverse("ietf.meeting.grid_editor_views.import_minutes",
+                                               kwargs={"minutes_id": minutes.pk}))
+            self.assertEqual(imported.status_code, 201)
+            grid.live_content = reviewed
+            frozen = self.client.post(reverse("ietf.meeting.grid_editor_views.freeze_review_snapshot",
+                                             kwargs={"minutes_id": minutes.pk}), {"label": "Fixture review"})
+            self.assertEqual(frozen.status_code, 201)
+            mapping = GridEditorMinutesMapping.objects.get(meeting_minutes=minutes)
+            exported = self.client.get(reverse("ietf.meeting.grid_editor_views.export_review_snapshot",
+                                               kwargs={"minutes_id": minutes.pk,
+                                                       "snapshot_id": mapping.current_review_snapshot_id}) + "?format=markdown")
+        self.assertEqual(exported.status_code, 200)
+        self.assertEqual(exported.content, reviewed)
+        # Freezing/exporting must not publish a revision by itself.
+        minutes.refresh_from_db()
+        self.assertEqual(minutes.rev, "00")
+        self.assertEqual(retrieve_bytes("minutes", original_name), original)
+        response = self.client.post(upload, {"file": SimpleUploadedFile("reviewed.md", exported.content)})
+        self.assertEqual(response.status_code, 302)
+        minutes.refresh_from_db()
+        self.assertEqual(minutes.rev, "01")
+        self.assertEqual(retrieve_bytes("minutes", minutes.uploaded_filename), reviewed)
+        self.assertEqual(retrieve_bytes("minutes", original_name), original)
+        self.assertEqual(session.presentations.filter(document=minutes).count(), 1)

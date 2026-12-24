@@ -1,0 +1,10 @@
+{
+  "scope": "Notepad mapping/access tests, existing embedded-workspace regression, and prior navigation/download regressions in disposable database",
+  "database": "test_jj_t122_local_notes_c3b1bd60",
+  "shared_records_changed": false,
+  "database_removed": true,
+  "tests_run": 42,
+  "failures": 0,
+  "errors": 0,
+  "successful": true
+}

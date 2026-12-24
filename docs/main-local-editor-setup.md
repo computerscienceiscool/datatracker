@@ -1,5 +1,8 @@
 # Main Datatracker: local collaborative editor setup and proof
 
+
+Current follow-through: [all notes controls and retired import behavior](local-grid-editor-notes-workflow.md) are now verified separately.
+
 December 23, 2026 · Personal TODO 122
 
 **Working and browser-verified on the main Datatracker, port 8000.**

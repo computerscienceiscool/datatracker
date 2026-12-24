@@ -1,0 +1,12 @@
+{% load session_filters %}
+{% with minutes=session.minutes %}
+    {% if minutes and minutes|can_use_minutes_workspace:user %}
+        {% if variant == "dropdown" %}<li>{% endif %}
+        <a class="{% if variant == 'dropdown' %}dropdown-item{% else %}btn btn-outline-primary{% endif %} grid-editor-notes-shortcut"
+           href="{% url 'ietf.meeting.grid_editor_views.collaborative_minutes' minutes_id=minutes.pk %}"
+           aria-label="Open Grid Editor" title="Open Grid Editor">
+            <i class="bi bi-journal-text"></i>{% if variant == "dropdown" %} Open Grid Editor{% endif %}
+        </a>
+        {% if variant == "dropdown" %}</li>{% endif %}
+    {% endif %}
+{% endwith %}

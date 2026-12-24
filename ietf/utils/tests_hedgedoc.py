@@ -2,11 +2,13 @@
 # -*- coding: utf-8 -*-
 """HedgeDoc API utilities tests"""
 import requests_mock
+from unittest.mock import patch
 
 from ietf.utils.tests import TestCase
 from ietf.utils.hedgedoc import Note
 
 
+@patch.object(Note, "base_url", "https://notes.example.test/")
 class NoteTests(TestCase):
     SAMPLE_MARKDOWN = ''.join((
         '# Standard Markdown\n',
@@ -31,7 +33,7 @@ class NoteTests(TestCase):
 
     def test_retrieves_note(self):
         with requests_mock.Mocker() as mock:
-            mock.get('https://notes.ietf.org/my_id/download', text=self.SAMPLE_MARKDOWN)
+            mock.get('https://notes.example.test/my_id/download', text=self.SAMPLE_MARKDOWN)
             n = Note('my_id')
             result = n.get_source()
         self.assertEqual(result, self.SAMPLE_MARKDOWN_OUTPUT)
@@ -39,7 +41,7 @@ class NoteTests(TestCase):
     def test_uses_preprocess_class_method(self):
         """Imported text should be processed by the preprocess_source class method"""
         with requests_mock.Mocker() as mock:
-            mock.get('https://notes.ietf.org/my_id/download', text=self.SAMPLE_MARKDOWN)
+            mock.get('https://notes.example.test/my_id/download', text=self.SAMPLE_MARKDOWN)
             n = Note('my_id')
             result = n.get_source()
         self.assertEqual(result, Note.preprocess_source(self.SAMPLE_MARKDOWN))

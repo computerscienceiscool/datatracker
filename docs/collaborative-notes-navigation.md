@@ -1,5 +1,8 @@
 # Notepad navigation to the existing collaborative workspace
 
+
+Current follow-through: [all notes controls and retired import behavior](local-grid-editor-notes-workflow.md) are now verified separately.
+
 December 23, 2026 · Personal TODO 122
 
 **Current status: the main port-8000 editor is now enabled and browser-verified.**

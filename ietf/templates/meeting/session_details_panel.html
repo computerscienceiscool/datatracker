@@ -73,7 +73,7 @@
                                 {% if pres.document.type.slug == 'minutes' and pres.document|can_use_minutes_workspace:user %}
                                     <a class="btn btn-outline-primary btn-sm float-end ms-1"
                                        href="{% url 'ietf.meeting.grid_editor_views.collaborative_minutes' minutes_id=pres.document.pk %}">
-                                        Collaborative minutes
+                                        Open Grid Editor
                                     </a>
                                 {% endif %}
                                 {% if not session.inactive and user|has_role:"Secretariat" or not session.inactive and can_manage_materials %}
@@ -87,9 +87,6 @@
                                         {% url 'ietf.meeting.views.upload_session_bluesheets' session_id=session.pk num=session.meeting.number as upload_url %}
                                     {% endif %}
                                     {% if pres.document.type.slug != 'bluesheets' or user|has_role:"Secretariat" or meeting.type.slug == 'interim' and can_manage_materials %}
-                                        {% if pres.document.type.slug == 'minutes' %}
-                                            <a class="btn btn-primary btn-sm float-end ms-1" href="{% url 'ietf.meeting.views.import_session_minutes' num=session.meeting.number session_id=session.pk %}">Import from notes.ietf.org</a>
-                                        {% endif %}
                                         <a class="btn btn-primary btn-sm float-end ms-1" href="{{ upload_url }}">Upload revision</a>
                                     {% endif %}
 
@@ -115,7 +112,6 @@
                 </a>
             {% endif %}
             {% if not session.type_counter.minutes %}
-                <a class="btn {% if future %}btn-warning" title="Session has not ended yet{% else %}btn-primary{% endif %}" href="{% url 'ietf.meeting.views.import_session_minutes' num=session.meeting.number session_id=session.pk %}">Import minutes from notes.ietf.org</a>
                 <a class="btn btn-primary"
                    href="{% url 'ietf.meeting.views.upload_session_minutes' session_id=session.pk num=session.meeting.number %}">
                     Upload minutes

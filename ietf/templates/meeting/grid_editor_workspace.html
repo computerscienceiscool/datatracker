@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static session_filters %}
 {% block title %}Collaborative minutes · {{ session.group.acronym }}{% endblock %}
 {% block content %}
     {# Intent: Keep meeting identity and reviewed artifacts in the host page. Source: DI-bonub; DI-mukuf. #}
@@ -44,6 +44,11 @@
                             <button type="submit" class="btn btn-outline-primary">Freeze snapshot</button>
                         </div>
                     </form>
+                {% endif %}
+                {% if session|can_manage_materials:user %}
+                    <p>To save a reviewed version as meeting minutes, download its Markdown,
+                       then <a href="{% url "ietf.meeting.views.upload_session_minutes" num=session.meeting.number session_id=session.pk %}">Upload revision</a>.
+                       Freezing or downloading a snapshot does not replace the posted minutes.</p>
                 {% endif %}
                 <div id="grid-editor-reviewed-versions">
                     {% if review_snapshots %}
