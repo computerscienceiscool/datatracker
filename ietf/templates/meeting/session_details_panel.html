@@ -249,13 +249,7 @@
                id="meeting_tools_{{ session.pk }}">
             <tbody>
             {% if meeting.uses_notes %}
-                <tr>
-                    <td>
-                        <a href="{{ session.notes_url }}">
-                            <i class="bi bi-journal-text"></i> Notepad for note-takers
-                        </a>
-                    </td>
-                </tr>
+                {% include "meeting/collaborative_notes_link.html" %}
             {% endif %}
             {# chat #}
             <tr>
@@ -329,13 +323,7 @@
                id="notes_and_recordings_{{ session.pk }}">
             <tbody>
             {% if meeting.uses_notes %}
-                <tr>
-                    <td>
-                        <a href="{{ session.notes_url }}">
-                            <i class="bi bi-journal-text"></i> Notepad for note-takers
-                        </a>
-                    </td>
-                </tr>
+                {% include "meeting/collaborative_notes_link.html" %}
             {% endif %}
             {# Recordings #}
             {% with session.recordings as recordings %}

@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-12-24T03:57:45.172880+00:00",
+  "scope": "Selected non-secret effective settings and existing mapping only; no configuration changes",
+  "main": {
+    "origin": "http://127.0.0.1:8000",
+    "container": "datatracker-app-1",
+    "editor_configured": false,
+    "authorized_roles": {
+      "import": [],
+      "open": [],
+      "freeze": [],
+      "list": [],
+      "export": []
+    },
+    "session_id": 36233,
+    "minutes_id": 164737,
+    "minutes_name": "minutes-mcp-503-cswg-workshop-status-202612032300"
+  },
+  "existing_editor_proof": {
+    "origin": "http://127.0.0.1:18443",
+    "container": "ex35-datatracker-proof-app",
+    "separate_source_copy": "/tmp/ex35-datatracker-proof/datatracker-source",
+    "settings_module": "demo_settings",
+    "editor_configured": true,
+    "editor_service_origin": "http://127.0.0.1:17025",
+    "authorized_roles": {
+      "import": [
+        "WG Chair"
+      ],
+      "open": [
+        "WG Chair"
+      ],
+      "freeze": [
+        "WG Chair"
+      ],
+      "list": [
+        "WG Chair"
+      ],
+      "export": [
+        "WG Chair"
+      ]
+    }
+  },
+  "main_editor_activation_claimed": false,
+  "credentials_printed_or_copied": false
+}

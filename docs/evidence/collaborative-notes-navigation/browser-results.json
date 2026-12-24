@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-12-24T03:56:15.721Z",
+  "successful": true,
+  "check_count": 7,
+  "checks": [
+    "main MCP 503 session responds",
+    "session has no inherited IETF notepad anchor",
+    "anonymous visitor has no editor action link",
+    "public minutes record link remains root-relative",
+    "published minutes Markdown remains available",
+    "published minutes bytes unchanged",
+    "anonymous workspace request requires local login"
+  ],
+  "origin": "http://127.0.0.1:8000",
+  "minutes_id": 164737,
+  "workspace_path": "/meeting/meeting-minutes/164737/collaboration/workspace",
+  "scope": "Anonymous browser/read-only requests against main instance; editor disabled there; no signed-in or live-editor claim",
+  "main_editor_enabled": false,
+  "demo_instance_changed": false
+}

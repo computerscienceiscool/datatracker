@@ -1,0 +1,23 @@
+{% load session_filters %}
+{% with minutes=session.minutes %}
+    {% if minutes %}
+        {% if minutes|can_use_minutes_workspace:user %}
+            <tr>
+                <td>
+                    <a class="collaborative-notes-link"
+                       href="{% url 'ietf.meeting.grid_editor_views.collaborative_minutes' minutes_id=minutes.pk %}">
+                        <i class="bi bi-journal-text"></i> Notepad for note-takers
+                    </a>
+                </td>
+            </tr>
+        {% elif can_manage_materials %}
+            <tr>
+                <td class="small text-body-secondary collaborative-notes-status">Collaborative notes are unavailable.</td>
+            </tr>
+        {% endif %}
+    {% elif can_manage_materials %}
+        <tr>
+            <td class="small text-body-secondary collaborative-notes-status">Notes have not been set up for this session.</td>
+        </tr>
+    {% endif %}
+{% endwith %}
