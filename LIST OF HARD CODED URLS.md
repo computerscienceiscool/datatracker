@@ -13,6 +13,39 @@ The final hostname and several optional team services have not been selected.
 Keep unknown destinations unset and omit unavailable actions rather than inventing
 a working-looking URL.
 
+## Next navigation batch — reviewed, not implemented
+
+Anonymous GETs of the local home, document search, MCP 503 session, and About
+pages found **22 unique inherited destinations** across navigation, footer,
+search references, session chat, and About content. This is not a count of
+menu/footer links alone. The external links were inspected, not followed.
+[Exact per-page destinations](docs/evidence/menu-footer-review/rendered-links.json)
+and [repeatable local-only reader](docs/evidence/menu-footer-review/review-menu-footer-links.py).
+No application code, configuration, or records changed in this review.
+
+| Current item | Recommended next change | What is already known |
+|---|---|---|
+| Inherited footer organization block | Replace with local Home and About navigation; add CSSG navigation only using its verified real group route. | Home and About returned 200 locally. The group hierarchy and CSSG behavior are outside this navigation change. |
+| Registration | Omit until a real team/conference registration destination is configured. | Current template links to IETF registration. No team registration URL has been selected. |
+| System status, in menu and footer | Omit both while unconfigured; use one optional configuration source when available. | Both current entries point to IETF status. No team status destination has been selected. |
+| User → List subscriptions | Remove inherited IETF, IRTF, IAB, and RFC Editor destinations. If retaining an informational menu item, use the already accepted plain “Mailing list coming soon” text. | No list exists yet; this must not be a fake signup link or form. |
+| Report a bug, in header/menu/footer | Configure one verified team issue/support destination; omit unconfigured destinations. | The current GitHub URL belongs to upstream; default mailto is tools-help@ietf.org. The existence of a fork does not verify its Issues configuration. |
+| Local About page and footer About label | Describe this installation and its actual local version; stop presenting upstream organizational history as the site's identity. | `/release/about` is local but currently describes IETF and contains upstream URLs. Preserve required source/license notices separately; changing this page does not authorize deleting provenance. |
+| Search-page website-search button | Remove the inherited IETF website search; retain existing local document search and informational mailing-list text. | The current external button was observed in the search-page GET. |
+| Session chat | Keep on the remaining-services list until a real team chat mapping is selected; do not rewrite the hostname into an invented endpoint. | The MCP 503 page still generates the IETF Zulip URL. This is a service integration rather than a footer-only change. |
+
+Proposed implementation: root-relative named routes for this installation's
+pages; explicitly configured URLs for actual external team services; omit an
+optional action when unconfigured. No fake `.example` target, guessed email
+address, or `#` link pretending to be a real service. If new configuration is
+added, templates should read a shared source so header/menu/footer stay aligned.
+This optional-navigation configuration is proposed work, not an existing feature.
+
+Keep BOF functions, local group navigation, roles, and the agreed hierarchy.
+Removing an inherited external destination does not require disabling those
+local mechanisms. Role-specific pages beyond the anonymous menu and conditional
+production branches still require separate verification.
+
 ## Grid Editor and placeholders — start here
 
 | URL or value | Exact source | What it is | Required disposition |

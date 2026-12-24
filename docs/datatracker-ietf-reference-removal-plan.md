@@ -216,6 +216,14 @@ Changing user-facing links does not require renaming the Python `ietf` package.
 This plan does not authorize altering provenance/notices or falsely attributing
 upstream authorship. Record any separate provenance/content decision explicitly.
 
+## Current menu/footer review
+
+The [hard-coded URL register](../LIST%20OF%20HARD%20CODED%20URLS.md) now records
+the recommended next navigation batch and a four-page anonymous local check.
+It found 22 unique inherited destinations across menus/footer and the inspected
+page-specific content. No application behavior changed in that review. Optional
+team services remain unset; BOF tools and the group hierarchy are preserved.
+
 ## Proposed implementation sequence after discussion
 
 1. Record intended site home, About, CSSG, support, privacy, registration,

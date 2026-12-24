@@ -1,0 +1,489 @@
+{
+  "scope": "Anonymous local rendered-anchor review on four pages; links were inspected, not followed",
+  "application_records_changed": false,
+  "pages": [
+    {
+      "path": "/",
+      "http_status": 200,
+      "inherited_links": [
+        {
+          "section": "nav",
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "label": "Registration"
+        },
+        {
+          "section": "nav",
+          "href": "https://status.ietf.org",
+          "label": "System status"
+        },
+        {
+          "section": "nav",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "Report a bug"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "label": "IETF Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.irtf.org/mailman3/lists/",
+          "label": "IRTF Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.iab.org/mailman3/lists/",
+          "label": "IAB Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.rfc-editor.org/mailman3/lists/",
+          "label": "RFC-Editor Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "Report a bug"
+        },
+        {
+          "section": "page",
+          "href": "https://www.ietf.org/search",
+          "label": "Search page for www.ietf.org website"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/",
+          "label": "IETF"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/iesg/",
+          "label": "IESG"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.iab.org/",
+          "label": "IAB"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.irtf.org/",
+          "label": "IRTF"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/llc/",
+          "label": "IETF LLC"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf-ipm.org",
+          "label": "IPMC"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.rfc-editor.org/",
+          "label": "RFC Editor"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.iana.org/",
+          "label": "IANA"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/privacy-statement/",
+          "label": "Privacy Statement"
+        },
+        {
+          "section": "footer",
+          "href": "https://status.ietf.org",
+          "label": "System Status"
+        },
+        {
+          "section": "footer",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "GitHub"
+        },
+        {
+          "section": "footer",
+          "href": "mailto:tools-help@ietf.org",
+          "label": "Email"
+        }
+      ]
+    },
+    {
+      "path": "/doc/search/?name=mcp&type=slides",
+      "http_status": 200,
+      "inherited_links": [
+        {
+          "section": "nav",
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "label": "Registration"
+        },
+        {
+          "section": "nav",
+          "href": "https://status.ietf.org",
+          "label": "System status"
+        },
+        {
+          "section": "nav",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "Report a bug"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "label": "IETF Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.irtf.org/mailman3/lists/",
+          "label": "IRTF Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.iab.org/mailman3/lists/",
+          "label": "IAB Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.rfc-editor.org/mailman3/lists/",
+          "label": "RFC-Editor Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "Report a bug"
+        },
+        {
+          "section": "page",
+          "href": "https://www.ietf.org/search",
+          "label": "Search page for www.ietf.org website"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/",
+          "label": "IETF"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/iesg/",
+          "label": "IESG"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.iab.org/",
+          "label": "IAB"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.irtf.org/",
+          "label": "IRTF"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/llc/",
+          "label": "IETF LLC"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf-ipm.org",
+          "label": "IPMC"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.rfc-editor.org/",
+          "label": "RFC Editor"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.iana.org/",
+          "label": "IANA"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/privacy-statement/",
+          "label": "Privacy Statement"
+        },
+        {
+          "section": "footer",
+          "href": "https://status.ietf.org",
+          "label": "System Status"
+        },
+        {
+          "section": "footer",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "GitHub"
+        },
+        {
+          "section": "footer",
+          "href": "mailto:tools-help@ietf.org",
+          "label": "Email"
+        }
+      ]
+    },
+    {
+      "path": "/meeting/mcp-503-cswg-workshop-status/session/cswg",
+      "http_status": 200,
+      "inherited_links": [
+        {
+          "section": "nav",
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "label": "Registration"
+        },
+        {
+          "section": "nav",
+          "href": "https://status.ietf.org",
+          "label": "System status"
+        },
+        {
+          "section": "nav",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "Report a bug"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "label": "IETF Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.irtf.org/mailman3/lists/",
+          "label": "IRTF Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.iab.org/mailman3/lists/",
+          "label": "IAB Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.rfc-editor.org/mailman3/lists/",
+          "label": "RFC-Editor Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "Report a bug"
+        },
+        {
+          "section": "page",
+          "href": "https://zulip.ietf.org/#narrow/stream/cswg",
+          "label": ""
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/",
+          "label": "IETF"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/iesg/",
+          "label": "IESG"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.iab.org/",
+          "label": "IAB"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.irtf.org/",
+          "label": "IRTF"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/llc/",
+          "label": "IETF LLC"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf-ipm.org",
+          "label": "IPMC"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.rfc-editor.org/",
+          "label": "RFC Editor"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.iana.org/",
+          "label": "IANA"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/privacy-statement/",
+          "label": "Privacy Statement"
+        },
+        {
+          "section": "footer",
+          "href": "https://status.ietf.org",
+          "label": "System Status"
+        },
+        {
+          "section": "footer",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "GitHub"
+        },
+        {
+          "section": "footer",
+          "href": "mailto:tools-help@ietf.org",
+          "label": "Email"
+        }
+      ]
+    },
+    {
+      "path": "/release/about",
+      "http_status": 200,
+      "inherited_links": [
+        {
+          "section": "nav",
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "label": "Registration"
+        },
+        {
+          "section": "nav",
+          "href": "https://status.ietf.org",
+          "label": "System status"
+        },
+        {
+          "section": "nav",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "Report a bug"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "label": "IETF Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.irtf.org/mailman3/lists/",
+          "label": "IRTF Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.iab.org/mailman3/lists/",
+          "label": "IAB Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://mailman3.rfc-editor.org/mailman3/lists/",
+          "label": "RFC-Editor Lists"
+        },
+        {
+          "section": "nav",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "Report a bug"
+        },
+        {
+          "section": "page",
+          "href": "https://www.ietf.org/",
+          "label": "www.ietf.org"
+        },
+        {
+          "section": "page",
+          "href": "https://github.com/ietf-tools/datatracker",
+          "label": "GitHub"
+        },
+        {
+          "section": "page",
+          "href": "https://github.com/ietf-tools/datatracker/releases",
+          "label": "release notes"
+        },
+        {
+          "section": "page",
+          "href": "https://www.ietf.org/proceedings/55/slides/plenary-6/plenary-6.ppt",
+          "label": "public presentation"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/",
+          "label": "IETF"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/iesg/",
+          "label": "IESG"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.iab.org/",
+          "label": "IAB"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.irtf.org/",
+          "label": "IRTF"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/llc/",
+          "label": "IETF LLC"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf-ipm.org",
+          "label": "IPMC"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.rfc-editor.org/",
+          "label": "RFC Editor"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.iana.org/",
+          "label": "IANA"
+        },
+        {
+          "section": "footer",
+          "href": "https://www.ietf.org/privacy-statement/",
+          "label": "Privacy Statement"
+        },
+        {
+          "section": "footer",
+          "href": "https://status.ietf.org",
+          "label": "System Status"
+        },
+        {
+          "section": "footer",
+          "href": "https://github.com/ietf-tools/datatracker/issues/new/choose",
+          "label": "GitHub"
+        },
+        {
+          "section": "footer",
+          "href": "mailto:tools-help@ietf.org",
+          "label": "Email"
+        }
+      ]
+    }
+  ],
+  "unique_inherited_destinations": [
+    "https://github.com/ietf-tools/datatracker",
+    "https://github.com/ietf-tools/datatracker/issues/new/choose",
+    "https://github.com/ietf-tools/datatracker/releases",
+    "https://mailman3.iab.org/mailman3/lists/",
+    "https://mailman3.ietf.org/mailman3/lists/",
+    "https://mailman3.irtf.org/mailman3/lists/",
+    "https://mailman3.rfc-editor.org/mailman3/lists/",
+    "https://status.ietf.org",
+    "https://www.iab.org/",
+    "https://www.iana.org/",
+    "https://www.ietf-ipm.org",
+    "https://www.ietf.org/",
+    "https://www.ietf.org/how/meetings/register/",
+    "https://www.ietf.org/iesg/",
+    "https://www.ietf.org/llc/",
+    "https://www.ietf.org/privacy-statement/",
+    "https://www.ietf.org/proceedings/55/slides/plenary-6/plenary-6.ppt",
+    "https://www.ietf.org/search",
+    "https://www.irtf.org/",
+    "https://www.rfc-editor.org/",
+    "https://zulip.ietf.org/#narrow/stream/cswg",
+    "mailto:tools-help@ietf.org"
+  ]
+}
