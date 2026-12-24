@@ -1984,7 +1984,7 @@ def generate_agenda_data(num=None, force_refresh=False):
     )
     # bump this to force a cache rebuild
     # (e.g., on a backward-incompatible data format change)
-    cache_version = "2"
+    cache_version = "3"
 
     cache_key = f"generate_agenda_data:{meeting.number}:v{cache_version}"
     if not force_refresh:
@@ -2135,6 +2135,9 @@ def agenda_extract_schedule(item):
         "short": item.session.short if item.session.short else item.session.short_name,
         "sessionToken": item.session.docname_token_only_for_multiple(),
         "links": {
+            # Public workspace identity only; its own endpoint enforces login
+            # and editor permissions. Never cache a user-specific handoff here.
+            "notes": item.session.notes_url(),
             "chat" : item.session.chat_room_url(),
             "chatArchive" : item.session.chat_archive_url(),
             "recordings": list(map(agenda_extract_recording, item.session.recordings())),

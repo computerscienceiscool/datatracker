@@ -1,0 +1,8 @@
+{
+  "temporary_verification_session_deleted": true,
+  "temporary_cookie_file_removed": true,
+  "roles_or_passwords_changed": false,
+  "published_minutes_revised": false,
+  "browser_edited_or_froze_actual_notes": false,
+  "evidence_scope": "Assistant-run local checks; publication round trip used fictional test records only"
+}

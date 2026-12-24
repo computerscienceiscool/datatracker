@@ -143,6 +143,10 @@
                           :aria-label='lnk.label'
                           :class='`border-0 bg-transparent text-` + lnk.color'
                           ): i.bi(:class='`bi-` + lnk.icon')
+                        span.team-chat-status.text-body-secondary(
+                          v-else-if='lnk.disabled'
+                          aria-disabled='true'
+                          ) {{lnk.label}}
                         a(
                           v-else
                           :id='`btn-` + lnk.id'
@@ -196,6 +200,8 @@
 </template>
 
 <script setup>
+import { chatLink } from './chat-links.mjs'
+
 import { computed, h, onBeforeUnmount, onMounted, reactive } from 'vue'
 import { DateTime } from 'luxon'
 import find from 'lodash/find'
@@ -330,7 +336,7 @@ const meetingEvents = computed(() => {
             color: 'red'
           })
         }
-        // -> Point to Wiki for Hackathon sessions, HedgeDocs otherwise
+        // -> Point to Wiki for Hackathon sessions, local Grid Editor otherwise
         if (item.groupAcronym === 'hackathon') {
           links.push({
             id: `lnk-${item.id}-wiki`,
@@ -341,15 +347,12 @@ const meetingEvents = computed(() => {
             }),
             color: 'blue'
           })
-        } else if (agendaStore.usesNotes) {
+        } else if (agendaStore.usesNotes && item.links.notes) {
           links.push({
             id: `lnk-${item.id}-note`,
             label: 'Notepad for note-takers',
             icon: 'journal-text',
-            href: getUrl('meetingNotes', {
-              meetingNumber: agendaStore.meeting.number,
-              eventAcronym: item.type === 'plenary' ? 'plenary' : item.acronym
-            }),
+            href: item.links.notes,
             color: 'blue'
           })
         }
@@ -358,9 +361,8 @@ const meetingEvents = computed(() => {
           // -> Chat room
           links.push({
             id: `lnk-${item.id}-room`,
-            label: `Chat room for ${item.acronym}`,
+            ...chatLink(item.links.chat, `Chat room for ${item.acronym}`),
             icon: 'chat-left-text',
-            href: item.links.chat,
             color: 'green'
           })
           // -> Video stream
@@ -409,9 +411,8 @@ const meetingEvents = computed(() => {
             // -> Chat logs
             links.push({
               id: `lnk-${item.id}-logs`,
-              label: `Chat logs for ${item.acronym}`,
+              ...chatLink(item.links.chatArchive, `Chat logs for ${item.acronym}`),
               icon: 'chat-left-text',
-              href: item.links.chatArchive,
               color: 'green'
             })
           }
@@ -623,6 +624,9 @@ function renderLinkIcon(opt) {
 }
 
 function renderLink(opt) {
+  if (opt.disabled) {
+    return h('span', { class: 'team-chat-status text-body-secondary', 'aria-disabled': 'true' }, opt.label)
+  }
   if (opt.click) {
     return h('button', { type: 'button', class: 'overflow-button', onClick: opt.click }, opt.label)
   }

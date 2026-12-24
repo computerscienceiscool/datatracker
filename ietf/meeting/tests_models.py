@@ -238,13 +238,13 @@ class SessionTests(TestCase):
             ).document
             self.assertEqual(session.chat_archive_url(), chatlog.get_href())
 
-        # datatracker 8.8.0 rolled out on 2022-07-15. Before that, chat logs were jabber logs hosted at www.ietf.org.
+        # Historical dates do not enable an unrelated archive; uploaded logs still win.
         session_with_jabber = SessionFactory(
             group__acronym="fakeacronym", meeting__date=datetime.date(2022, 7, 14)
         )
         self.assertEqual(
             session_with_jabber.chat_archive_url(),
-            "https://www.ietf.org/jabber/logs/fakeacronym?C=M;O=D",
+            "",
         )
         chatlog = SessionPresentationFactory(
             session=session_with_jabber, document__type_id="chatlog"

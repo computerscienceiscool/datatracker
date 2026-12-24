@@ -1,0 +1,11 @@
+{% if variant == "row" %}<tr><td>{% elif variant == "dropdown" %}<li>{% endif %}
+{% if href %}
+    <a class="team-chat-link {% if variant == 'button' %}btn btn-outline-primary{% elif variant == 'dropdown' %}dropdown-item{% endif %}"
+       href="{{ href }}"{% if variant == "button" %} aria-label="{{ label }}" title="{{ label }}"{% endif %}>
+        {% if variant == "button" %}<i class="bi bi-chat"></i>{% else %}{{ label }}{% endif %}
+    </a>
+{% else %}
+    <span class="team-chat-status text-body-secondary{% if variant == 'button' %} btn btn-outline-secondary{% elif variant == 'dropdown' %} dropdown-item-text{% endif %}"
+          data-chat-state="unconfigured" aria-disabled="true">Team chat is not configured</span>
+{% endif %}
+{% if variant == "row" %}</td></tr>{% elif variant == "dropdown" %}</li>{% endif %}

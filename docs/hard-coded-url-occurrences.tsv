@@ -1,4 +1,15 @@
 file	line	initial_classification	url_text
+client/agenda/AgendaScheduleList.vue	86	source literal; runtime use unverified	https://www.ietf.org/how/bofs/
+client/agenda/AgendaScheduleList.vue	94	source literal; runtime use unverified	https://www.ietf.org/process/wgs/
+client/components/ChatLog.vue	91	source literal; runtime use unverified	https://zulip.ietf.org/user_uploads/
+client/index.html	8	source literal; runtime use unverified	https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css
+client/index.html	9	source literal; runtime use unverified	https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js
+client/index.html	10	source literal; runtime use unverified	https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.3/font/bootstrap-icons.css
+client/index.html	11	source literal; runtime use unverified	https://static.ietf.org/fonts/inter/import.css
+client/index.html	12	source literal; runtime use unverified	https://static.ietf.org/fonts/noto-sans-mono/import.css
+client/shared/local-storage-wrapper.js	9	source literal; runtime use unverified	https://michalzalecki.com/why-using-localStorage-directly-is-a-bad-idea/
+client/shared/urls.json	2	source literal; runtime use unverified	https://www.ietf.org/how/bofs/
+client/shared/urls.json	3	source literal; runtime use unverified	https://wiki.ietf.org/meeting/{meetingNumber}/hackathon
 ietf/api/apps.py	14	source literal; runtime use unverified	https://docs.djangoproject.com/en/4.2/ref/applications/#django.apps.AppConfig.ready
 ietf/api/tests_views_rpc.py	503	test fixture/assertion	http://localhost:8000/doc/draft-ietf-netmod-system-config-20
 ietf/community/tests.py	495	test fixture/assertion	http://www.w3.org/2005/Atom
@@ -148,7 +159,6 @@ ietf/meeting/feeds.py	18	source literal; runtime use unverified	https://www.ietf
 ietf/meeting/forms.py	271	source literal; runtime use unverified	https://www.ietf.org/forms/wg-webex-account-request/
 ietf/meeting/management/commands/create_test_meeting.py	17	test fixture/assertion	https://github.com/ietf-tools/datatracker/wiki/MeetingConstraints
 ietf/meeting/management/commands/generate_schedule.py	3	comment/reference	https://github.com/ietf-tools/datatracker/wiki/MeetingConstraints
-ietf/meeting/models.py	1492	source literal; runtime use unverified	https://www.ietf.org/jabber/logs/{
 ietf/meeting/tasks.py	313	comment/reference	https://www.ietf.org/meeting/past/
 ietf/meeting/tasks.py	315	source literal; runtime use unverified	https://www.ietf.org/media/documents/64-Vancouver-2005.pdf
 ietf/meeting/tasks.py	316	source literal; runtime use unverified	https://www.ietf.org/media/documents/65-Dallas-2006.pdf
@@ -229,6 +239,15 @@ ietf/meeting/test_collaborative_notes_navigation.py	52	test fixture/assertion	ht
 ietf/meeting/test_data.py	35	test fixture/assertion	http://webex.com
 ietf/meeting/test_data.py	97	test fixture/assertion	http://ietf{number}streaming.dnsalias.net/ietf/ietf{number}1.m3u
 ietf/meeting/test_material_manager_editor_access.py	18	test fixture/assertion	https://grid.example
+ietf/meeting/test_team_chat_navigation.py	33	test fixture/assertion	https://chat.example.test/rooms/{chat_room_name}
+ietf/meeting/test_team_chat_navigation.py	35	test fixture/assertion	https://chat.example.test/rooms/chatfixture
+ietf/meeting/test_team_chat_navigation.py	38	test fixture/assertion	https://chat.example.test/rooms/shared-team-room
+ietf/meeting/test_team_chat_navigation.py	41	test fixture/assertion	https://chat.example.test/archive/{chat_room_name}
+ietf/meeting/test_team_chat_navigation.py	44	test fixture/assertion	https://chat.example.test/archive/chatfixture
+ietf/meeting/test_team_chat_navigation.py	46	test fixture/assertion	https://chat.example.test/archive/chatfixture
+ietf/meeting/test_team_chat_navigation.py	48	test fixture/assertion	https://chat.example.test/archive/{chat_room_name}
+ietf/meeting/test_team_chat_navigation.py	69	test fixture/assertion	https://chat.example.test/team
+ietf/meeting/test_team_chat_navigation.py	71	test fixture/assertion	https://chat.example.test/team
 ietf/meeting/tests_api.py	334	test fixture/assertion	https://example.com/v
 ietf/meeting/tests_api.py	407	test fixture/assertion	https://example.com/first
 ietf/meeting/tests_api.py	412	test fixture/assertion	https://example.com/first
@@ -274,7 +293,6 @@ ietf/meeting/tests_js.py	836	test fixture/assertion	https://github.com/ietf-tool
 ietf/meeting/tests_js.py	1449	test fixture/assertion	https://example.com
 ietf/meeting/tests_models.py	234	test fixture/assertion	http://chat.example.com
 ietf/meeting/tests_models.py	235	test fixture/assertion	http://chat.example.com
-ietf/meeting/tests_models.py	247	test fixture/assertion	https://www.ietf.org/jabber/logs/fakeacronym?C=M;O=D
 ietf/meeting/tests_models.py	275	test fixture/assertion	http://player.example.com?{session_label}
 ietf/meeting/tests_models.py	287	test fixture/assertion	http://player.example.com?actualname
 ietf/meeting/tests_models.py	290	test fixture/assertion	http://player.example.com
@@ -320,12 +338,12 @@ ietf/meeting/tests_views.py	11310	test fixture/assertion	https://example.com/thi
 ietf/meeting/tests_views.py	11315	test fixture/assertion	https://example.com/third
 ietf/meeting/views.py	1256	comment/reference	https://arxiv.org/pdf/1108.5083.pdf
 ietf/meeting/views.py	1740	source literal; runtime use unverified	https://stackoverflow.com/questions/4836710/is-there-a-built-in-function-for-string-natural-sort
-ietf/meeting/views.py	2223	source literal; runtime use unverified	http://www.ietf.org/proceedings/{schedule.meeting.number}/agenda/{agenda.uploaded_filename}
-ietf/meeting/views.py	2228	source literal; runtime use unverified	http://www.ietf.org/proceedings/{schedule.meeting.number}/slides/{slide.uploaded_filename}
-ietf/meeting/views.py	4594	comment/reference	https://www.ietf.org/meeting/past/
-ietf/meeting/views.py	4710	comment/reference	https://www.ietf.org/meeting/past/
-ietf/meeting/views.py	5040	source literal; runtime use unverified	https://www.ietf.org/how/meetings/register/
-ietf/meeting/views.py	5058	source literal; runtime use unverified	https://www.ietf.org/how/bofs/bof-procedures/
+ietf/meeting/views.py	2226	source literal; runtime use unverified	http://www.ietf.org/proceedings/{schedule.meeting.number}/agenda/{agenda.uploaded_filename}
+ietf/meeting/views.py	2231	source literal; runtime use unverified	http://www.ietf.org/proceedings/{schedule.meeting.number}/slides/{slide.uploaded_filename}
+ietf/meeting/views.py	4597	comment/reference	https://www.ietf.org/meeting/past/
+ietf/meeting/views.py	4713	comment/reference	https://www.ietf.org/meeting/past/
+ietf/meeting/views.py	5043	source literal; runtime use unverified	https://www.ietf.org/how/meetings/register/
+ietf/meeting/views.py	5061	source literal; runtime use unverified	https://www.ietf.org/how/bofs/bof-procedures/
 ietf/nomcom/admin.py	52	source literal; runtime use unverified	https://github.com/python/mypy/issues/2087
 ietf/nomcom/tests.py	99	test fixture/assertion	http://testserver{list_path}?a=1
 ietf/nomcom/tests.py	100	test fixture/assertion	https://evil.example/
@@ -418,19 +436,17 @@ ietf/settings.py	1072	source literal; runtime use unverified	https://www.ietf.or
 ietf/settings.py	1199	source literal; runtime use unverified	https://registration.ietf.org/api/v1/participants-dt/
 ietf/settings.py	1207	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}
 ietf/settings.py	1211	source literal; runtime use unverified	https://www.youtube.com/watch
-ietf/settings.py	1215	source literal; runtime use unverified	https://zulip.ietf.org/#narrow/stream/{chat_room_name}
-ietf/settings.py	1218	comment/reference	https://www.ietf.org/jabber/logs/{chat_room_name}?C=M;O=D
-ietf/settings.py	1307	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/5660)
-ietf/settings.py	1371	comment/reference	https://docs.celeryq.dev/en/stable/userguide/tasks.html#rpc-result-backend-rabbitmq-qpid
-ietf/settings.py	1386	comment/reference	https://meetings.conf.meetecho.com/api/v1/
-ietf/settings.py	1397	source literal; runtime use unverified	https://meetings.conf.meetecho.com/onsite{session.meeting.number}/?session={session.pk}
-ietf/settings.py	1398	source literal; runtime use unverified	https://meetings.conf.meetecho.com/ietf{session.meeting.number}/?session={session.pk}
-ietf/settings.py	1399	source literal; runtime use unverified	https://mp3.conf.meetecho.com/ietf{session.meeting.number}/{session.pk}.m3u
-ietf/settings.py	1400	source literal; runtime use unverified	https://meetecho-meetings.ietf.org/recordings/{session_label}
-ietf/settings.py	1590	comment/reference	https://github.com/omarish/django-cprofile-middleware
-ietf/settings.py	1605	source literal; runtime use unverified	http://localhost:8000
-ietf/settings.py	1605	source literal; runtime use unverified	http://127.0.0.1:8000
-ietf/settings.py	1605	source literal; runtime use unverified	http://[::1]:8000
+ietf/settings.py	1306	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/5660)
+ietf/settings.py	1370	comment/reference	https://docs.celeryq.dev/en/stable/userguide/tasks.html#rpc-result-backend-rabbitmq-qpid
+ietf/settings.py	1385	comment/reference	https://meetings.conf.meetecho.com/api/v1/
+ietf/settings.py	1396	source literal; runtime use unverified	https://meetings.conf.meetecho.com/onsite{session.meeting.number}/?session={session.pk}
+ietf/settings.py	1397	source literal; runtime use unverified	https://meetings.conf.meetecho.com/ietf{session.meeting.number}/?session={session.pk}
+ietf/settings.py	1398	source literal; runtime use unverified	https://mp3.conf.meetecho.com/ietf{session.meeting.number}/{session.pk}.m3u
+ietf/settings.py	1399	source literal; runtime use unverified	https://meetecho-meetings.ietf.org/recordings/{session_label}
+ietf/settings.py	1589	comment/reference	https://github.com/omarish/django-cprofile-middleware
+ietf/settings.py	1604	source literal; runtime use unverified	http://localhost:8000
+ietf/settings.py	1604	source literal; runtime use unverified	http://127.0.0.1:8000
+ietf/settings.py	1604	source literal; runtime use unverified	http://[::1]:8000
 ietf/settings_test.py	22	test fixture/assertion	https://postgrestest.ietf.org
 ietf/settings_test.py	27	test fixture/assertion	https://gist.github.com/NotSqrt/5f3c76cd15e40ef62d09
 ietf/static/js/document_relations.js	37	comment/reference	https://observablehq.com/@mbostock/fit-text-to-circle

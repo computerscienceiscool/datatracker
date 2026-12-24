@@ -1470,7 +1470,8 @@ class Session(models.Model):
             return self.group_at_the_time().acronym
 
     def chat_room_url(self):
-        return settings.CHAT_URL_PATTERN.format(chat_room_name=self.chat_room_name())
+        pattern = getattr(settings, "CHAT_URL_PATTERN", "")
+        return pattern.format(chat_room_name=self.chat_room_name()) if pattern else ""
 
     def chat_archive_url(self):
 
@@ -1487,14 +1488,10 @@ class Session(models.Model):
             if chatlog is not None:
                 return chatlog.document.get_href()
             
-        if self.meeting.date <= datetime.date(2022, 7, 15):
-            # datatracker 8.8.0 released on 2022 July 15; before that, fall back to old log URL
-            return f'https://www.ietf.org/jabber/logs/{ self.chat_room_name() }?C=M;O=D'
-        elif hasattr(settings,'CHAT_ARCHIVE_URL_PATTERN'):
-            return settings.CHAT_ARCHIVE_URL_PATTERN.format(chat_room_name=self.chat_room_name())
-        else:
-            # Zulip has no separate archive
-            return self.chat_room_url()
+        # Uploaded logs above take precedence for all dates. A historical
+        # meeting date does not select an unrelated organization's chat server.
+        pattern = getattr(settings, "CHAT_ARCHIVE_URL_PATTERN", "")
+        return pattern.format(chat_room_name=self.chat_room_name()) if pattern else self.chat_room_url()
 
     def notes_id(self):
         note_id_fragment = 'plenary' if self.type.slug == 'plenary' else self.group.acronym

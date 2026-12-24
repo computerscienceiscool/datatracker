@@ -73,9 +73,7 @@
                 </a>
                 <br>
             {% empty %}
-                <a href="{{ entry.session.chat_archive_url }}">
-                    Chatlog
-                </a>
+                {% include "meeting/team_chat_link.html" with href=entry.session.chat_archive_url label="Chatlog" %}
                 <br>
             {% endfor %}
         </td>

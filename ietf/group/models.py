@@ -215,14 +215,13 @@ class Group(GroupInfo):
         return desc
 
     def chat_room_url(self):
-        return settings.CHAT_URL_PATTERN.format(chat_room_name=self.acronym)
+        pattern = getattr(settings, "CHAT_URL_PATTERN", "")
+        return pattern.format(chat_room_name=self.acronym) if pattern else ""
 
     def chat_archive_url(self):
-        # Zulip has no separate archive
-        if 'CHAT_ARCHIVE_URL_PATTERN' in settings:
-            return settings.CHAT_ARCHIVE_URL_PATTERN.format(chat_room_name=self.acronym)
-        else:
-            return self.chat_room_url()
+        # Use a separately configured archive when available, otherwise the room.
+        pattern = getattr(settings, "CHAT_ARCHIVE_URL_PATTERN", "")
+        return pattern.format(chat_room_name=self.acronym) if pattern else self.chat_room_url()
 
 
 validate_comma_separated_materials = RegexValidator(

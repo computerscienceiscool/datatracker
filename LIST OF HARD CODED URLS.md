@@ -24,7 +24,7 @@ informational. BOF/group tools and the hierarchy are preserved.
 
 [Implementation, configuration names, and verification](docs/independent-navigation-cleanup.md):
 53 focused tests, plus 29 anonymous and 24 signed-in browser checks on each local
-origin passed. Session chat and other integrations remain unfinished.
+origin passed. The later chat batch below preserves that feature with visible setup status; other integrations remain unfinished.
 
 The following four-page review is the **before-change baseline**. Its table
 records the reasoning for this batch, not a claim that removed links still appear.
@@ -46,7 +46,7 @@ No application code, configuration, or records changed in this review.
 | Report a bug, in header/menu/footer | Configure one verified team issue/support destination; omit unconfigured destinations. | The current GitHub URL belongs to upstream; default mailto is tools-help@ietf.org. The existence of a fork does not verify its Issues configuration. |
 | Local About page and footer About label | Describe this installation and its actual local version; stop presenting upstream organizational history as the site's identity. | `/release/about` is local but currently describes IETF and contains upstream URLs. Preserve required source/license notices separately; changing this page does not authorize deleting provenance. |
 | Search-page website-search button | Remove the inherited IETF website search; retain existing local document search and informational mailing-list text. | The current external button was observed in the search-page GET. |
-| Session chat | Keep on the remaining-services list until a real team chat mapping is selected; do not rewrite the hostname into an invented endpoint. | The MCP 503 page still generates the IETF Zulip URL. This is a service integration rather than a footer-only change. |
+| Session chat — earlier review | Subsequently implemented with visible “Team chat is not configured” text; real provider selection remains open. | The baseline generated an IETF Zulip URL. That inherited fallback has now been removed; see the completed chat batch below. |
 
 Implemented approach: root-relative named routes for this installation's
 pages; explicitly configured URLs for actual external team services; omit an
@@ -60,11 +60,31 @@ Removing an inherited external destination does not require disabling those
 local mechanisms. Role-specific pages beyond the anonymous menu and conditional
 production branches still require separate verification.
 
+## Team chat — visible capability, real destination pending
+
+JJ approved **“Team chat is not configured”** as visible informational text.
+This now appears on active group pages, meeting controls, proceedings fallbacks,
+and the wide/compact interactive agenda. It has no fake href and is not a working
+chat action. The default live/archive URL patterns are empty; the inherited
+Zulip and date-based Jabber fallback were removed. Existing configured chat and
+uploaded chat-log records remain supported.
+
+The interactive agenda's separate old Notepad URL was also removed from its
+client URL map. List/modal controls now use the local workspace identity from
+the agenda API, whose editor endpoint retains login/action checks. The agenda
+cache version was bumped to invalidate old links.
+
+[Implementation and evidence](docs/team-chat-status-and-agenda-links.md):
+66 focused tests, successful local Vue build, 25 actual chat/agenda browser
+checks per local origin, and 24 signed-in editor checks passed. Group flags,
+hierarchy, published documents, and uploaded chat logs were not changed.
+
 ## Grid Editor and placeholders — start here
 
 | URL or value | Exact source | What it is | Required disposition |
 |---|---|---|---|
 | `https://services.example.test/...`, `support@example.test` | `ietf/release/tests.py` | Explicit mocked settings used to verify optional navigation and email behavior. | Test fixtures only. All actual optional navigation settings default to empty strings; no test destination was configured in the running site. |
+| `https://chat.example.test/...` | `ietf/meeting/test_team_chat_navigation.py` | Fictional configured-room/archive values used in isolated tests. | Test-only. The actual live/archive chat patterns are empty, and the UI displays the approved setup status until a real provider is chosen. |
 | `https://grid.example` | `ietf/meeting/tests_grid_editor.py:21`, `ietf/meeting/tests_grid_editor.py:36`, `ietf/meeting/tests_grid_editor.py:47`, `ietf/meeting/tests_grid_editor.py:222`, `ietf/meeting/tests_grid_editor.py:241`, `ietf/meeting/tests_grid_editor.py:257`, `ietf/meeting/tests_grid_editor.py:329`, `ietf/meeting/tests_grid_editor.py:345` | Fake service responses and test settings, including the existing fake Grid Editor client. It is not the running editor. | Keep a clearly fictional test destination inside tests. Prove it cannot appear in effective runtime settings, live mappings, rendered links, redirects, or handoff payloads. |
 | `https://grid.example` | `ietf/meeting/test_material_manager_editor_access.py:18` | Fake backend origin for permission regression tests. | Test-only; never copy the override into a deployment profile. |
 | `https://grid.example` | `ietf/meeting/tests_views.py:9291` | Test-only origin for the replacement behavior of the retired notes-import route. Retired-route behavior is verified in the linked notes-workflow proof. | Test-only; verify the old route makes no external request and cannot publish posted text. |
@@ -88,7 +108,7 @@ the main application.
 
 ## Remaining inherited or external destinations
 
-The menu/footer/search/About rows below retain **historical values** for entries
+The menu/footer/search/About and chat rows below retain **historical values** for entries
 removed in the verified navigation batch above. Other integration defaults remain
 open. These are source-verified occurrences and established audit findings. Presence
 in a conditional setting/template does not establish current visibility.
@@ -146,6 +166,15 @@ The intended local workflow is **Grid Editor → reviewed snapshot → Markdown
 download → Upload revision**. Freezing/downloading does not itself publish or
 approve minutes. Existing document URLs and revision history must survive.
 
+## Additional client URL-map references found
+
+The source inventory now includes `client/` and JSON URL maps. Two inherited
+destinations remain in `client/shared/urls.json`: `bofDefinition` points to
+`https://www.ietf.org/how/bofs/`, and `hackathonWiki` points to
+`https://wiki.ietf.org/meeting/{meetingNumber}/hackathon`. They were not silently
+removed with chat. Review their replacement/informational behavior while keeping
+BOF and event features available. Video/audio service defaults also remain open.
+
 ## Additional URL sources that literal scanning cannot settle
 
 1. Effective settings and environment overrides can differ from repository
@@ -177,13 +206,13 @@ approve minutes. Existing document URLs and revision history must survive.
 
 ## Mechanical source inventory
 
-[All 665 scoped literal occurrences](docs/hard-coded-url-occurrences.tsv)
+[All 681 scoped literal occurrences](docs/hard-coded-url-occurrences.tsv)
 are recorded with file, current line number, initial classification, and URL
-text. They span **161 files**. This file is a companion
+text. They span **166 files**. This file is a companion
 to this register, so the full list is available rather than only selected rows.
 
 Scope: tracked `.py`, `.html`, `.js`, `.ts`, `.vue`, `.go`, `.sh`, `.yaml`,
-`.yml`, and `.toml` files under `ietf/`, plus the local editor launcher/profile.
+`.yml`, `.toml`, `.mjs`, and `.json` files under `ietf/` and `client/`, plus the local editor launcher/profile.
 Fixture/migration/vendor/dependency directories, generated data, private runtime
 files, documentation examples, environment variables, and database records are
 excluded. Tests and comments remain in the inventory and are labeled where

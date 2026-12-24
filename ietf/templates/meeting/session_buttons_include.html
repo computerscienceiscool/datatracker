@@ -46,13 +46,7 @@
                 {# show stream buttons up till end of session, then show archive buttons #}
                 {% if timezone_now < timeslot.end_time %}
                     {# chat #}
-                    <a class="btn btn-outline-primary"
-                        role="button"
-                        href="{{ session.chat_room_url }}"
-                        aria-label="Chat room for {{ session.chat_room_name }}"
-                        title="Chat room for {{ session.chat_room_name }}">
-                        <i class="bi bi-chat"></i>
-                    </a>
+                    {% include "meeting/team_chat_link.html" with href=session.chat_room_url label="Chat room" variant="button" %}
                     {# Video stream (meetecho) #}
                     {% if session.video_stream_url %}
                         <a class="btn btn-outline-primary"
@@ -127,6 +121,8 @@
                             title="Chat logs for {{ session.chat_room_name }}">
                             <i class="bi bi-file-text"></i>
                         </a>
+                    {% else %}
+                        {% include "meeting/team_chat_link.html" with href=session.chat_archive_url label="Chat logs" variant="button" %}
                     {% endif %}
                     {# Recordings #}
 		    {% if meeting.has_recordings %}
@@ -226,12 +222,7 @@
                     {# show stream buttons up till end of session, then show archive buttons #}
                     {% if timezone_now < timeslot.end_time %}
                         {# chat #}
-                        <li>
-                            <a class="dropdown-item"
-                                href="{{session.chat_room_url}}">
-                                <i class="bi bi-chat"></i> Chat room
-                            </a>
-                        </li>
+                        {% include "meeting/team_chat_link.html" with href=session.chat_room_url label="Chat room" variant="dropdown" %}
                         {# Video stream (meetecho) #}
                         {% if session.video_stream_url %}
                             <li>
@@ -297,6 +288,8 @@
                                     <i class="bi bi-file-text"></i> Chat logs
                                 </a>
                             </li>
+                        {% else %}
+                            {% include "meeting/team_chat_link.html" with href=session.chat_archive_url label="Chat logs" variant="dropdown" %}
                         {% endif %}
                         {# Recordings #}
                         {% if meeting.has_recordings %}

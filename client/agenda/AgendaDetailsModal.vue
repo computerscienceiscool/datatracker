@@ -46,6 +46,7 @@ n-modal(v-model:show='modalShown')
             i.bi.bi-file-pdf.me-2
             span Download as PDF
         n-button.me-2(
+          v-if='eventDetails.notepadUrl'
           ghost
           color='gray'
           strong
@@ -218,10 +219,7 @@ const eventDetails = computed(() => {
       meetingNumber: agendaStore.meeting.number,
       eventAcronym: props.event.acronym
     }),
-    notepadUrl: getUrl('meetingNotes', {
-      meetingNumber: agendaStore.meeting.number,
-      eventAcronym: props.event.type === 'plenary' ? 'plenary' : props.event.acronym
-    })
+    notepadUrl: props.event.links?.notes || ''
   }
 })
 

@@ -332,7 +332,7 @@ height: 100vh;
                 </tr>
             </tbody>
         {% endif %}
-        {% if group.state_id != "conclude" and group.features.has_default_chat %}
+        {% if group.state_id != "conclude" %}
             <tbody class="meta border-top">
                 <tr>
                     <th scope="row">
@@ -344,12 +344,14 @@ height: 100vh;
                     <td class="edit">
                     </td>
                     <td>
-                        <a href="{{ group.chat_room_url }}">
-                            {{ group.chat_room_url }}
-                        </a>
+                        {% if group.features.has_default_chat %}
+                            {% include "meeting/team_chat_link.html" with href=group.chat_room_url label=group.chat_room_url %}
+                        {% else %}
+                            {% include "meeting/team_chat_link.html" with href="" %}
+                        {% endif %}
                     </td>
                 </tr>
-                {% if group.chat_room_url != group.chat_archive_url %}
+                {% if group.features.has_default_chat and group.chat_archive_url and group.chat_room_url != group.chat_archive_url %}
                 <tr>
                     <td>
                     </td>

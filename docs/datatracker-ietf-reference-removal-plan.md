@@ -72,6 +72,17 @@ or routed locally: [notes-workflow implementation and proof](local-grid-editor-n
 records 42 passing focused tests and 22 signed-in browser checks per local
 origin. Other inherited services and remote-editor pass-through remain separate.
 
+## Team chat and remaining interactive-agenda notes link — implemented
+
+JJ approved visible **“Team chat is not configured”** text. Empty chat settings
+now retain this informational feature across group/session/proceedings and Vue
+agenda controls without inherited service links. Uploaded logs and explicitly
+configured destinations remain supported. No group feature flags were changed.
+The Vue list/modal's separate old notes URL was also replaced with the API's
+local workspace identity, retaining the existing editor authorization endpoint.
+[Implementation, build, and browser evidence](team-chat-status-and-agenda-links.md).
+This does not complete video/audio, other integrations, or database URL cleanup.
+
 ## Mailing-list signup — placeholder approved; provider undecided
 
 JJ confirmed the team has no mailing list yet; it has been discussed. Signup
@@ -140,7 +151,7 @@ are not interchangeable with a URL stored directly in a database field.
 | Session's minutes-title link | Absolute Vesta material URL | **Generated:** same reference builder/settings; title anchor is `ietf/templates/meeting/session_details_panel.html:71`. | Approved and implemented: the minutes title opens the existing root-relative document record. Its Markdown-version link and approved/live-editor distinction are preserved. |
 | Notepad for note-takers | `https://notes.ietf.org/notes-ietf-mcp-503-cswg-workshop-status-cswg` | **Generated:** `Session.notes_url()` in `ietf/meeting/models.py:1504–1505` combines `IETF_NOTES_URL` with `notes_id()`. Default setting is `ietf/settings.py:199`. The identifier generator at `ietf/meeting/models.py:1499–1501` also contains `notes-ietf-`. Session template uses `session.notes_url` at lines 254 and 334. | Approved and wired through `ietf/templates/meeting/collaborative_notes_link.html`, reusing `Session.minutes()` and `can_use_minutes_workspace`. Main local editor access is enabled through the selected material-manager profile and verified on port 8000. The existing collaborative-minutes named route is `ietf.meeting.grid_editor_views.collaborative_minutes`, already used at `session_details_panel.html:75`; it takes a minutes ID and is permission-gated. Sessions without minutes show a setup status to material managers; this link creates no record automatically. Changing only the host does not integrate an editor or remove the inherited identifier prefix. |
 | Retired external notes import (historical label: Import minutes from notes.ietf.org) | Existing local URL now redirects to Grid Editor; no external fetch | `ietf/meeting/views.py`: `import_session_minutes`; former buttons removed from `session_details_panel.html`. | Implemented and verified: GET requires existing manager/editor access and redirects locally; old POST returns 405. No import/revision write remains in this handler. Use reviewed Grid Editor Markdown with the existing Upload revision workflow. See the linked notes-workflow proof. |
-| Group/session chat | `https://zulip.ietf.org/#narrow/stream/cswg` in the inspected CSWG page | **Generated from settings and records:** `CHAT_URL_PATTERN` at `ietf/settings.py:1207`; `Group.chat_room_url()` at `ietf/group/models.py:217–218` formats the group acronym. `Session.chat_room_url()` at `ietf/meeting/models.py:1473–1474` uses the session room name. | Use the team's selected chat destination and correct room mapping. For a service without the same stream-URL convention, adapt the URL builder, not merely the hostname. Do not send team chat to IETF Zulip. |
+| Group/session chat — historical external default | `https://zulip.ietf.org/#narrow/stream/cswg` before this change | `CHAT_URL_PATTERN` and archive settings; group/session URL helpers and shared template/Vue controls. | Implemented: defaults empty; visible “Team chat is not configured” status. Explicit real patterns remain supported, and uploaded logs take precedence. No fake URL or chat provider was created. |
 | Registration | `https://www.ietf.org/how/meetings/register/` | **Template literal:** `ietf/templates/base/menu.html:301`. | Point to actual conference registration if needed. Otherwise omit this entry until configured. Local weekly meetings and NoMCON conferences may need different behavior; do not invent a registration system. |
 | System status in Other menu and footer | `https://status.ietf.org` | **Template literals in two places:** `ietf/templates/base/menu.html:492` and `ietf/templates/base.html:153`. | Use the team's actual status destination if available; otherwise omit the entry. Keep both menu and footer consistent. IETF status cannot describe this installation. |
 | User menu: IETF Lists | `https://mailman3.ietf.org/mailman3/lists/` | **Template literal:** `ietf/templates/base/menu_user.html:118–119`. | Link to team mailing lists if they exist; otherwise omit the inherited entry. Review adjacent IRTF-list entries as part of the same inherited menu. |
@@ -224,7 +235,7 @@ the recommended next navigation batch and a four-page anonymous local check.
 That earlier review found 22 unique inherited destinations across menus/footer
 and page-specific content. The subsequent approved navigation cleanup is now
 implemented and verified in the linked proof: local footer/About/version routes
-and optional services omitted while unconfigured. Session chat remains open.
+and optional services omitted while unconfigured. The subsequent chat batch is also implemented with visible setup status; other integrations remain open.
 BOF tools and the group hierarchy are preserved.
 
 ## Proposed implementation sequence after discussion

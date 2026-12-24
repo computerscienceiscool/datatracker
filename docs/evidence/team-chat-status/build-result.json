@@ -1,0 +1,9 @@
+{
+  "command": "npm run build",
+  "exit_code": 0,
+  "modules_transformed": 3012,
+  "manifest_sha256": "67ac26ba229600bf7f259b3a8eb2a50da683df966ef4a9df36458fa843dbef8f",
+  "warning": "Some chunks exceed 500 kB after minification; build succeeded",
+  "generated_assets_committed": false,
+  "production_deployment_performed": false
+}

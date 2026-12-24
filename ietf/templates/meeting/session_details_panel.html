@@ -248,13 +248,7 @@
                 {% include "meeting/collaborative_notes_link.html" %}
             {% endif %}
             {# chat #}
-            <tr>
-                <td>
-                    <a href="{{ session.chat_room_url }}">
-                        <i class="bi bi-chat"></i> Chat room
-                    </a>
-                </td>
-            </tr>
+            {% include "meeting/team_chat_link.html" with href=session.chat_room_url label="Chat room" variant="row" %}
             {# Video stream (meetecho) #}
             {% if session.video_stream_url and timezone_now < timeslot.end_time %}
                 <tr>

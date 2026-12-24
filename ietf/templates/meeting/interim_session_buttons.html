@@ -38,12 +38,7 @@
         {# show stream buttons up till end of session, then show archive buttons #}
         {% if now < item.timeslot.end_time %}
             {# Chat #}
-            <a class="btn btn-outline-primary"
-               href="{{ session.chat_room_url }}"
-               aria-label="Chat for {{ session.chat_room_name }}"
-               title="Chat for {{ session.chat_room_name }}">
-                <i class="bi bi-lightbulb"></i>
-            </a>
+            {% include "meeting/team_chat_link.html" with href=session.chat_room_url label="Chat room" variant="button" %}
             {# Remote call-in #}
             {% if session.agenda_note|first_url|conference_url %}
                 <a class="btn btn-outline-primary"
@@ -91,12 +86,7 @@
             </a>
         {% else %}
             {# Chat logs #}
-            <a class="btn btn-outline-primary"
-               href="{{ session.chat_archive_url }}"
-               aria-label="Chat logs for {{ session.chat_room_name }}"
-               title="Chat logs for {{ session.chat_room_name }}">
-                <i class="bi bi-file-text"></i>
-            </a>
+            {% include "meeting/team_chat_link.html" with href=session.chat_archive_url label="Chat logs" variant="button" %}
             {% with session.recordings as recordings %}
                 {% if recordings %}
                     {# There's no guaranteed order, so this is a bit messy: #}
