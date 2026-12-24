@@ -1,0 +1,14 @@
+{
+  "origin": "http://127.0.0.1:8000",
+  "scope": "Actual anonymous Chrome clicks; GET-only; external requests blocked",
+  "checks": [
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: metadata snapshot HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: metadata snapshot HTTP 200",
+    "session associations HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: slide search page HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: search href is canonical root-relative route"
+  ],
+  "decks": [],
+  "vesta_external_check": "Connection refused; not browser-tested through Vesta in this run",
+  "temporary_downloads_removed": true
+}

@@ -1,0 +1,258 @@
+{
+  "origin": "http://127.0.0.1:8000",
+  "scope": "Actual anonymous Chrome clicks; GET-only; external requests blocked",
+  "checks": [
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: metadata snapshot HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: metadata snapshot HTTP 200",
+    "session associations HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: slide search page HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: search href is canonical root-relative route",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: approved summary visible after search click and expansion",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: session page HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: session title href is canonical root-relative route",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: explicit PDF download retains existing local file route",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: actual browser download succeeds",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: downloaded PDF equals source manifest hash",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: existing revision 00 URL remains accessible",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: existing history URL remains accessible",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: slide search page HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: search href is canonical root-relative route",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: approved summary visible after search click and expansion",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: session page HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: session title href is canonical root-relative route",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: explicit PDF download retains existing local file route",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: actual browser download succeeds",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: downloaded PDF equals source manifest hash",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: existing revision 00 URL remains accessible",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: existing history URL remains accessible",
+    "minutes title uses canonical root-relative route",
+    "minutes Markdown link remains root-relative",
+    "minutes Markdown remains accessible",
+    "minutes Markdown bytes unchanged",
+    "slides-mcp-503-cswg-workshop-status-sessa-datatracker: metadata snapshot HTTP 200",
+    "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report: metadata snapshot HTTP 200",
+    "session associations HTTP 200",
+    "document identities, metadata, revisions, history metadata, and session associations unchanged during browser run"
+  ],
+  "decks": [
+    {
+      "document": "slides-mcp-503-cswg-workshop-status-sessa-datatracker",
+      "search_href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/",
+      "session_title_href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/",
+      "pdf_href": "/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-datatracker-00.pdf",
+      "sha256": "91fda8baac740e8cf8963cdea08010a952a7aa11bddc111a07720c294fe026c8",
+      "filename": "slides-mcp-503-cswg-workshop-status-sessa-datatracker-00.pdf"
+    },
+    {
+      "document": "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report",
+      "search_href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/",
+      "session_title_href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/",
+      "pdf_href": "/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00.pdf",
+      "sha256": "fc8c0d4495112f936d99893e791b3558d5c58a900ce57941d72f3f828054f492",
+      "filename": "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00.pdf"
+    }
+  ],
+  "vesta_external_check": "Connection refused; not browser-tested through Vesta in this run",
+  "minutes": {
+    "document": "minutes-mcp-503-cswg-workshop-status-202612032300",
+    "markdown_href": "/meeting/mcp-503-cswg-workshop-status/materials/minutes-mcp-503-cswg-workshop-status-202612032300-00.md",
+    "sha256": "86a9020e0f54d21ac6d20fb1f391c82ec401247697a11549d89656d219fef21b"
+  },
+  "before": {
+    "documents": [
+      {
+        "name": "slides-mcp-503-cswg-workshop-status-sessa-datatracker",
+        "rev": "00",
+        "pages": null,
+        "time": "2026-12-21 07:45:55",
+        "group": {
+          "name": "Community Systems Working Group",
+          "type": "Area",
+          "acronym": "cswg"
+        },
+        "expires": null,
+        "title": "IETF Datatracker",
+        "abstract": "A guided tour of the IETF Datatracker that shows how people, working groups, meetings, proceedings, and Internet-Drafts connect, and where GitHub fits. It uses the Datatracker home page, HTTP Working Group, IETF 127 materials, and an active draft to identify the durable records and integration opportunities CSWG may want to preserve.",
+        "state": "Active",
+        "intended_std_level": null,
+        "std_level": null,
+        "authors": [],
+        "shepherd": null,
+        "ad": null,
+        "rev_history": [
+          {
+            "name": "slides-mcp-503-cswg-workshop-status-sessa-datatracker",
+            "rev": "00",
+            "published": "2026-12-16T02:58:05.882280+00:00",
+            "url": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/00/",
+            "pages": null
+          }
+        ]
+      },
+      {
+        "name": "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report",
+        "rev": "00",
+        "pages": null,
+        "time": "2026-12-21 07:46:01",
+        "group": {
+          "name": "Community Systems Working Group",
+          "type": "Area",
+          "acronym": "cswg"
+        },
+        "expires": null,
+        "title": "IETF 127",
+        "abstract": "Steve Traugott's IETF 127 trip report connects standards publication, HotRFC, IRTF research, AI-assisted review, agent identity and delegated authority, crawler controls, reference integrity, network architecture, and audit discovery to concrete CSWG experiments. It emphasizes provenance, authorization, durable references, and accountable automated clients as recurring design concerns.",
+        "state": "Active",
+        "intended_std_level": null,
+        "std_level": null,
+        "authors": [],
+        "shepherd": null,
+        "ad": null,
+        "rev_history": [
+          {
+            "name": "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report",
+            "rev": "00",
+            "published": "2026-12-16T02:58:05.577987+00:00",
+            "url": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/00/",
+            "pages": null
+          }
+        ]
+      }
+    ],
+    "associations": {
+      "meta": {
+        "limit": 100,
+        "next": null,
+        "offset": 0,
+        "previous": null,
+        "total_count": 3
+      },
+      "objects": [
+        {
+          "document": "/api/v1/doc/document/minutes-mcp-503-cswg-workshop-status-202612032300/",
+          "id": 110763,
+          "order": 0,
+          "resource_uri": "/api/v1/meeting/sessionpresentation/110763/",
+          "rev": "00",
+          "session": "/api/v1/meeting/session/36233/"
+        },
+        {
+          "document": "/api/v1/doc/document/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/",
+          "id": 110764,
+          "order": 1,
+          "resource_uri": "/api/v1/meeting/sessionpresentation/110764/",
+          "rev": "00",
+          "session": "/api/v1/meeting/session/36233/"
+        },
+        {
+          "document": "/api/v1/doc/document/slides-mcp-503-cswg-workshop-status-sessa-datatracker/",
+          "id": 110765,
+          "order": 2,
+          "resource_uri": "/api/v1/meeting/sessionpresentation/110765/",
+          "rev": "00",
+          "session": "/api/v1/meeting/session/36233/"
+        }
+      ]
+    }
+  },
+  "after": {
+    "documents": [
+      {
+        "name": "slides-mcp-503-cswg-workshop-status-sessa-datatracker",
+        "rev": "00",
+        "pages": null,
+        "time": "2026-12-21 07:45:55",
+        "group": {
+          "name": "Community Systems Working Group",
+          "type": "Area",
+          "acronym": "cswg"
+        },
+        "expires": null,
+        "title": "IETF Datatracker",
+        "abstract": "A guided tour of the IETF Datatracker that shows how people, working groups, meetings, proceedings, and Internet-Drafts connect, and where GitHub fits. It uses the Datatracker home page, HTTP Working Group, IETF 127 materials, and an active draft to identify the durable records and integration opportunities CSWG may want to preserve.",
+        "state": "Active",
+        "intended_std_level": null,
+        "std_level": null,
+        "authors": [],
+        "shepherd": null,
+        "ad": null,
+        "rev_history": [
+          {
+            "name": "slides-mcp-503-cswg-workshop-status-sessa-datatracker",
+            "rev": "00",
+            "published": "2026-12-16T02:58:05.882280+00:00",
+            "url": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/00/",
+            "pages": null
+          }
+        ]
+      },
+      {
+        "name": "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report",
+        "rev": "00",
+        "pages": null,
+        "time": "2026-12-21 07:46:01",
+        "group": {
+          "name": "Community Systems Working Group",
+          "type": "Area",
+          "acronym": "cswg"
+        },
+        "expires": null,
+        "title": "IETF 127",
+        "abstract": "Steve Traugott's IETF 127 trip report connects standards publication, HotRFC, IRTF research, AI-assisted review, agent identity and delegated authority, crawler controls, reference integrity, network architecture, and audit discovery to concrete CSWG experiments. It emphasizes provenance, authorization, durable references, and accountable automated clients as recurring design concerns.",
+        "state": "Active",
+        "intended_std_level": null,
+        "std_level": null,
+        "authors": [],
+        "shepherd": null,
+        "ad": null,
+        "rev_history": [
+          {
+            "name": "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report",
+            "rev": "00",
+            "published": "2026-12-16T02:58:05.577987+00:00",
+            "url": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/00/",
+            "pages": null
+          }
+        ]
+      }
+    ],
+    "associations": {
+      "meta": {
+        "limit": 100,
+        "next": null,
+        "offset": 0,
+        "previous": null,
+        "total_count": 3
+      },
+      "objects": [
+        {
+          "document": "/api/v1/doc/document/minutes-mcp-503-cswg-workshop-status-202612032300/",
+          "id": 110763,
+          "order": 0,
+          "resource_uri": "/api/v1/meeting/sessionpresentation/110763/",
+          "rev": "00",
+          "session": "/api/v1/meeting/session/36233/"
+        },
+        {
+          "document": "/api/v1/doc/document/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/",
+          "id": 110764,
+          "order": 1,
+          "resource_uri": "/api/v1/meeting/sessionpresentation/110764/",
+          "rev": "00",
+          "session": "/api/v1/meeting/session/36233/"
+        },
+        {
+          "document": "/api/v1/doc/document/slides-mcp-503-cswg-workshop-status-sessa-datatracker/",
+          "id": 110765,
+          "order": 2,
+          "resource_uri": "/api/v1/meeting/sessionpresentation/110765/",
+          "rev": "00",
+          "session": "/api/v1/meeting/session/36233/"
+        }
+      ]
+    }
+  },
+  "successful": true,
+  "check_count": 31,
+  "temporary_downloads_removed": true
+}

@@ -1,0 +1,10 @@
+{
+  "scope": "Actual template/search/session tests and existing download regressions in disposable database",
+  "database": "test_jj_t122_navigation_3aa749c9",
+  "shared_records_changed": false,
+  "database_removed": true,
+  "tests_run": 7,
+  "failures": 0,
+  "errors": 0,
+  "successful": true
+}

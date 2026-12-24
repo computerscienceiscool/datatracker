@@ -48,7 +48,7 @@
     <td class="doc bg-transparent" data-sort-number="{% if doc.type_id == "rfc" %}{{ doc.rfc_number }}{% else %}{{ doc.name }}{% endif %}">
         {% if doc.pages %}<small class="float-end text-body-secondary d-none d-sm-block">{{ doc.pages }} page{{ doc.pages|pluralize }}</small>{% endif %}
         <div>
-            <a href="{{ doc.get_absolute_url }}">
+            <a href="{% if doc.type_id == 'slides' %}{% url 'ietf.doc.views_doc.document_main' name=doc.name %}{% else %}{{ doc.get_absolute_url }}{% endif %}">
                 {% if doc.type_id == "rfc" %}
                     RFC {{ doc.rfc_number }}
                 {% else %}

@@ -1,0 +1,847 @@
+{
+  "checked_at": "2026-12-24T02:33:25.141552+00:00",
+  "origin": "http://127.0.0.1:8000",
+  "scope": "Eight selected rendered pages; anonymous local GETs; anchor hrefs only",
+  "external_requests": 0,
+  "application_changes": false,
+  "pages": [
+    {
+      "path": "/",
+      "http_status": 200,
+      "ietf_links": [
+        {
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "region": "nav",
+          "label": "Registration"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "nav",
+          "label": "System status"
+        },
+        {
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "region": "nav",
+          "label": "IETF Lists"
+        },
+        {
+          "href": "https://www.ietf.org/search",
+          "region": "content",
+          "label": "Search page for www.ietf.org website"
+        },
+        {
+          "href": "https://mailarchive.ietf.org/arch/",
+          "region": "content",
+          "label": "Search page for IETF mail list archives"
+        },
+        {
+          "href": "https://www.ietf.org/",
+          "region": "footer",
+          "label": "IETF"
+        },
+        {
+          "href": "https://www.ietf.org/iesg/",
+          "region": "footer",
+          "label": "IESG"
+        },
+        {
+          "href": "https://www.ietf.org/llc/",
+          "region": "footer",
+          "label": "IETF LLC"
+        },
+        {
+          "href": "https://www.ietf.org/privacy-statement/",
+          "region": "footer",
+          "label": "Privacy Statement"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "footer",
+          "label": "System Status"
+        }
+      ],
+      "absolute_vesta_links": [],
+      "local_material_or_document_links": [
+        {
+          "href": "/doc/bof-requests",
+          "region": "nav",
+          "label": "BOF Requests"
+        },
+        {
+          "href": "/doc/search",
+          "region": "nav",
+          "label": "Search"
+        },
+        {
+          "href": "/doc/recent",
+          "region": "nav",
+          "label": "Recent I-Ds"
+        },
+        {
+          "href": "/doc/std",
+          "region": "nav",
+          "label": "STD"
+        },
+        {
+          "href": "/doc/bcp",
+          "region": "nav",
+          "label": "BCP"
+        },
+        {
+          "href": "/doc/fyi",
+          "region": "nav",
+          "label": "FYI"
+        },
+        {
+          "href": "/doc/downref",
+          "region": "nav",
+          "label": "Downref registry"
+        }
+      ]
+    },
+    {
+      "path": "/group/cswg/about/",
+      "http_status": 200,
+      "ietf_links": [
+        {
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "region": "nav",
+          "label": "Registration"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "nav",
+          "label": "System status"
+        },
+        {
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "region": "nav",
+          "label": "IETF Lists"
+        },
+        {
+          "href": "https://www.ietf.org/",
+          "region": "footer",
+          "label": "IETF"
+        },
+        {
+          "href": "https://www.ietf.org/iesg/",
+          "region": "footer",
+          "label": "IESG"
+        },
+        {
+          "href": "https://www.ietf.org/llc/",
+          "region": "footer",
+          "label": "IETF LLC"
+        },
+        {
+          "href": "https://www.ietf.org/privacy-statement/",
+          "region": "footer",
+          "label": "Privacy Statement"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "footer",
+          "label": "System Status"
+        }
+      ],
+      "absolute_vesta_links": [],
+      "local_material_or_document_links": [
+        {
+          "href": "/doc/bof-requests",
+          "region": "nav",
+          "label": "BOF Requests"
+        },
+        {
+          "href": "/doc/search",
+          "region": "nav",
+          "label": "Search"
+        },
+        {
+          "href": "/doc/recent",
+          "region": "nav",
+          "label": "Recent I-Ds"
+        },
+        {
+          "href": "/doc/std",
+          "region": "nav",
+          "label": "STD"
+        },
+        {
+          "href": "/doc/bcp",
+          "region": "nav",
+          "label": "BCP"
+        },
+        {
+          "href": "/doc/fyi",
+          "region": "nav",
+          "label": "FYI"
+        },
+        {
+          "href": "/doc/downref",
+          "region": "nav",
+          "label": "Downref registry"
+        }
+      ]
+    },
+    {
+      "path": "/meeting/mcp-503-cswg-workshop-status/session/cswg",
+      "http_status": 200,
+      "ietf_links": [
+        {
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "region": "nav",
+          "label": "Registration"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "nav",
+          "label": "System status"
+        },
+        {
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "region": "nav",
+          "label": "IETF Lists"
+        },
+        {
+          "href": "https://zulip.ietf.org/#narrow/stream/cswg",
+          "region": "content",
+          "label": ""
+        },
+        {
+          "href": "https://notes.ietf.org/notes-ietf-mcp-503-cswg-workshop-status-cswg",
+          "region": "content",
+          "label": "Notepad for note-takers"
+        },
+        {
+          "href": "https://www.ietf.org/",
+          "region": "footer",
+          "label": "IETF"
+        },
+        {
+          "href": "https://www.ietf.org/iesg/",
+          "region": "footer",
+          "label": "IESG"
+        },
+        {
+          "href": "https://www.ietf.org/llc/",
+          "region": "footer",
+          "label": "IETF LLC"
+        },
+        {
+          "href": "https://www.ietf.org/privacy-statement/",
+          "region": "footer",
+          "label": "Privacy Statement"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "footer",
+          "label": "System Status"
+        }
+      ],
+      "absolute_vesta_links": [
+        {
+          "href": "http://vesta.d4.t7a.org:3050/meeting/mcp-503-cswg-workshop-status/materials/minutes-mcp-503-cswg-workshop-status-202612032300-00",
+          "region": "content",
+          "label": "MCP 503 CSWG Workshop Status"
+        },
+        {
+          "href": "http://vesta.d4.t7a.org:3050/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00",
+          "region": "content",
+          "label": "IETF 127"
+        },
+        {
+          "href": "http://vesta.d4.t7a.org:3050/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-datatracker-00",
+          "region": "content",
+          "label": "IETF Datatracker"
+        }
+      ],
+      "local_material_or_document_links": [
+        {
+          "href": "/doc/bof-requests",
+          "region": "nav",
+          "label": "BOF Requests"
+        },
+        {
+          "href": "/doc/search",
+          "region": "nav",
+          "label": "Search"
+        },
+        {
+          "href": "/doc/recent",
+          "region": "nav",
+          "label": "Recent I-Ds"
+        },
+        {
+          "href": "/doc/std",
+          "region": "nav",
+          "label": "STD"
+        },
+        {
+          "href": "/doc/bcp",
+          "region": "nav",
+          "label": "BCP"
+        },
+        {
+          "href": "/doc/fyi",
+          "region": "nav",
+          "label": "FYI"
+        },
+        {
+          "href": "/doc/downref",
+          "region": "nav",
+          "label": "Downref registry"
+        },
+        {
+          "href": "/doc/minutes-mcp-503-cswg-workshop-status-202612032300/",
+          "region": "content",
+          "label": "(minutes-mcp-503-cswg-workshop-status-202612032300)"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/",
+          "region": "content",
+          "label": "(slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report)"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/",
+          "region": "content",
+          "label": "(slides-mcp-503-cswg-workshop-status-sessa-datatracker)"
+        }
+      ]
+    },
+    {
+      "path": "/doc/minutes-mcp-503-cswg-workshop-status-202612032300/",
+      "http_status": 200,
+      "ietf_links": [
+        {
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "region": "nav",
+          "label": "Registration"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "nav",
+          "label": "System status"
+        },
+        {
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "region": "nav",
+          "label": "IETF Lists"
+        },
+        {
+          "href": "https://www.ietf.org/",
+          "region": "footer",
+          "label": "IETF"
+        },
+        {
+          "href": "https://www.ietf.org/iesg/",
+          "region": "footer",
+          "label": "IESG"
+        },
+        {
+          "href": "https://www.ietf.org/llc/",
+          "region": "footer",
+          "label": "IETF LLC"
+        },
+        {
+          "href": "https://www.ietf.org/privacy-statement/",
+          "region": "footer",
+          "label": "Privacy Statement"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "footer",
+          "label": "System Status"
+        }
+      ],
+      "absolute_vesta_links": [],
+      "local_material_or_document_links": [
+        {
+          "href": "/doc/bof-requests",
+          "region": "nav",
+          "label": "BOF Requests"
+        },
+        {
+          "href": "/doc/search",
+          "region": "nav",
+          "label": "Search"
+        },
+        {
+          "href": "/doc/recent",
+          "region": "nav",
+          "label": "Recent I-Ds"
+        },
+        {
+          "href": "/doc/std",
+          "region": "nav",
+          "label": "STD"
+        },
+        {
+          "href": "/doc/bcp",
+          "region": "nav",
+          "label": "BCP"
+        },
+        {
+          "href": "/doc/fyi",
+          "region": "nav",
+          "label": "FYI"
+        },
+        {
+          "href": "/doc/downref",
+          "region": "nav",
+          "label": "Downref registry"
+        },
+        {
+          "href": "/doc/minutes-mcp-503-cswg-workshop-status-202612032300/",
+          "region": "content",
+          "label": "Status"
+        },
+        {
+          "href": "/doc/minutes-mcp-503-cswg-workshop-status-202612032300/email/",
+          "region": "content",
+          "label": "Email expansions"
+        },
+        {
+          "href": "/doc/minutes-mcp-503-cswg-workshop-status-202612032300/history/",
+          "region": "content",
+          "label": "History"
+        },
+        {
+          "href": "/doc/minutes-mcp-503-cswg-workshop-status-202612032300/00/",
+          "region": "nav",
+          "label": "00"
+        },
+        {
+          "href": "/meeting/mcp-503-cswg-workshop-status/materials/minutes-mcp-503-cswg-workshop-status-202612032300-00.md",
+          "region": "content",
+          "label": "markdown"
+        }
+      ]
+    },
+    {
+      "path": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/",
+      "http_status": 200,
+      "ietf_links": [
+        {
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "region": "nav",
+          "label": "Registration"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "nav",
+          "label": "System status"
+        },
+        {
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "region": "nav",
+          "label": "IETF Lists"
+        },
+        {
+          "href": "https://www.ietf.org/",
+          "region": "footer",
+          "label": "IETF"
+        },
+        {
+          "href": "https://www.ietf.org/iesg/",
+          "region": "footer",
+          "label": "IESG"
+        },
+        {
+          "href": "https://www.ietf.org/llc/",
+          "region": "footer",
+          "label": "IETF LLC"
+        },
+        {
+          "href": "https://www.ietf.org/privacy-statement/",
+          "region": "footer",
+          "label": "Privacy Statement"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "footer",
+          "label": "System Status"
+        }
+      ],
+      "absolute_vesta_links": [],
+      "local_material_or_document_links": [
+        {
+          "href": "/doc/bof-requests",
+          "region": "nav",
+          "label": "BOF Requests"
+        },
+        {
+          "href": "/doc/search",
+          "region": "nav",
+          "label": "Search"
+        },
+        {
+          "href": "/doc/recent",
+          "region": "nav",
+          "label": "Recent I-Ds"
+        },
+        {
+          "href": "/doc/std",
+          "region": "nav",
+          "label": "STD"
+        },
+        {
+          "href": "/doc/bcp",
+          "region": "nav",
+          "label": "BCP"
+        },
+        {
+          "href": "/doc/fyi",
+          "region": "nav",
+          "label": "FYI"
+        },
+        {
+          "href": "/doc/downref",
+          "region": "nav",
+          "label": "Downref registry"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/",
+          "region": "content",
+          "label": "Status"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/email/",
+          "region": "content",
+          "label": "Email expansions"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/history/",
+          "region": "content",
+          "label": "History"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/00/",
+          "region": "nav",
+          "label": "00"
+        },
+        {
+          "href": "/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-datatracker-00.pdf",
+          "region": "content",
+          "label": "pdf"
+        },
+        {
+          "href": "/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-datatracker-00.pdf",
+          "region": "content",
+          "label": "Download as PDF"
+        }
+      ]
+    },
+    {
+      "path": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/",
+      "http_status": 200,
+      "ietf_links": [
+        {
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "region": "nav",
+          "label": "Registration"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "nav",
+          "label": "System status"
+        },
+        {
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "region": "nav",
+          "label": "IETF Lists"
+        },
+        {
+          "href": "https://www.ietf.org/",
+          "region": "footer",
+          "label": "IETF"
+        },
+        {
+          "href": "https://www.ietf.org/iesg/",
+          "region": "footer",
+          "label": "IESG"
+        },
+        {
+          "href": "https://www.ietf.org/llc/",
+          "region": "footer",
+          "label": "IETF LLC"
+        },
+        {
+          "href": "https://www.ietf.org/privacy-statement/",
+          "region": "footer",
+          "label": "Privacy Statement"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "footer",
+          "label": "System Status"
+        }
+      ],
+      "absolute_vesta_links": [],
+      "local_material_or_document_links": [
+        {
+          "href": "/doc/bof-requests",
+          "region": "nav",
+          "label": "BOF Requests"
+        },
+        {
+          "href": "/doc/search",
+          "region": "nav",
+          "label": "Search"
+        },
+        {
+          "href": "/doc/recent",
+          "region": "nav",
+          "label": "Recent I-Ds"
+        },
+        {
+          "href": "/doc/std",
+          "region": "nav",
+          "label": "STD"
+        },
+        {
+          "href": "/doc/bcp",
+          "region": "nav",
+          "label": "BCP"
+        },
+        {
+          "href": "/doc/fyi",
+          "region": "nav",
+          "label": "FYI"
+        },
+        {
+          "href": "/doc/downref",
+          "region": "nav",
+          "label": "Downref registry"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/",
+          "region": "content",
+          "label": "Status"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/email/",
+          "region": "content",
+          "label": "Email expansions"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/history/",
+          "region": "content",
+          "label": "History"
+        },
+        {
+          "href": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/00/",
+          "region": "nav",
+          "label": "00"
+        },
+        {
+          "href": "/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00.pdf",
+          "region": "content",
+          "label": "pdf"
+        },
+        {
+          "href": "/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00.pdf",
+          "region": "content",
+          "label": "Download as PDF"
+        }
+      ]
+    },
+    {
+      "path": "/doc/search/?name=slides-mcp-503-cswg-workshop-status-sessa-datatracker&doctypes=slides",
+      "http_status": 200,
+      "ietf_links": [
+        {
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "region": "nav",
+          "label": "Registration"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "nav",
+          "label": "System status"
+        },
+        {
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "region": "nav",
+          "label": "IETF Lists"
+        },
+        {
+          "href": "https://www.ietf.org/search",
+          "region": "content",
+          "label": "Search page for www.ietf.org website"
+        },
+        {
+          "href": "https://mailarchive.ietf.org/arch/",
+          "region": "content",
+          "label": "Search page for IETF mail list archives"
+        },
+        {
+          "href": "https://www.ietf.org/proceedings/mcp-503-cswg-workshop-status/slides/slides-mcp-503-cswg-workshop-status-sessa-datatracker-00.pdf",
+          "region": "content",
+          "label": "slides-mcp-503-cswg-workshop-status-sessa-datatracker-00"
+        },
+        {
+          "href": "https://www.ietf.org/",
+          "region": "footer",
+          "label": "IETF"
+        },
+        {
+          "href": "https://www.ietf.org/iesg/",
+          "region": "footer",
+          "label": "IESG"
+        },
+        {
+          "href": "https://www.ietf.org/llc/",
+          "region": "footer",
+          "label": "IETF LLC"
+        },
+        {
+          "href": "https://www.ietf.org/privacy-statement/",
+          "region": "footer",
+          "label": "Privacy Statement"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "footer",
+          "label": "System Status"
+        }
+      ],
+      "absolute_vesta_links": [],
+      "local_material_or_document_links": [
+        {
+          "href": "/doc/bof-requests",
+          "region": "nav",
+          "label": "BOF Requests"
+        },
+        {
+          "href": "/doc/search",
+          "region": "nav",
+          "label": "Search"
+        },
+        {
+          "href": "/doc/recent",
+          "region": "nav",
+          "label": "Recent I-Ds"
+        },
+        {
+          "href": "/doc/std",
+          "region": "nav",
+          "label": "STD"
+        },
+        {
+          "href": "/doc/bcp",
+          "region": "nav",
+          "label": "BCP"
+        },
+        {
+          "href": "/doc/fyi",
+          "region": "nav",
+          "label": "FYI"
+        },
+        {
+          "href": "/doc/downref",
+          "region": "nav",
+          "label": "Downref registry"
+        }
+      ]
+    },
+    {
+      "path": "/doc/search/?name=slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report&doctypes=slides",
+      "http_status": 200,
+      "ietf_links": [
+        {
+          "href": "https://www.ietf.org/how/meetings/register/",
+          "region": "nav",
+          "label": "Registration"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "nav",
+          "label": "System status"
+        },
+        {
+          "href": "https://mailman3.ietf.org/mailman3/lists/",
+          "region": "nav",
+          "label": "IETF Lists"
+        },
+        {
+          "href": "https://www.ietf.org/search",
+          "region": "content",
+          "label": "Search page for www.ietf.org website"
+        },
+        {
+          "href": "https://mailarchive.ietf.org/arch/",
+          "region": "content",
+          "label": "Search page for IETF mail list archives"
+        },
+        {
+          "href": "https://www.ietf.org/proceedings/mcp-503-cswg-workshop-status/slides/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00.pdf",
+          "region": "content",
+          "label": "slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00"
+        },
+        {
+          "href": "https://www.ietf.org/",
+          "region": "footer",
+          "label": "IETF"
+        },
+        {
+          "href": "https://www.ietf.org/iesg/",
+          "region": "footer",
+          "label": "IESG"
+        },
+        {
+          "href": "https://www.ietf.org/llc/",
+          "region": "footer",
+          "label": "IETF LLC"
+        },
+        {
+          "href": "https://www.ietf.org/privacy-statement/",
+          "region": "footer",
+          "label": "Privacy Statement"
+        },
+        {
+          "href": "https://status.ietf.org",
+          "region": "footer",
+          "label": "System Status"
+        }
+      ],
+      "absolute_vesta_links": [],
+      "local_material_or_document_links": [
+        {
+          "href": "/doc/bof-requests",
+          "region": "nav",
+          "label": "BOF Requests"
+        },
+        {
+          "href": "/doc/search",
+          "region": "nav",
+          "label": "Search"
+        },
+        {
+          "href": "/doc/recent",
+          "region": "nav",
+          "label": "Recent I-Ds"
+        },
+        {
+          "href": "/doc/std",
+          "region": "nav",
+          "label": "STD"
+        },
+        {
+          "href": "/doc/bcp",
+          "region": "nav",
+          "label": "BCP"
+        },
+        {
+          "href": "/doc/fyi",
+          "region": "nav",
+          "label": "FYI"
+        },
+        {
+          "href": "/doc/downref",
+          "region": "nav",
+          "label": "Downref registry"
+        }
+      ]
+    }
+  ]
+}
