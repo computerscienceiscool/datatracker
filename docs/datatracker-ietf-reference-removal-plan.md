@@ -6,8 +6,9 @@ December 23, 2026 · Related personal TODO 122
 PDF-download behavior. That bounded navigation change is implemented:** seven
 regression tests and 31 actual local browser checks passed. The approved
 notepad navigation and main-instance editor activation are now implemented
-and tested as recorded in the linked local setup guide. The other link, branding,
-service, and content changes remain proposals.
+and tested as recorded in the linked local setup guide. The approved navigation
+batch is now implemented: [menu/footer/About/release proof](independent-navigation-cleanup.md).
+Other integrations, content, and remaining labels still require separate work.
 
 [Implementation, proof, and reproduction steps](local-material-navigation-proof.md).
 The actual Vesta pass-through refused connections during this verification;
@@ -220,9 +221,11 @@ upstream authorship. Record any separate provenance/content decision explicitly.
 
 The [hard-coded URL register](../LIST%20OF%20HARD%20CODED%20URLS.md) now records
 the recommended next navigation batch and a four-page anonymous local check.
-It found 22 unique inherited destinations across menus/footer and the inspected
-page-specific content. No application behavior changed in that review. Optional
-team services remain unset; BOF tools and the group hierarchy are preserved.
+That earlier review found 22 unique inherited destinations across menus/footer
+and page-specific content. The subsequent approved navigation cleanup is now
+implemented and verified in the linked proof: local footer/About/version routes
+and optional services omitted while unconfigured. Session chat remains open.
+BOF tools and the group hierarchy are preserved.
 
 ## Proposed implementation sequence after discussion
 

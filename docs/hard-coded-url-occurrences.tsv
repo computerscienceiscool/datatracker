@@ -335,9 +335,17 @@ ietf/nomcom/tests.py	1795	test fixture/assertion	https://evil.example/
 ietf/person/models.py	364	source literal; runtime use unverified	https://www.ietf.org/lib/dt/media/
 ietf/redirects/tests.py	103	test fixture/assertion	http://testserver/
 ietf/redirects/views.py	51	comment/reference	https://github.com/ietf-tools/datatracker/issues/179
-ietf/release/urls.py	10	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/releases
-ietf/release/urls.py	11	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/releases/tag/%(version)s
-ietf/release/urls.py	13	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/releases
+ietf/release/tests.py	78	test fixture/assertion	https://services.example.test/registration
+ietf/release/tests.py	79	test fixture/assertion	https://services.example.test/status
+ietf/release/tests.py	80	test fixture/assertion	https://services.example.test/join
+ietf/release/tests.py	81	test fixture/assertion	https://services.example.test/support
+ietf/release/tests.py	82	test fixture/assertion	https://services.example.test/privacy
+ietf/release/tests.py	83	test fixture/assertion	https://services.example.test/releases
+ietf/release/tests.py	90	test fixture/assertion	https://services.example.test/{suffix}
+ietf/release/tests.py	92	test fixture/assertion	https://status.ietf.org
+ietf/release/tests.py	115	test fixture/assertion	https://services.example.test/releases
+ietf/release/tests.py	121	test fixture/assertion	https://services.example.test/releases
+ietf/release/tests.py	126	test fixture/assertion	https://www.ietf.org/search
 ietf/review/mailarch.py	32	comment/reference	https://www.mail-archive.com/faq.html#listserver
 ietf/review/policies.py	27	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/wiki/ReviewerQueuePolicy
 ietf/review/tests_policies.py	836	test fixture/assertion	https://github.com/ietf-tools/datatracker/wiki/ReviewerQueuePolicy,
@@ -358,71 +366,71 @@ ietf/secr/templates/base_site_bootstrap.html	36	source literal; runtime use unve
 ietf/settings.py	7	comment/reference	http://code.djangoproject.com/wiki/SplitSettings
 ietf/settings.py	25	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/5635
 ietf/settings.py	27	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/5648
-ietf/settings.py	131	comment/reference	http://www.postgresql.org/docs/8.1/static/datetime-keywords.html#DATETIME-TIMEZONE-SET-TABLE
-ietf/settings.py	138	comment/reference	http://www.w3.org/TR/REC-html40/struct/dirlang.html#langcodes
-ietf/settings.py	139	comment/reference	http://blogs.law.harvard.edu/tech/stories/storyReader$15
-ietf/settings.py	158	comment/reference	https://docs.djangoproject.com/en/4.2/releases/4.1/#forms
-ietf/settings.py	172	source literal; runtime use unverified	https://www.ietf.org/lib/dt/media/
-ietf/settings.py	194	source literal; runtime use unverified	https://www.ietf.org/
-ietf/settings.py	213	source literal; runtime use unverified	https://static.ietf.org/dt/%s/
-ietf/settings.py	224	source literal; runtime use unverified	https://static.ietf.org
-ietf/settings.py	359	source literal; runtime use unverified	https://ietf.org
-ietf/settings.py	360	source literal; runtime use unverified	https://*.ietf.org
-ietf/settings.py	361	source literal; runtime use unverified	https://meetecho.com
-ietf/settings.py	362	source literal; runtime use unverified	https://*.meetecho.com
-ietf/settings.py	528	comment/reference	https://django-bootstrap5.readthedocs.io/en/latest/settings.html
-ietf/settings.py	552	comment/reference	https://github.com/ottoyiu/django-cors-headers/
-ietf/settings.py	613	source literal; runtime use unverified	http://localhost:8000
-ietf/settings.py	614	source literal; runtime use unverified	https://datatracker.ietf.org
-ietf/settings.py	656	source literal; runtime use unverified	https://datatracker.ietf.org
-ietf/settings.py	657	source literal; runtime use unverified	https://author-tools.ietf.org/iddiff
-ietf/settings.py	658	source literal; runtime use unverified	https://author-tools.ietf.org/api/idnits
-ietf/settings.py	659	source literal; runtime use unverified	https://author-tools.ietf.org/idnits3/results
-ietf/settings.py	660	source literal; runtime use unverified	https://author-tools.ietf.org/idnits
-ietf/settings.py	863	source literal; runtime use unverified	https://mailman3.%(domain)s/mailman3/lists/%(list_addr)s.%(domain)s
-ietf/settings.py	864	source literal; runtime use unverified	https://mailarchive.ietf.org
-ietf/settings.py	865	source literal; runtime use unverified	https://mailarchive.ietf.org/api/v1/message/search/
-ietf/settings.py	871	source literal; runtime use unverified	https://www.ietf.org/lib/dt/documents/LIAISON/
-ietf/settings.py	876	source literal; runtime use unverified	https://www.ietf.org/charter/{doc.name}-{doc.rev}.txt
-ietf/settings.py	877	source literal; runtime use unverified	https://www.ietf.org/archive/id/{doc.name}-{doc.rev}.txt
-ietf/settings.py	878	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/rfc{doc.rfc_number}.txt
-ietf/settings.py	879	source literal; runtime use unverified	https://www.ietf.org/slides/{doc.name}-{doc.rev}
-ietf/settings.py	880	source literal; runtime use unverified	https://www.ietf.org/procmaterials/{doc.name}-{doc.rev}
-ietf/settings.py	881	source literal; runtime use unverified	https://www.ietf.org/cr/{doc.name}-{doc.rev}.txt
-ietf/settings.py	882	source literal; runtime use unverified	https://www.ietf.org/sc/{doc.name}-{doc.rev}.txt
-ietf/settings.py	919	source literal; runtime use unverified	https://datatracker.iana.org:4443/data-tracker/changes
-ietf/settings.py	920	source literal; runtime use unverified	https://www.iana.org/protocols/
-ietf/settings.py	923	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/rfc-index.xml
-ietf/settings.py	924	source literal; runtime use unverified	https://www.rfc-editor.org/errata.json
-ietf/settings.py	925	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/inline-errata/rfc{rfc_number}.html
-ietf/settings.py	926	source literal; runtime use unverified	https://www.rfc-editor.org/errata/
-ietf/settings.py	927	source literal; runtime use unverified	https://www.rfc-editor.org/info/
-ietf/settings.py	928	source literal; runtime use unverified	https://queue.rfc-editor.org
-ietf/settings.py	977	source literal; runtime use unverified	https://www.yangcatalog.org/yang-search/impact_analysis.php?{moduleargs}&recurse=0&rfcs=1&show_subm=1&show_dir=both
-ietf/settings.py	979	source literal; runtime use unverified	https://www.yangcatalog.org/yang-search/module_details.php?module={module}
-ietf/settings.py	982	source literal; runtime use unverified	https://yangcatalog.org/yangvalidator/api/v1/datatracker/{type}
-ietf/settings.py	1058	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/agenda/{doc.name}-{doc.rev}
-ietf/settings.py	1059	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/minutes/{doc.name}-{doc.rev}
-ietf/settings.py	1060	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/narrative-minutes/{doc.name}-{doc.rev}
-ietf/settings.py	1061	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/slides/{doc.name}-{doc.rev}
-ietf/settings.py	1063	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/bluesheets/{doc.uploaded_filename}
-ietf/settings.py	1064	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/procmaterials/{doc.name}-{doc.rev}
-ietf/settings.py	1191	source literal; runtime use unverified	https://registration.ietf.org/api/v1/participants-dt/
-ietf/settings.py	1199	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}
-ietf/settings.py	1203	source literal; runtime use unverified	https://www.youtube.com/watch
-ietf/settings.py	1207	source literal; runtime use unverified	https://zulip.ietf.org/#narrow/stream/{chat_room_name}
-ietf/settings.py	1210	comment/reference	https://www.ietf.org/jabber/logs/{chat_room_name}?C=M;O=D
-ietf/settings.py	1299	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/5660)
-ietf/settings.py	1363	comment/reference	https://docs.celeryq.dev/en/stable/userguide/tasks.html#rpc-result-backend-rabbitmq-qpid
-ietf/settings.py	1378	comment/reference	https://meetings.conf.meetecho.com/api/v1/
-ietf/settings.py	1389	source literal; runtime use unverified	https://meetings.conf.meetecho.com/onsite{session.meeting.number}/?session={session.pk}
-ietf/settings.py	1390	source literal; runtime use unverified	https://meetings.conf.meetecho.com/ietf{session.meeting.number}/?session={session.pk}
-ietf/settings.py	1391	source literal; runtime use unverified	https://mp3.conf.meetecho.com/ietf{session.meeting.number}/{session.pk}.m3u
-ietf/settings.py	1392	source literal; runtime use unverified	https://meetecho-meetings.ietf.org/recordings/{session_label}
-ietf/settings.py	1582	comment/reference	https://github.com/omarish/django-cprofile-middleware
-ietf/settings.py	1597	source literal; runtime use unverified	http://localhost:8000
-ietf/settings.py	1597	source literal; runtime use unverified	http://127.0.0.1:8000
-ietf/settings.py	1597	source literal; runtime use unverified	http://[::1]:8000
+ietf/settings.py	139	comment/reference	http://www.postgresql.org/docs/8.1/static/datetime-keywords.html#DATETIME-TIMEZONE-SET-TABLE
+ietf/settings.py	146	comment/reference	http://www.w3.org/TR/REC-html40/struct/dirlang.html#langcodes
+ietf/settings.py	147	comment/reference	http://blogs.law.harvard.edu/tech/stories/storyReader$15
+ietf/settings.py	166	comment/reference	https://docs.djangoproject.com/en/4.2/releases/4.1/#forms
+ietf/settings.py	180	source literal; runtime use unverified	https://www.ietf.org/lib/dt/media/
+ietf/settings.py	202	source literal; runtime use unverified	https://www.ietf.org/
+ietf/settings.py	221	source literal; runtime use unverified	https://static.ietf.org/dt/%s/
+ietf/settings.py	232	source literal; runtime use unverified	https://static.ietf.org
+ietf/settings.py	367	source literal; runtime use unverified	https://ietf.org
+ietf/settings.py	368	source literal; runtime use unverified	https://*.ietf.org
+ietf/settings.py	369	source literal; runtime use unverified	https://meetecho.com
+ietf/settings.py	370	source literal; runtime use unverified	https://*.meetecho.com
+ietf/settings.py	536	comment/reference	https://django-bootstrap5.readthedocs.io/en/latest/settings.html
+ietf/settings.py	560	comment/reference	https://github.com/ottoyiu/django-cors-headers/
+ietf/settings.py	621	source literal; runtime use unverified	http://localhost:8000
+ietf/settings.py	622	source literal; runtime use unverified	https://datatracker.ietf.org
+ietf/settings.py	664	source literal; runtime use unverified	https://datatracker.ietf.org
+ietf/settings.py	665	source literal; runtime use unverified	https://author-tools.ietf.org/iddiff
+ietf/settings.py	666	source literal; runtime use unverified	https://author-tools.ietf.org/api/idnits
+ietf/settings.py	667	source literal; runtime use unverified	https://author-tools.ietf.org/idnits3/results
+ietf/settings.py	668	source literal; runtime use unverified	https://author-tools.ietf.org/idnits
+ietf/settings.py	871	source literal; runtime use unverified	https://mailman3.%(domain)s/mailman3/lists/%(list_addr)s.%(domain)s
+ietf/settings.py	872	source literal; runtime use unverified	https://mailarchive.ietf.org
+ietf/settings.py	873	source literal; runtime use unverified	https://mailarchive.ietf.org/api/v1/message/search/
+ietf/settings.py	879	source literal; runtime use unverified	https://www.ietf.org/lib/dt/documents/LIAISON/
+ietf/settings.py	884	source literal; runtime use unverified	https://www.ietf.org/charter/{doc.name}-{doc.rev}.txt
+ietf/settings.py	885	source literal; runtime use unverified	https://www.ietf.org/archive/id/{doc.name}-{doc.rev}.txt
+ietf/settings.py	886	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/rfc{doc.rfc_number}.txt
+ietf/settings.py	887	source literal; runtime use unverified	https://www.ietf.org/slides/{doc.name}-{doc.rev}
+ietf/settings.py	888	source literal; runtime use unverified	https://www.ietf.org/procmaterials/{doc.name}-{doc.rev}
+ietf/settings.py	889	source literal; runtime use unverified	https://www.ietf.org/cr/{doc.name}-{doc.rev}.txt
+ietf/settings.py	890	source literal; runtime use unverified	https://www.ietf.org/sc/{doc.name}-{doc.rev}.txt
+ietf/settings.py	927	source literal; runtime use unverified	https://datatracker.iana.org:4443/data-tracker/changes
+ietf/settings.py	928	source literal; runtime use unverified	https://www.iana.org/protocols/
+ietf/settings.py	931	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/rfc-index.xml
+ietf/settings.py	932	source literal; runtime use unverified	https://www.rfc-editor.org/errata.json
+ietf/settings.py	933	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/inline-errata/rfc{rfc_number}.html
+ietf/settings.py	934	source literal; runtime use unverified	https://www.rfc-editor.org/errata/
+ietf/settings.py	935	source literal; runtime use unverified	https://www.rfc-editor.org/info/
+ietf/settings.py	936	source literal; runtime use unverified	https://queue.rfc-editor.org
+ietf/settings.py	985	source literal; runtime use unverified	https://www.yangcatalog.org/yang-search/impact_analysis.php?{moduleargs}&recurse=0&rfcs=1&show_subm=1&show_dir=both
+ietf/settings.py	987	source literal; runtime use unverified	https://www.yangcatalog.org/yang-search/module_details.php?module={module}
+ietf/settings.py	990	source literal; runtime use unverified	https://yangcatalog.org/yangvalidator/api/v1/datatracker/{type}
+ietf/settings.py	1066	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/agenda/{doc.name}-{doc.rev}
+ietf/settings.py	1067	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/minutes/{doc.name}-{doc.rev}
+ietf/settings.py	1068	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/narrative-minutes/{doc.name}-{doc.rev}
+ietf/settings.py	1069	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/slides/{doc.name}-{doc.rev}
+ietf/settings.py	1071	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/bluesheets/{doc.uploaded_filename}
+ietf/settings.py	1072	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}/procmaterials/{doc.name}-{doc.rev}
+ietf/settings.py	1199	source literal; runtime use unverified	https://registration.ietf.org/api/v1/participants-dt/
+ietf/settings.py	1207	source literal; runtime use unverified	https://www.ietf.org/proceedings/{meeting.number}
+ietf/settings.py	1211	source literal; runtime use unverified	https://www.youtube.com/watch
+ietf/settings.py	1215	source literal; runtime use unverified	https://zulip.ietf.org/#narrow/stream/{chat_room_name}
+ietf/settings.py	1218	comment/reference	https://www.ietf.org/jabber/logs/{chat_room_name}?C=M;O=D
+ietf/settings.py	1307	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/5660)
+ietf/settings.py	1371	comment/reference	https://docs.celeryq.dev/en/stable/userguide/tasks.html#rpc-result-backend-rabbitmq-qpid
+ietf/settings.py	1386	comment/reference	https://meetings.conf.meetecho.com/api/v1/
+ietf/settings.py	1397	source literal; runtime use unverified	https://meetings.conf.meetecho.com/onsite{session.meeting.number}/?session={session.pk}
+ietf/settings.py	1398	source literal; runtime use unverified	https://meetings.conf.meetecho.com/ietf{session.meeting.number}/?session={session.pk}
+ietf/settings.py	1399	source literal; runtime use unverified	https://mp3.conf.meetecho.com/ietf{session.meeting.number}/{session.pk}.m3u
+ietf/settings.py	1400	source literal; runtime use unverified	https://meetecho-meetings.ietf.org/recordings/{session_label}
+ietf/settings.py	1590	comment/reference	https://github.com/omarish/django-cprofile-middleware
+ietf/settings.py	1605	source literal; runtime use unverified	http://localhost:8000
+ietf/settings.py	1605	source literal; runtime use unverified	http://127.0.0.1:8000
+ietf/settings.py	1605	source literal; runtime use unverified	http://[::1]:8000
 ietf/settings_test.py	22	test fixture/assertion	https://postgrestest.ietf.org
 ietf/settings_test.py	27	test fixture/assertion	https://gist.github.com/NotSqrt/5f3c76cd15e40ef62d09
 ietf/static/js/document_relations.js	37	comment/reference	https://observablehq.com/@mbostock/fit-text-to-circle
@@ -495,26 +503,6 @@ ietf/templates/api/index.html	21	source literal; runtime use unverified	https://
 ietf/templates/api/index.html	22	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/blob/main/ietf/group/models.py
 ietf/templates/api/index.html	38	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/blob/main/ietf/group/models.py
 ietf/templates/api/index.html	146	source literal; runtime use unverified	https://openid.net/connect/
-ietf/templates/base.html	61	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/new/choose
-ietf/templates/base.html	130	source literal; runtime use unverified	https://www.ietf.org/
-ietf/templates/base.html	131	source literal; runtime use unverified	https://www.ietf.org/iesg/
-ietf/templates/base.html	132	source literal; runtime use unverified	https://www.iab.org/
-ietf/templates/base.html	133	source literal; runtime use unverified	https://www.irtf.org/
-ietf/templates/base.html	134	source literal; runtime use unverified	https://www.ietf.org/llc/
-ietf/templates/base.html	135	source literal; runtime use unverified	https://www.ietf-ipm.org
-ietf/templates/base.html	136	source literal; runtime use unverified	https://www.rfc-editor.org/
-ietf/templates/base.html	137	source literal; runtime use unverified	https://www.iana.org/
-ietf/templates/base.html	138	source literal; runtime use unverified	https://www.ietf.org/privacy-statement/
-ietf/templates/base.html	144	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/releases/tag/{{version_num}}
-ietf/templates/base.html	153	source literal; runtime use unverified	https://status.ietf.org
-ietf/templates/base.html	157	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/new/choose
-ietf/templates/base/menu.html	301	source literal; runtime use unverified	https://www.ietf.org/how/meetings/register/
-ietf/templates/base/menu.html	492	source literal; runtime use unverified	https://status.ietf.org
-ietf/templates/base/menu.html	502	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/issues/new/choose
-ietf/templates/base/menu_user.html	118	source literal; runtime use unverified	https://mailman3.ietf.org/mailman3/lists/
-ietf/templates/base/menu_user.html	124	source literal; runtime use unverified	https://mailman3.irtf.org/mailman3/lists/
-ietf/templates/base/menu_user.html	130	source literal; runtime use unverified	https://mailman3.iab.org/mailman3/lists/
-ietf/templates/base/menu_user.html	136	source literal; runtime use unverified	https://mailman3.rfc-editor.org/mailman3/lists/
 ietf/templates/doc/bofreq/new_bofreq.html	12	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/rfc2418.html#section-2.4
 ietf/templates/doc/bofreq/new_bofreq.html	13	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/rfc5434.html
 ietf/templates/doc/document_ballot_content.html	58	source literal; runtime use unverified	https://mailarchive.ietf.org/arch/search/?q=subject:{{
@@ -540,7 +528,6 @@ ietf/templates/doc/draft/request_publication.html	17	source literal; runtime use
 ietf/templates/doc/frontpage.html	34	source literal; runtime use unverified	https://www.ietf.org/
 ietf/templates/doc/index_all_drafts.html	40	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/rfc-index.txt
 ietf/templates/doc/index_all_drafts.html	43	source literal; runtime use unverified	https://www.rfc-editor.org/rfc/rfc-index.xml
-ietf/templates/doc/search/search_form.html	181	source literal; runtime use unverified	https://www.ietf.org/search
 ietf/templates/doc/search/search_result_row.html	89	source literal; runtime use unverified	https://www.rfc-editor.org/errata_search.php?rfc={{
 ietf/templates/doc/search/search_result_row.html	94	source literal; runtime use unverified	https://www.rfc-editor.org/errata_search.php?rfc={{
 ietf/templates/doc/search/status_columns.html	16	source literal; runtime use unverified	https://queue.rfc-editor.org/#{{
@@ -592,20 +579,6 @@ ietf/templates/nomcom/show_template.html	30	source literal; runtime use unverifi
 ietf/templates/nomcom/show_template.html	35	source literal; runtime use unverified	https://docs.djangoproject.com/en/dev/topics/templates/
 ietf/templates/nomcom/show_template.html	36	source literal; runtime use unverified	https://docs.djangoproject.com/en/dev/topics/templates/
 ietf/templates/registration/change_password.html	39	source literal; runtime use unverified	https://blogs.dropbox.com/tech/2012/04/zxcvbn-realistic-password-strength-estimation/
-ietf/templates/release/about.html	13	source literal; runtime use unverified	https://www.ietf.org/
-ietf/templates/release/about.html	16	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker
-ietf/templates/release/about.html	19	source literal; runtime use unverified	https://github.com/ietf-tools/datatracker/releases
-ietf/templates/release/about.html	49	source literal; runtime use unverified	https://getbootstrap.com
-ietf/templates/release/about.html	51	source literal; runtime use unverified	https://www.djangoproject.org/
-ietf/templates/release/about.html	55	source literal; runtime use unverified	https://fontawesome.com/
-ietf/templates/release/about.html	57	source literal; runtime use unverified	https://django-bootstrap3.readthedocs.org/
-ietf/templates/release/about.html	63	source literal; runtime use unverified	https://www.colourlovers.com/palette/3702908/Key_West_Sunset
-ietf/templates/release/about.html	66	source literal; runtime use unverified	https://www.paratype.com/public/
-ietf/templates/release/about.html	67	source literal; runtime use unverified	https://www.identifont.com/show?2G32
-ietf/templates/release/about.html	69	source literal; runtime use unverified	https://www.identifont.com/show?2G2G
-ietf/templates/release/about.html	71	source literal; runtime use unverified	https://www.identifont.com/show?2G2F
-ietf/templates/release/about.html	75	source literal; runtime use unverified	https://en.wikipedia.org/wiki/Font#Optical_size
-ietf/templates/release/about.html	112	source literal; runtime use unverified	https://www.ietf.org/proceedings/55/slides/plenary-6/plenary-6.ppt
 ietf/templates/submit/approvals.html	110	source literal; runtime use unverified	https://{{
 ietf/templates/submit/tool_instructions.html	29	source literal; runtime use unverified	https://www.ietf.org/ietf/1id-abstracts.txt
 ietf/templates/submit/tool_instructions.html	29	source literal; runtime use unverified	https://www.ietf.org/ietf/1id-abstracts.txt

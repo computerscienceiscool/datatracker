@@ -296,12 +296,12 @@
             Floor plan
         </a>
     </li>
-    <li>
-        <a class="dropdown-item{% if flavor != 'top' %} text-wrap{% endif %}"
-           href="https://www.ietf.org/how/meetings/register/">
-            Registration
-        </a>
-    </li>
+    {% if settings.DATATRACKER_REGISTRATION_URL %}
+        <li>
+            <a class="dropdown-item{% if flavor != 'top' %} text-wrap{% endif %}"
+               href="{{ settings.DATATRACKER_REGISTRATION_URL }}">Registration</a>
+        </li>
+    {% endif %}
     <li>
         <a class="dropdown-item{% if flavor != 'top' %} text-wrap{% endif %}"
            href="{% url 'ietf.meeting.views.important_dates' %}">
@@ -484,27 +484,27 @@
     <li>
         <a class="dropdown-item{% if flavor != 'top' %} text-wrap{% endif %}"
            href="{% url 'ietf.release.views.release' %}">
-            Release notes
+            {% if settings.DATATRACKER_RELEASE_NOTES_URL %}Release notes{% else %}Version information{% endif %}
         </a>
     </li>
-    <li>
-        <a class="dropdown-item{% if flavor != 'top' %} text-wrap{% endif %}"
-           target="_blank" href="https://status.ietf.org">
-            System status
-        </a>
-    </li>
+    {% if settings.DATATRACKER_STATUS_URL %}
+        <li>
+            <a class="dropdown-item{% if flavor != 'top' %} text-wrap{% endif %}"
+               href="{{ settings.DATATRACKER_STATUS_URL }}">System status</a>
+        </li>
+    {% endif %}
     {% if flavor == 'top' %}
         <li><hr class="dropdown-divider">
         </li>
     {% endif %}
-    <li>
-        <a class="dropdown-item text-danger {% if flavor != 'top' %}text-wrap{% endif %}"
-           target="_blank" href="https://github.com/ietf-tools/datatracker/issues/new/choose">
-            <i class="bi bi-bug">
-            </i>
-            Report a bug
-        </a>
-    </li>
+    {% if settings.DATATRACKER_SUPPORT_URL %}
+        <li>
+            <a class="dropdown-item text-danger {% if flavor != 'top' %}text-wrap{% endif %}"
+               href="{{ settings.DATATRACKER_SUPPORT_URL }}">
+                <i class="bi bi-bug"></i> Report a bug
+            </a>
+        </li>
+    {% endif %}
     {% if flavor == 'top' %}
     </ul>
 </li>

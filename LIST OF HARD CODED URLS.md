@@ -13,7 +13,21 @@ The final hostname and several optional team services have not been selected.
 Keep unknown destinations unset and omit unavailable actions rather than inventing
 a working-looking URL.
 
-## Next navigation batch — reviewed, not implemented
+## Navigation batch — implemented and verified
+
+**Current result:** local Home/About footer; inherited organization and
+unconfigured registration/status/support/list/privacy destinations removed;
+local About/version information; no inherited website-search button. Optional
+service URLs are empty settings, not fake addresses. Old release bookmarks now
+stay local instead of redirecting upstream. The accepted mailing-list text is
+informational. BOF/group tools and the hierarchy are preserved.
+
+[Implementation, configuration names, and verification](docs/independent-navigation-cleanup.md):
+53 focused tests, plus 29 anonymous and 24 signed-in browser checks on each local
+origin passed. Session chat and other integrations remain unfinished.
+
+The following four-page review is the **before-change baseline**. Its table
+records the reasoning for this batch, not a claim that removed links still appear.
 
 Anonymous GETs of the local home, document search, MCP 503 session, and About
 pages found **22 unique inherited destinations** across navigation, footer,
@@ -34,12 +48,12 @@ No application code, configuration, or records changed in this review.
 | Search-page website-search button | Remove the inherited IETF website search; retain existing local document search and informational mailing-list text. | The current external button was observed in the search-page GET. |
 | Session chat | Keep on the remaining-services list until a real team chat mapping is selected; do not rewrite the hostname into an invented endpoint. | The MCP 503 page still generates the IETF Zulip URL. This is a service integration rather than a footer-only change. |
 
-Proposed implementation: root-relative named routes for this installation's
+Implemented approach: root-relative named routes for this installation's
 pages; explicitly configured URLs for actual external team services; omit an
 optional action when unconfigured. No fake `.example` target, guessed email
 address, or `#` link pretending to be a real service. If new configuration is
 added, templates should read a shared source so header/menu/footer stay aligned.
-This optional-navigation configuration is proposed work, not an existing feature.
+The optional-navigation settings are now implemented; their names and defaults are in the linked proof.
 
 Keep BOF functions, local group navigation, roles, and the agreed hierarchy.
 Removing an inherited external destination does not require disabling those
@@ -50,6 +64,7 @@ production branches still require separate verification.
 
 | URL or value | Exact source | What it is | Required disposition |
 |---|---|---|---|
+| `https://services.example.test/...`, `support@example.test` | `ietf/release/tests.py` | Explicit mocked settings used to verify optional navigation and email behavior. | Test fixtures only. All actual optional navigation settings default to empty strings; no test destination was configured in the running site. |
 | `https://grid.example` | `ietf/meeting/tests_grid_editor.py:21`, `ietf/meeting/tests_grid_editor.py:36`, `ietf/meeting/tests_grid_editor.py:47`, `ietf/meeting/tests_grid_editor.py:222`, `ietf/meeting/tests_grid_editor.py:241`, `ietf/meeting/tests_grid_editor.py:257`, `ietf/meeting/tests_grid_editor.py:329`, `ietf/meeting/tests_grid_editor.py:345` | Fake service responses and test settings, including the existing fake Grid Editor client. It is not the running editor. | Keep a clearly fictional test destination inside tests. Prove it cannot appear in effective runtime settings, live mappings, rendered links, redirects, or handoff payloads. |
 | `https://grid.example` | `ietf/meeting/test_material_manager_editor_access.py:18` | Fake backend origin for permission regression tests. | Test-only; never copy the override into a deployment profile. |
 | `https://grid.example` | `ietf/meeting/tests_views.py:9291` | Test-only origin for the replacement behavior of the retired notes-import route. Retired-route behavior is verified in the linked notes-workflow proof. | Test-only; verify the old route makes no external request and cannot publish posted text. |
@@ -73,7 +88,9 @@ the main application.
 
 ## Remaining inherited or external destinations
 
-These are source-verified occurrences and established audit findings. Presence
+The menu/footer/search/About rows below retain **historical values** for entries
+removed in the verified navigation batch above. Other integration defaults remain
+open. These are source-verified occurrences and established audit findings. Presence
 in a conditional setting/template does not establish current visibility.
 
 | URL or pattern | Stored or generated in | Required change before release |
@@ -160,9 +177,9 @@ approve minutes. Existing document URLs and revision history must survive.
 
 ## Mechanical source inventory
 
-[All 692 scoped literal occurrences](docs/hard-coded-url-occurrences.tsv)
+[All 665 scoped literal occurrences](docs/hard-coded-url-occurrences.tsv)
 are recorded with file, current line number, initial classification, and URL
-text. They span **166 files**. This file is a companion
+text. They span **161 files**. This file is a companion
 to this register, so the full list is available rather than only selected rows.
 
 Scope: tracked `.py`, `.html`, `.js`, `.ts`, `.vue`, `.go`, `.sh`, `.yaml`,
@@ -171,6 +188,8 @@ Fixture/migration/vendor/dependency directories, generated data, private runtime
 files, documentation examples, environment variables, and database records are
 excluded. Tests and comments remain in the inventory and are labeled where
 identifiable. Classification is a scan hint, not proof of execution.
+
+Regenerate the companion inventory with `python3 scripts/audit-hard-coded-urls.py`.
 
 The regex captures URL-shaped source text, including some punctuation and
 templates; it is not a URL parser or a complete runtime audit. Line numbers

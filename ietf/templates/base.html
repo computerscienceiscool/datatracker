@@ -43,7 +43,6 @@
                     {% if settings.DATATRACKER_SITE_NAME %}
                         {{ settings.DATATRACKER_SITE_NAME }}
                     {% else %}
-                        {% include "logo.html" with org="ietf" classes="me-2" nor=True only %}
                         Datatracker
                     {% endif %}
                     {% if server_mode and server_mode != "production" %}
@@ -56,12 +55,12 @@
                     </ul>
                 </div>
                 <div class="d-flex align-items-center">
-                    <a class="nav-link text-danger d-none d-xl-inline me-xl-4"
-                       target="_blank"
-                       href="https://github.com/ietf-tools/datatracker/issues/new/choose">
-                        Report a bug
-                        <i class="bi bi-bug"></i>
-                    </a>
+                    {% if settings.DATATRACKER_SUPPORT_URL %}
+                        <a class="nav-link text-danger d-none d-xl-inline me-xl-4"
+                           href="{{ settings.DATATRACKER_SUPPORT_URL }}">
+                            Report a bug <i class="bi bi-bug"></i>
+                        </a>
+                    {% endif %}
 
                     {% if not user.is_authenticated %}
                         <a class="btn me-1 {% if server_mode and server_mode == "production" %} btn-warning {% else %} btn-info {% endif %} d-none d-sm-block"
@@ -107,7 +106,7 @@
                 <div class="col mx-lg-3 ietf-auto-nav" id="content">
                     <noscript data-nosnippet>
                         <div class="alert alert-danger alert-ignore my-3">
-                            <b>Javascript disabled?</b> Like other modern websites, the IETF Datatracker relies on Javascript.
+                            <b>Javascript disabled?</b> This site relies on Javascript.
                             Please enable Javascript for full functionality.
                         </div>
                     </noscript>
@@ -127,38 +126,32 @@
         </main>
         {% block footer %}
             <footer class="col-md-12 col-sm-12 border-top mt-5 py-5 bg-light-subtle text-center position-sticky">
-                <a href="https://www.ietf.org/" class="p-3">IETF</a>
-                <a href="https://www.ietf.org/iesg/" class="p-3">IESG</a>
-                <a href="https://www.iab.org/" class="p-3">IAB</a>
-                <a href="https://www.irtf.org/" class="p-3">IRTF</a>
-                <a href="https://www.ietf.org/llc/" class="p-3 text-nowrap">IETF LLC</a>
-                <a href="https://www.ietf-ipm.org" class="p-3 text-nowrap">IPMC</a>
-                <a href="https://www.rfc-editor.org/" class="p-3 text-nowrap">RFC Editor</a>
-                <a href="https://www.iana.org/" class="p-3">IANA</a>
-                <a href="https://www.ietf.org/privacy-statement/" class="p-3 text-nowrap">Privacy Statement</a>
+                <a href="{% url 'ietf.doc.views_search.frontpage' %}" class="p-3">Home</a>
+                <a href="{% url 'releaseabout' %}" class="p-3">About</a>
+                {% if settings.DATATRACKER_PRIVACY_URL %}
+                    <a href="{{ settings.DATATRACKER_PRIVACY_URL }}" class="p-3 text-nowrap">Privacy Statement</a>
+                {% endif %}
                 <div class="small text-body-secondary py-3">
                     {% if version_num %}
-                        <a class="mx-2" href="/release/about">About IETF Datatracker</a>
                         <span class="mx-2">
-                            {% if server_mode and server_mode == "production" %}
-                                <a href="https://github.com/ietf-tools/datatracker/releases/tag/{{version_num}}">
-                            {% endif %}
                             Version {{ version_num }}{% if patch %}{{patch}}{% endif %}
                             {% if branch %}({{ branch }} - {{ git_hash|slice:":7" }}){% endif %}
-                            {% if server_mode and server_mode == "production" %}
-                                </a>
+                        </span>
+                    {% endif %}
+                    {% if settings.DATATRACKER_STATUS_URL %}
+                        <a class="mx-2" href="{{ settings.DATATRACKER_STATUS_URL }}">System Status</a>
+                    {% endif %}
+                    {% if settings.DATATRACKER_SUPPORT_URL or bugreport_email %}
+                        <span class="mx-2 text-danger">
+                            <i class="bi bi-bug"></i> Report a bug:
+                            {% if settings.DATATRACKER_SUPPORT_URL %}
+                                <a class="text-reset" href="{{ settings.DATATRACKER_SUPPORT_URL }}">Support</a>
+                            {% endif %}
+                            {% if bugreport_email %}
+                                <a class="text-reset" href="mailto:{{ bugreport_email }}">Email</a>
                             {% endif %}
                         </span>
                     {% endif %}
-                    <a class="mx-2" href="https://status.ietf.org" target="_blank">System Status</a>
-                    <span class="mx-2 text-danger">
-                        <i class="bi bi-bug"></i>
-                        Report a bug:
-                        <a class="text-reset" target="_blank" href="https://github.com/ietf-tools/datatracker/issues/new/choose">GitHub</a>
-                        {% if bugreport_email %}
-                            <a class="text-reset" href="mailto:{{ bugreport_email }}">Email</a>
-                        {% endif %}
-                    </span>
                     {% if server_mode and server_mode != "production" %}
                         <br>
                         {% if python_version %}Python {{ python_version }}{% endif %}

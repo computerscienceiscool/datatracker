@@ -1,0 +1,1196 @@
+{
+  "scope": "Actual anonymous Chrome navigation through the main local instance",
+  "origin": "http://localhost:8000",
+  "checks": [
+    "/: page opens locally",
+    "/: all header/footer anchor destinations are local",
+    "/: footer contains the real local Home and About destinations",
+    "/: inherited organization footer is absent",
+    "/: unconfigured service actions are absent",
+    "/doc/search/?name=mcp&type=slides: page opens locally",
+    "/doc/search/?name=mcp&type=slides: all header/footer anchor destinations are local",
+    "/doc/search/?name=mcp&type=slides: footer contains the real local Home and About destinations",
+    "/doc/search/?name=mcp&type=slides: inherited organization footer is absent",
+    "/doc/search/?name=mcp&type=slides: unconfigured service actions are absent",
+    "/meeting/mcp-503-cswg-workshop-status/session/cswg: page opens locally",
+    "/meeting/mcp-503-cswg-workshop-status/session/cswg: all header/footer anchor destinations are local",
+    "/meeting/mcp-503-cswg-workshop-status/session/cswg: footer contains the real local Home and About destinations",
+    "/meeting/mcp-503-cswg-workshop-status/session/cswg: inherited organization footer is absent",
+    "/meeting/mcp-503-cswg-workshop-status/session/cswg: unconfigured service actions are absent",
+    "/release/about: page opens locally",
+    "/release/about: all header/footer anchor destinations are local",
+    "/release/about: footer contains the real local Home and About destinations",
+    "/release/about: inherited organization footer is absent",
+    "/release/about: unconfigured service actions are absent",
+    "About describes this installation without inherited IETF identity",
+    "About shows actual installed version information",
+    "/release/: old release URL redirects to local About",
+    "/release/12.0.0/: old release URL redirects to local About",
+    "/release/stats/: old release URL redirects to local About",
+    "search has no inherited IETF website-search button",
+    "accepted mailing-list informational text remains",
+    "real footer About click stays on this origin",
+    "real footer Home click stays on this origin"
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "footer_links": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About",
+          "href": "/release/about"
+        }
+      ],
+      "header_footer_links": [
+        {
+          "label": "Organization Datatracker\n                    \n                    \n                        δ",
+          "href": "/"
+        },
+        {
+          "label": "Groups",
+          "href": "#"
+        },
+        {
+          "label": "Communities (proposed)",
+          "href": "/group/communities/about/"
+        },
+        {
+          "label": "bio — Biology",
+          "href": "/wg/bio/"
+        },
+        {
+          "label": "enterprises — Enterprises",
+          "href": "/wg/enterprises/"
+        },
+        {
+          "label": "grid-integration — Grid Integration",
+          "href": "/wg/grid-integration/"
+        },
+        {
+          "label": "libraries — Libraries",
+          "href": "/wg/libraries/"
+        },
+        {
+          "label": "manufacturers — Manufacturers",
+          "href": "/wg/manufacturers/"
+        },
+        {
+          "label": "org-governance — Organizational Governance",
+          "href": "/wg/org-governance/"
+        },
+        {
+          "label": "spaces — Makerspaces and Hackerspaces",
+          "href": "/wg/spaces/"
+        },
+        {
+          "label": "Community Systems Working Group (proposed)",
+          "href": "/group/cswg/about/"
+        },
+        {
+          "label": "promisegrid — PromiseGrid",
+          "href": "/wg/promisegrid/"
+        },
+        {
+          "label": "cssg — Community Systems Steering Group",
+          "href": "/team/cssg/"
+        },
+        {
+          "label": "DevOps (proposed)",
+          "href": "/group/devops/about/"
+        },
+        {
+          "label": "griddev — GridDev",
+          "href": "/wg/griddev/"
+        },
+        {
+          "label": "gridops — GridOps",
+          "href": "/wg/gridops/"
+        },
+        {
+          "label": "legacy — Legacy",
+          "href": "/wg/legacy/"
+        },
+        {
+          "label": "Maker Community Practices (proposed)",
+          "href": "/group/mcp/about/"
+        },
+        {
+          "label": "mcpeditors — MCP Editors Team",
+          "href": "/team/mcpeditors/"
+        },
+        {
+          "label": "Nation of Makers",
+          "href": "/wg/#NOM"
+        },
+        {
+          "label": "nomcon — Nation of Makers Convention",
+          "href": "/wg/nomcon/"
+        },
+        {
+          "label": "Community Systems Research Group (proposed)",
+          "href": "/rg/csrg/about/"
+        },
+        {
+          "label": "Other",
+          "href": "/group/"
+        },
+        {
+          "label": "Active AGs",
+          "href": "/ag/"
+        },
+        {
+          "label": "Active Areas",
+          "href": "/area/"
+        },
+        {
+          "label": "Active Directorates",
+          "href": "/dir/"
+        },
+        {
+          "label": "Active IAB Workshops",
+          "href": "/iabworkshop/"
+        },
+        {
+          "label": "Active Programs",
+          "href": "/program/"
+        },
+        {
+          "label": "Active RAGs",
+          "href": "/rag/"
+        },
+        {
+          "label": "Active Teams",
+          "href": "/team/"
+        },
+        {
+          "label": "Chartering groups",
+          "href": "/group/chartering/"
+        },
+        {
+          "label": "BOFs",
+          "href": "/wg/bofs/"
+        },
+        {
+          "label": "BOF Requests",
+          "href": "/doc/bof-requests"
+        },
+        {
+          "label": "Concluded groups",
+          "href": "/group/concluded/"
+        },
+        {
+          "label": "Non-WG lists",
+          "href": "/list/nonwg"
+        },
+        {
+          "label": "Documents",
+          "href": "#"
+        },
+        {
+          "label": "Search",
+          "href": "/doc/search"
+        },
+        {
+          "label": "Recent I-Ds",
+          "href": "/doc/recent"
+        },
+        {
+          "label": "Submit an Internet-Draft",
+          "href": "/submit/"
+        },
+        {
+          "label": "IAB",
+          "href": "/stream/iab/"
+        },
+        {
+          "label": "IRTF",
+          "href": "/stream/irtf/"
+        },
+        {
+          "label": "ISE",
+          "href": "/stream/ise/"
+        },
+        {
+          "label": "Editorial",
+          "href": "/stream/editorial/"
+        },
+        {
+          "label": "STD",
+          "href": "/doc/std"
+        },
+        {
+          "label": "BCP",
+          "href": "/doc/bcp"
+        },
+        {
+          "label": "FYI",
+          "href": "/doc/fyi"
+        },
+        {
+          "label": "Meetings",
+          "href": "#"
+        },
+        {
+          "label": "Agenda",
+          "href": "/meeting/agenda"
+        },
+        {
+          "label": "Materials",
+          "href": "/meeting/materials"
+        },
+        {
+          "label": "Floor plan",
+          "href": "/meeting/floor-plan"
+        },
+        {
+          "label": "Important dates",
+          "href": "/meeting/important-dates/"
+        },
+        {
+          "label": "Request a session",
+          "href": "/meeting/session/request/"
+        },
+        {
+          "label": "Session requests",
+          "href": "/meeting/requests"
+        },
+        {
+          "label": "Upcoming meetings",
+          "href": "/meeting/upcoming"
+        },
+        {
+          "label": "Past IETF meetings",
+          "href": "/meeting/past"
+        },
+        {
+          "label": "Past interim meetings",
+          "href": "/meeting/past/interim"
+        },
+        {
+          "label": "NoMCON conferences",
+          "href": "/meeting/nomcon"
+        },
+        {
+          "label": "Other",
+          "href": "#"
+        },
+        {
+          "label": "IPR disclosures",
+          "href": "/ipr/"
+        },
+        {
+          "label": "Liaison statements",
+          "href": "/liaison/"
+        },
+        {
+          "label": "IESG agenda",
+          "href": "/iesg/agenda/"
+        },
+        {
+          "label": "NomComs",
+          "href": "/nomcom/"
+        },
+        {
+          "label": "Downref registry",
+          "href": "/doc/downref"
+        },
+        {
+          "label": "Statistics",
+          "href": "#"
+        },
+        {
+          "label": "I-Ds/RFCs",
+          "href": "/stats/document/"
+        },
+        {
+          "label": "Meetings",
+          "href": "/stats/meeting/"
+        },
+        {
+          "label": "API Help",
+          "href": "/api/"
+        },
+        {
+          "label": "Version information",
+          "href": "/release/"
+        },
+        {
+          "label": "User",
+          "href": "#"
+        },
+        {
+          "label": "Sign in",
+          "href": "/accounts/login/?next=/"
+        },
+        {
+          "label": "Password reset",
+          "href": "/accounts/reset/"
+        },
+        {
+          "label": "Preferences",
+          "href": "/accounts/settings/"
+        },
+        {
+          "label": "New account",
+          "href": "/accounts/create/"
+        },
+        {
+          "label": "Sign in",
+          "href": "/accounts/login/?next=/"
+        },
+        {
+          "label": "Proposed hierarchy",
+          "href": "#autoid-1"
+        },
+        {
+          "label": "Existing public records",
+          "href": "#autoid-2"
+        },
+        {
+          "label": "Capabilities to investigate",
+          "href": "#autoid-3"
+        },
+        {
+          "label": "Document search",
+          "href": "#autoid-4"
+        },
+        {
+          "label": "Additional search criteria",
+          "href": "#search-heading"
+        },
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About",
+          "href": "/release/about"
+        }
+      ]
+    },
+    {
+      "path": "/doc/search/?name=mcp&type=slides",
+      "footer_links": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About",
+          "href": "/release/about"
+        }
+      ],
+      "header_footer_links": [
+        {
+          "label": "Organization Datatracker\n                    \n                    \n                        δ",
+          "href": "/"
+        },
+        {
+          "label": "Groups",
+          "href": "#"
+        },
+        {
+          "label": "Communities (proposed)",
+          "href": "/group/communities/about/"
+        },
+        {
+          "label": "Community Systems Working Group (proposed)",
+          "href": "/group/cswg/about/"
+        },
+        {
+          "label": "DevOps (proposed)",
+          "href": "/group/devops/about/"
+        },
+        {
+          "label": "Maker Community Practices (proposed)",
+          "href": "/group/mcp/about/"
+        },
+        {
+          "label": "Nation of Makers",
+          "href": "/wg/#NOM"
+        },
+        {
+          "label": "Community Systems Research Group (proposed)",
+          "href": "/rg/csrg/about/"
+        },
+        {
+          "label": "Other",
+          "href": "/group/"
+        },
+        {
+          "label": "Active AGs",
+          "href": "/ag/"
+        },
+        {
+          "label": "Active Areas",
+          "href": "/area/"
+        },
+        {
+          "label": "Active Directorates",
+          "href": "/dir/"
+        },
+        {
+          "label": "Active IAB Workshops",
+          "href": "/iabworkshop/"
+        },
+        {
+          "label": "Active Programs",
+          "href": "/program/"
+        },
+        {
+          "label": "Active RAGs",
+          "href": "/rag/"
+        },
+        {
+          "label": "Active Teams",
+          "href": "/team/"
+        },
+        {
+          "label": "Chartering groups",
+          "href": "/group/chartering/"
+        },
+        {
+          "label": "BOFs",
+          "href": "/wg/bofs/"
+        },
+        {
+          "label": "BOF Requests",
+          "href": "/doc/bof-requests"
+        },
+        {
+          "label": "Concluded groups",
+          "href": "/group/concluded/"
+        },
+        {
+          "label": "Non-WG lists",
+          "href": "/list/nonwg"
+        },
+        {
+          "label": "Documents",
+          "href": "#"
+        },
+        {
+          "label": "Search",
+          "href": "/doc/search"
+        },
+        {
+          "label": "Recent I-Ds",
+          "href": "/doc/recent"
+        },
+        {
+          "label": "Submit an Internet-Draft",
+          "href": "/submit/"
+        },
+        {
+          "label": "IAB",
+          "href": "/stream/iab/"
+        },
+        {
+          "label": "IRTF",
+          "href": "/stream/irtf/"
+        },
+        {
+          "label": "ISE",
+          "href": "/stream/ise/"
+        },
+        {
+          "label": "Editorial",
+          "href": "/stream/editorial/"
+        },
+        {
+          "label": "STD",
+          "href": "/doc/std"
+        },
+        {
+          "label": "BCP",
+          "href": "/doc/bcp"
+        },
+        {
+          "label": "FYI",
+          "href": "/doc/fyi"
+        },
+        {
+          "label": "Meetings",
+          "href": "#"
+        },
+        {
+          "label": "Agenda",
+          "href": "/meeting/agenda"
+        },
+        {
+          "label": "Materials",
+          "href": "/meeting/materials"
+        },
+        {
+          "label": "Floor plan",
+          "href": "/meeting/floor-plan"
+        },
+        {
+          "label": "Important dates",
+          "href": "/meeting/important-dates/"
+        },
+        {
+          "label": "Request a session",
+          "href": "/meeting/session/request/"
+        },
+        {
+          "label": "Session requests",
+          "href": "/meeting/requests"
+        },
+        {
+          "label": "Upcoming meetings",
+          "href": "/meeting/upcoming"
+        },
+        {
+          "label": "Past IETF meetings",
+          "href": "/meeting/past"
+        },
+        {
+          "label": "Past interim meetings",
+          "href": "/meeting/past/interim"
+        },
+        {
+          "label": "NoMCON conferences",
+          "href": "/meeting/nomcon"
+        },
+        {
+          "label": "Other",
+          "href": "#"
+        },
+        {
+          "label": "IPR disclosures",
+          "href": "/ipr/"
+        },
+        {
+          "label": "Liaison statements",
+          "href": "/liaison/"
+        },
+        {
+          "label": "IESG agenda",
+          "href": "/iesg/agenda/"
+        },
+        {
+          "label": "NomComs",
+          "href": "/nomcom/"
+        },
+        {
+          "label": "Downref registry",
+          "href": "/doc/downref"
+        },
+        {
+          "label": "Statistics",
+          "href": "#"
+        },
+        {
+          "label": "I-Ds/RFCs",
+          "href": "/stats/document/"
+        },
+        {
+          "label": "Meetings",
+          "href": "/stats/meeting/"
+        },
+        {
+          "label": "API Help",
+          "href": "/api/"
+        },
+        {
+          "label": "Version information",
+          "href": "/release/"
+        },
+        {
+          "label": "User",
+          "href": "#"
+        },
+        {
+          "label": "Sign in",
+          "href": "/accounts/login/?next=/doc/search/%3Fname%3Dmcp%26type%3Dslides"
+        },
+        {
+          "label": "Password reset",
+          "href": "/accounts/reset/"
+        },
+        {
+          "label": "Preferences",
+          "href": "/accounts/settings/"
+        },
+        {
+          "label": "New account",
+          "href": "/accounts/create/"
+        },
+        {
+          "label": "Sign in",
+          "href": "/accounts/login/?next=/doc/search/%3Fname%3Dmcp%26type%3Dslides"
+        },
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About",
+          "href": "/release/about"
+        }
+      ]
+    },
+    {
+      "path": "/meeting/mcp-503-cswg-workshop-status/session/cswg",
+      "footer_links": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About",
+          "href": "/release/about"
+        }
+      ],
+      "header_footer_links": [
+        {
+          "label": "Organization Datatracker\n                    \n                    \n                        δ",
+          "href": "/"
+        },
+        {
+          "label": "Groups",
+          "href": "#"
+        },
+        {
+          "label": "Communities (proposed)",
+          "href": "/group/communities/about/"
+        },
+        {
+          "label": "Community Systems Working Group (proposed)",
+          "href": "/group/cswg/about/"
+        },
+        {
+          "label": "DevOps (proposed)",
+          "href": "/group/devops/about/"
+        },
+        {
+          "label": "Maker Community Practices (proposed)",
+          "href": "/group/mcp/about/"
+        },
+        {
+          "label": "Nation of Makers",
+          "href": "/wg/#NOM"
+        },
+        {
+          "label": "Community Systems Research Group (proposed)",
+          "href": "/rg/csrg/about/"
+        },
+        {
+          "label": "Other",
+          "href": "/group/"
+        },
+        {
+          "label": "Active AGs",
+          "href": "/ag/"
+        },
+        {
+          "label": "Active Areas",
+          "href": "/area/"
+        },
+        {
+          "label": "Active Directorates",
+          "href": "/dir/"
+        },
+        {
+          "label": "Active IAB Workshops",
+          "href": "/iabworkshop/"
+        },
+        {
+          "label": "Active Programs",
+          "href": "/program/"
+        },
+        {
+          "label": "Active RAGs",
+          "href": "/rag/"
+        },
+        {
+          "label": "Active Teams",
+          "href": "/team/"
+        },
+        {
+          "label": "Chartering groups",
+          "href": "/group/chartering/"
+        },
+        {
+          "label": "BOFs",
+          "href": "/wg/bofs/"
+        },
+        {
+          "label": "BOF Requests",
+          "href": "/doc/bof-requests"
+        },
+        {
+          "label": "Concluded groups",
+          "href": "/group/concluded/"
+        },
+        {
+          "label": "Non-WG lists",
+          "href": "/list/nonwg"
+        },
+        {
+          "label": "Documents",
+          "href": "#"
+        },
+        {
+          "label": "Search",
+          "href": "/doc/search"
+        },
+        {
+          "label": "Recent I-Ds",
+          "href": "/doc/recent"
+        },
+        {
+          "label": "Submit an Internet-Draft",
+          "href": "/submit/"
+        },
+        {
+          "label": "IAB",
+          "href": "/stream/iab/"
+        },
+        {
+          "label": "IRTF",
+          "href": "/stream/irtf/"
+        },
+        {
+          "label": "ISE",
+          "href": "/stream/ise/"
+        },
+        {
+          "label": "Editorial",
+          "href": "/stream/editorial/"
+        },
+        {
+          "label": "STD",
+          "href": "/doc/std"
+        },
+        {
+          "label": "BCP",
+          "href": "/doc/bcp"
+        },
+        {
+          "label": "FYI",
+          "href": "/doc/fyi"
+        },
+        {
+          "label": "Meetings",
+          "href": "#"
+        },
+        {
+          "label": "Agenda",
+          "href": "/meeting/agenda"
+        },
+        {
+          "label": "Materials",
+          "href": "/meeting/materials"
+        },
+        {
+          "label": "Floor plan",
+          "href": "/meeting/floor-plan"
+        },
+        {
+          "label": "Important dates",
+          "href": "/meeting/important-dates/"
+        },
+        {
+          "label": "Request a session",
+          "href": "/meeting/session/request/"
+        },
+        {
+          "label": "Session requests",
+          "href": "/meeting/requests"
+        },
+        {
+          "label": "Upcoming meetings",
+          "href": "/meeting/upcoming"
+        },
+        {
+          "label": "Past IETF meetings",
+          "href": "/meeting/past"
+        },
+        {
+          "label": "Past interim meetings",
+          "href": "/meeting/past/interim"
+        },
+        {
+          "label": "NoMCON conferences",
+          "href": "/meeting/nomcon"
+        },
+        {
+          "label": "Other",
+          "href": "#"
+        },
+        {
+          "label": "IPR disclosures",
+          "href": "/ipr/"
+        },
+        {
+          "label": "Liaison statements",
+          "href": "/liaison/"
+        },
+        {
+          "label": "IESG agenda",
+          "href": "/iesg/agenda/"
+        },
+        {
+          "label": "NomComs",
+          "href": "/nomcom/"
+        },
+        {
+          "label": "Downref registry",
+          "href": "/doc/downref"
+        },
+        {
+          "label": "Statistics",
+          "href": "#"
+        },
+        {
+          "label": "I-Ds/RFCs",
+          "href": "/stats/document/"
+        },
+        {
+          "label": "Meetings",
+          "href": "/stats/meeting/"
+        },
+        {
+          "label": "API Help",
+          "href": "/api/"
+        },
+        {
+          "label": "Version information",
+          "href": "/release/"
+        },
+        {
+          "label": "User",
+          "href": "#"
+        },
+        {
+          "label": "Sign in",
+          "href": "/accounts/login/?next=/meeting/mcp-503-cswg-workshop-status/session/cswg"
+        },
+        {
+          "label": "Password reset",
+          "href": "/accounts/reset/"
+        },
+        {
+          "label": "Preferences",
+          "href": "/accounts/settings/"
+        },
+        {
+          "label": "New account",
+          "href": "/accounts/create/"
+        },
+        {
+          "label": "Sign in",
+          "href": "/accounts/login/?next=/meeting/mcp-503-cswg-workshop-status/session/cswg"
+        },
+        {
+          "label": "Scheduled Sessions",
+          "href": "#autoid-1"
+        },
+        {
+          "label": "2026-12-03 15:00-18:00 PST Meeting Local UTC : MCP 503 CSWG Workshop Status",
+          "href": "#session_36233"
+        },
+        {
+          "label": "Agenda, Minutes, and Bluesheets",
+          "href": "#autoid-2"
+        },
+        {
+          "label": "Chatlog and polls",
+          "href": "#autoid-3"
+        },
+        {
+          "label": "Slides",
+          "href": "#autoid-4"
+        },
+        {
+          "label": "Internet-Drafts",
+          "href": "#autoid-5"
+        },
+        {
+          "label": "Notes and recordings",
+          "href": "#autoid-6"
+        },
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About",
+          "href": "/release/about"
+        }
+      ]
+    },
+    {
+      "path": "/release/about",
+      "footer_links": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About",
+          "href": "/release/about"
+        }
+      ],
+      "header_footer_links": [
+        {
+          "label": "Organization Datatracker\n                    \n                    \n                        δ",
+          "href": "/"
+        },
+        {
+          "label": "Groups",
+          "href": "#"
+        },
+        {
+          "label": "Communities (proposed)",
+          "href": "/group/communities/about/"
+        },
+        {
+          "label": "Community Systems Working Group (proposed)",
+          "href": "/group/cswg/about/"
+        },
+        {
+          "label": "DevOps (proposed)",
+          "href": "/group/devops/about/"
+        },
+        {
+          "label": "Maker Community Practices (proposed)",
+          "href": "/group/mcp/about/"
+        },
+        {
+          "label": "Nation of Makers",
+          "href": "/wg/#NOM"
+        },
+        {
+          "label": "Community Systems Research Group (proposed)",
+          "href": "/rg/csrg/about/"
+        },
+        {
+          "label": "Other",
+          "href": "/group/"
+        },
+        {
+          "label": "Active AGs",
+          "href": "/ag/"
+        },
+        {
+          "label": "Active Areas",
+          "href": "/area/"
+        },
+        {
+          "label": "Active Directorates",
+          "href": "/dir/"
+        },
+        {
+          "label": "Active IAB Workshops",
+          "href": "/iabworkshop/"
+        },
+        {
+          "label": "Active Programs",
+          "href": "/program/"
+        },
+        {
+          "label": "Active RAGs",
+          "href": "/rag/"
+        },
+        {
+          "label": "Active Teams",
+          "href": "/team/"
+        },
+        {
+          "label": "Chartering groups",
+          "href": "/group/chartering/"
+        },
+        {
+          "label": "BOFs",
+          "href": "/wg/bofs/"
+        },
+        {
+          "label": "BOF Requests",
+          "href": "/doc/bof-requests"
+        },
+        {
+          "label": "Concluded groups",
+          "href": "/group/concluded/"
+        },
+        {
+          "label": "Non-WG lists",
+          "href": "/list/nonwg"
+        },
+        {
+          "label": "Documents",
+          "href": "#"
+        },
+        {
+          "label": "Search",
+          "href": "/doc/search"
+        },
+        {
+          "label": "Recent I-Ds",
+          "href": "/doc/recent"
+        },
+        {
+          "label": "Submit an Internet-Draft",
+          "href": "/submit/"
+        },
+        {
+          "label": "IAB",
+          "href": "/stream/iab/"
+        },
+        {
+          "label": "IRTF",
+          "href": "/stream/irtf/"
+        },
+        {
+          "label": "ISE",
+          "href": "/stream/ise/"
+        },
+        {
+          "label": "Editorial",
+          "href": "/stream/editorial/"
+        },
+        {
+          "label": "STD",
+          "href": "/doc/std"
+        },
+        {
+          "label": "BCP",
+          "href": "/doc/bcp"
+        },
+        {
+          "label": "FYI",
+          "href": "/doc/fyi"
+        },
+        {
+          "label": "Meetings",
+          "href": "#"
+        },
+        {
+          "label": "Agenda",
+          "href": "/meeting/agenda"
+        },
+        {
+          "label": "Materials",
+          "href": "/meeting/materials"
+        },
+        {
+          "label": "Floor plan",
+          "href": "/meeting/floor-plan"
+        },
+        {
+          "label": "Important dates",
+          "href": "/meeting/important-dates/"
+        },
+        {
+          "label": "Request a session",
+          "href": "/meeting/session/request/"
+        },
+        {
+          "label": "Session requests",
+          "href": "/meeting/requests"
+        },
+        {
+          "label": "Upcoming meetings",
+          "href": "/meeting/upcoming"
+        },
+        {
+          "label": "Past IETF meetings",
+          "href": "/meeting/past"
+        },
+        {
+          "label": "Past interim meetings",
+          "href": "/meeting/past/interim"
+        },
+        {
+          "label": "NoMCON conferences",
+          "href": "/meeting/nomcon"
+        },
+        {
+          "label": "Other",
+          "href": "#"
+        },
+        {
+          "label": "IPR disclosures",
+          "href": "/ipr/"
+        },
+        {
+          "label": "Liaison statements",
+          "href": "/liaison/"
+        },
+        {
+          "label": "IESG agenda",
+          "href": "/iesg/agenda/"
+        },
+        {
+          "label": "NomComs",
+          "href": "/nomcom/"
+        },
+        {
+          "label": "Downref registry",
+          "href": "/doc/downref"
+        },
+        {
+          "label": "Statistics",
+          "href": "#"
+        },
+        {
+          "label": "I-Ds/RFCs",
+          "href": "/stats/document/"
+        },
+        {
+          "label": "Meetings",
+          "href": "/stats/meeting/"
+        },
+        {
+          "label": "API Help",
+          "href": "/api/"
+        },
+        {
+          "label": "Version information",
+          "href": "/release/"
+        },
+        {
+          "label": "User",
+          "href": "#"
+        },
+        {
+          "label": "Sign in",
+          "href": "/accounts/login/?next=/release/about"
+        },
+        {
+          "label": "Password reset",
+          "href": "/accounts/reset/"
+        },
+        {
+          "label": "Preferences",
+          "href": "/accounts/settings/"
+        },
+        {
+          "label": "New account",
+          "href": "/accounts/create/"
+        },
+        {
+          "label": "Sign in",
+          "href": "/accounts/login/?next=/release/about"
+        },
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About",
+          "href": "/release/about"
+        }
+      ]
+    }
+  ],
+  "successful": true,
+  "check_count": 29,
+  "checked_at": "2026-12-24T05:08:40.794Z"
+}

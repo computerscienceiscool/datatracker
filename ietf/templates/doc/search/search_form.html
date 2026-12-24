@@ -178,6 +178,9 @@
     </div>
 </form>
 <p class="text-center pt-5">
-    <a class="btn btn-outline-primary btn-sm" href="https://www.ietf.org/search">Search page for www.ietf.org website</a>
-    <span class="small text-body-secondary ms-2">Mailing list coming soon</span>
+    {% if settings.DATATRACKER_MAILING_LIST_URL %}
+        <a class="btn btn-outline-primary btn-sm" href="{{ settings.DATATRACKER_MAILING_LIST_URL }}">Join our mailing list</a>
+    {% else %}
+        <span class="small text-body-secondary">Mailing list coming soon</span>
+    {% endif %}
 </p>

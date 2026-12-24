@@ -2,13 +2,15 @@
 # -*- coding: utf-8 -*-
 
 
-from django.views.generic import RedirectView, TemplateView
+from django.views.generic import TemplateView
+
+from ietf.release.views import release_notes
 
 from ietf.utils.urls import url
 
 urlpatterns = [
-    url(r'^$',  RedirectView.as_view(url='https://github.com/ietf-tools/datatracker/releases', permanent=False), name='ietf.release.views.release'),
-    url(r'^(?P<version>[0-9.]+.*)/$', RedirectView.as_view(url='https://github.com/ietf-tools/datatracker/releases/tag/%(version)s', permanent=False)),
+    url(r'^$',  release_notes, name='ietf.release.views.release'),
+    url(r'^(?P<version>[0-9.]+.*)/$', release_notes),
     url(r'^about/?$',  TemplateView.as_view(template_name='release/about.html'), name='releaseabout'),
-    url(r'^stats/?$',  RedirectView.as_view(url='https://github.com/ietf-tools/datatracker/releases', permanent=False)),
+    url(r'^stats/?$',  release_notes),
 ]

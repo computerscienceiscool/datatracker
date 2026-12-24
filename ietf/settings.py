@@ -66,7 +66,15 @@ ADMINS = [
     ('Tools Help', 'tools-help@ietf.org'),
 ]                                       # type: List[Tuple[str, str]]
 
-BUG_REPORT_EMAIL = "tools-help@ietf.org"
+# Independent-site navigation. Optional services have no inherited destination.
+DATATRACKER_SITE_NAME = "Datatracker"
+DATATRACKER_REGISTRATION_URL = ""
+DATATRACKER_STATUS_URL = ""
+DATATRACKER_MAILING_LIST_URL = ""
+DATATRACKER_SUPPORT_URL = ""
+DATATRACKER_PRIVACY_URL = ""
+DATATRACKER_RELEASE_NOTES_URL = ""
+BUG_REPORT_EMAIL = ""
 
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
