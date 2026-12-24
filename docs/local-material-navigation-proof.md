@@ -2,6 +2,11 @@
 
 December 23, 2026 · Personal TODO 122
 
+**Later update:** JJ subsequently accepted an informational mailing-list
+placeholder. That separate search-page change is recorded in the
+[change plan](datatracker-ietf-reference-removal-plan.md). The proof below
+retains the scope of the original navigation implementation.
+
 JJ explicitly approved opening slide search results, session slide titles,
 and session minutes titles on their existing local document-record pages.
 Internal navigation must be root-relative; the explicit PDF button must

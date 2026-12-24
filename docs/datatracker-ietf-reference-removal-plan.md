@@ -43,20 +43,33 @@ JJ approved these behaviors explicitly:
 | Session minutes title | Root-relative minutes-record page, with its available formats. | Actual title clicked; Markdown opened with unchanged hash. Other artifact types retain their current title-link behavior. |
 | Explicit Download as PDF | Existing direct local file route and download behavior preserved. | Both actual Chrome downloads succeeded; seven regression tests include the three existing download-URL checks. |
 
-No inherited IETF search button, footer, service, or support entry was removed
-by this bounded change. The source-location table below records the audited
+The original four-item navigation change did not remove inherited IETF search
+buttons, footer, service, or support entries. The later approved mailing-list
+placeholder replaces only the mail-archive search button as recorded below. The source-location table below records the audited
 **before-change** destinations; the four approved rows above and linked proof
 record the implemented result. Source line numbers are baseline references.
 
-## Mailing-list signup — options, not yet implemented
+## Mailing-list signup — placeholder approved; provider undecided
 
 JJ confirmed the team has no mailing list yet; it has been discussed. Signup
 is different from searching a message archive. No subscription destination or
 provider has been selected, and no list/account/form was created.
 
+JJ accepted the informational placeholder. The search page now displays
+**Mailing list coming soon** as plain text in place of the inherited IETF
+mail-archive search button. It has no signup action or email collection.
+Source: `ietf/templates/doc/search/search_form.html`. The separate IETF
+website-search button and other navigation entries are unchanged in this step.
+Seven isolated local Chrome checks passed: visible plain text, no interactive
+signup control or email field, inherited archive button absent, and local search
+still available. [Exact result](evidence/local-material-navigation/mailing-placeholder-browser-result.json)
+and [repeatable checker](evidence/local-material-navigation/check-mailing-placeholder.cjs).
+The verified local web process was reloaded to display the template; no
+container, settings, database, or Vesta change was made for this step.
+
 | Option | What a visitor gets | Work required and current limit |
 |---|---|---|
-| Accurate placeholder | “Mailing list coming soon.” No email collection or subscription claim. | Can be represented as informational text while a service is chosen. This is the recommended temporary option, not applied yet. |
+| Accurate placeholder | “Mailing list coming soon.” No email collection or subscription claim. | Implemented as informational text in the search-page footer after JJ accepted it; a real mailing-list service remains unselected. |
 | Groups.io | Hosted email discussion list, with its own join/subscription workflow. | Create a team-owned group and select access/moderation settings, then link to its real join page. The provider currently lists a free core email-group plan for up to 100 members; a paid plan is needed beyond the free-plan limits. No group has been created. |
 | Google Groups | Hosted group email and conversations with configurable joining, posting, and viewing permissions. | Create a team-owned group, choose membership/history/moderation settings, and link its actual join page. Workspace settings may constrain external membership. No group has been created. |
 
@@ -98,7 +111,7 @@ are not interchangeable with a URL stored directly in a database field.
 | Existing link | Current destination | Where and how it is stored/generated | Suggested behavior and implementation change |
 |---|---|---|---|
 | Search button: Search page for www.ietf.org website | `https://www.ietf.org/search` | **Template literal:** `ietf/templates/doc/search/search_form.html:181`. | Remove the inherited external-search button. Keep the existing local document-search form, which uses Django's named search route. Do not replace it with an unimplemented local website-search route. |
-| Search button: Search page for IETF mail list archives | `https://mailarchive.ietf.org/arch/` | **Template literal:** `ietf/templates/doc/search/search_form.html:182`. | Remove the inherited archive button. Add a separately labeled team-archive link only if an actual team archive is selected. |
+| Search button: Search page for IETF mail list archives | `https://mailarchive.ietf.org/arch/` | **Template literal:** `ietf/templates/doc/search/search_form.html:182`. | Replaced, after JJ accepted the placeholder, with plain “Mailing list coming soon” text. No email collection or signup action exists. Add a real signup link only after selecting a provider; archive search remains a separate feature. |
 | Slide search result, both MCP 503 decks | `https://www.ietf.org/proceedings/mcp-503-cswg-workshop-status/slides/...-00.pdf` | **Generated in code:** `ietf/templates/doc/search/search_result_row.html:51` calls `doc.get_absolute_url`; the slide branch in `ietf/doc/models.py:1126–1134` uses `settings.IETF_HOST_URL`. Default host is in `ietf/settings.py:194`. | Prefer the existing local document page with title, summary, revisions, and PDF download. Generate its root-relative URL through the existing `ietf.doc.views_doc.document_main` named route for the affected search rows. Do not globally rewrite `Document.get_absolute_url` without reviewing its other callers. Direct file download is an alternative still to discuss. |
 | Session's slide-title links | Absolute `http://vesta.d4.t7a.org:3050/meeting/.../materials/...` | **Generated:** `ietf/templates/meeting/session_details_panel.html:184` calls `pres.document.get_href`. `Document._get_ref` in `ietf/doc/models.py:273–348` formats `MEETING_DOC_HREFS` and prefixes root-relative paths with `IDTRACKER_BASE_URL`. The inspected `ietf/settings_local.py:183` sets Vesta. | Generate root-relative navigation to the existing document or material route. Decide whether the title opens the record or the file; keep the existing URL identities and revision behavior. A local presentation should not require a Vesta round trip when browsing localhost. |
 | Session's minutes-title link | Absolute Vesta material URL | **Generated:** same reference builder/settings; title anchor is `ietf/templates/meeting/session_details_panel.html:71`. | Use an existing root-relative record/material route according to the chosen reading experience. Keep the Markdown-version link and approved/live-editor distinction intact. |
@@ -227,5 +240,5 @@ No production restart, DNS work, deployment, or data migration was performed.
 The original inspection was read-only; the subsequently approved bounded
 navigation implementation and its local web-process reload are recorded above.
 
-Next: discuss the mailing-list option and the remaining notes/editor, chat,
-branding, and support replacements before implementing further changes.
+Next: discuss the remaining notes/editor, chat, branding, and support
+replacements. Choose a real mailing-list provider when the team is ready.

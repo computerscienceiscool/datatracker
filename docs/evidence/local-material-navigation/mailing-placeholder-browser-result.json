@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-24T03:24:57.202Z",
+  "origin": "http://127.0.0.1:8000",
+  "successful": true,
+  "check_count": 7,
+  "checks": [
+    "local search page returns HTTP 200",
+    "mailing-list placeholder is visible",
+    "placeholder is informational text outside interactive controls and forms",
+    "inherited mail-archive search button removed",
+    "search page has no email-collection field",
+    "existing local document search remains available",
+    "separate IETF website-search button remains unchanged pending discussion"
+  ],
+  "scope": "Isolated anonymous Chrome; GET only; no signup or email collection",
+  "vesta": "Not checked in this placeholder run"
+}
