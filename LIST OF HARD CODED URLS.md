@@ -166,6 +166,21 @@ The intended local workflow is **Grid Editor → reviewed snapshot → Markdown
 download → Upload revision**. Freezing/downloading does not itself publish or
 approve minutes. Existing document URLs and revision history must survive.
 
+## Video/audio — reviewed, implementation still pending
+
+The [media destination review](docs/media-destination-review.md) identifies four
+inherited video/audio/onsite/player URL defaults, their conditions, room-resource
+and calendar/API consumers, and actual local profile/session results. Meeting
+990's two sessions currently generate the inherited stream/onsite URLs; MCP 503
+does not. No replacement service or working stream was established by this check.
+
+Recommended next batch: empty inherited provider defaults; retain configured
+capabilities and attached recordings; show visible video/audio setup messages,
+and distinguish **“No recording has been added”** from an unconfigured recording
+player. The proposed messages are not implemented yet. No application behavior
+changed during this review. The inherited YouTube channel constant is also
+recorded for separate review, without claiming an active import job exists.
+
 ## Additional client URL-map references found
 
 The source inventory now includes `client/` and JSON URL maps. Two inherited

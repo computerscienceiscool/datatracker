@@ -83,6 +83,13 @@ local workspace identity, retaining the existing editor authorization endpoint.
 [Implementation, build, and browser evidence](team-chat-status-and-agenda-links.md).
 This does not complete video/audio, other integrations, or database URL cleanup.
 
+## Media-service review — documented, not implemented
+
+The [video/audio/recording review](media-destination-review.md) records actual
+local settings/session conditions and the next proposed capability-preserving
+batch. Inherited Meetecho stream/player defaults remain in application settings;
+the review itself did not disable them or alter attached recordings.
+
 ## Mailing-list signup — placeholder approved; provider undecided
 
 JJ confirmed the team has no mailing list yet; it has been discussed. Signup

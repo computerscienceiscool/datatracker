@@ -1,0 +1,107 @@
+{
+  "scope": "Read-only load of the main local editor settings profile and selected existing sessions",
+  "application_records_changed": false,
+  "external_services_contacted": false,
+  "url_settings": {
+    "MEETECHO_VIDEO_STREAM_URL": {
+      "configured": true,
+      "hostname": "meetings.conf.meetecho.com"
+    },
+    "MEETECHO_AUDIO_STREAM_URL": {
+      "configured": true,
+      "hostname": "mp3.conf.meetecho.com"
+    },
+    "MEETECHO_ONSITE_TOOL_URL": {
+      "configured": true,
+      "hostname": "meetings.conf.meetecho.com"
+    },
+    "MEETECHO_SESSION_RECORDING_URL": {
+      "configured": true,
+      "hostname": "meetecho-meetings.ietf.org"
+    }
+  },
+  "provider_api_config_present": false,
+  "sessions": [
+    {
+      "session_id": 36228,
+      "meeting": "990",
+      "meeting_type": "ietf",
+      "group": "cswgtest",
+      "has_onsite_tool": true,
+      "recording_name_present": false,
+      "attached_recordings": 0,
+      "generated_urls": {
+        "video_stream_url": {
+          "configured": true,
+          "hostname": "meetings.conf.meetecho.com"
+        },
+        "audio_stream_url": {
+          "configured": true,
+          "hostname": "mp3.conf.meetecho.com"
+        },
+        "onsite_tool_url": {
+          "configured": true,
+          "hostname": "meetings.conf.meetecho.com"
+        },
+        "session_recording_url": {
+          "configured": false,
+          "hostname": null
+        }
+      }
+    },
+    {
+      "session_id": 36229,
+      "meeting": "990",
+      "meeting_type": "ietf",
+      "group": "cswgtest",
+      "has_onsite_tool": true,
+      "recording_name_present": false,
+      "attached_recordings": 0,
+      "generated_urls": {
+        "video_stream_url": {
+          "configured": true,
+          "hostname": "meetings.conf.meetecho.com"
+        },
+        "audio_stream_url": {
+          "configured": true,
+          "hostname": "mp3.conf.meetecho.com"
+        },
+        "onsite_tool_url": {
+          "configured": true,
+          "hostname": "meetings.conf.meetecho.com"
+        },
+        "session_recording_url": {
+          "configured": false,
+          "hostname": null
+        }
+      }
+    },
+    {
+      "session_id": 36233,
+      "meeting": "mcp-503-cswg-workshop-status",
+      "meeting_type": "interim",
+      "group": "cswg",
+      "has_onsite_tool": false,
+      "recording_name_present": false,
+      "attached_recordings": 0,
+      "generated_urls": {
+        "video_stream_url": {
+          "configured": false,
+          "hostname": null
+        },
+        "audio_stream_url": {
+          "configured": false,
+          "hostname": null
+        },
+        "onsite_tool_url": {
+          "configured": false,
+          "hostname": null
+        },
+        "session_recording_url": {
+          "configured": false,
+          "hostname": null
+        }
+      }
+    }
+  ]
+}
