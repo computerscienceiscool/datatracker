@@ -7,6 +7,12 @@ placeholder. That separate search-page change is recorded in the
 [change plan](datatracker-ietf-reference-removal-plan.md). The proof below
 retains the scope of the original navigation implementation.
 
+**December 25 follow-up:** The existing deck title on the slide proposal
+page now uses the canonical record route too. The separate **Propose
+revision** action still points to the existing revision form. See the
+[Stream A report](coordination-169/site-cleanup-status.md) for the focused
+test results and verification limits of that follow-up.
+
 JJ explicitly approved opening slide search results, session slide titles,
 and session minutes titles on their existing local document-record pages.
 Internal navigation must be root-relative; the explicit PDF button must

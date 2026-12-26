@@ -1,4 +1,6 @@
 """Navigation regression checks for an independently hosted Datatracker."""
+from datetime import timedelta
+
 from pyquery import PyQuery
 
 from django.test import override_settings
@@ -6,6 +8,8 @@ from django.urls import reverse
 
 from ietf.doc.factories import WgDraftFactory, WgRfcFactory
 from ietf.meeting.factories import SessionFactory, SessionPresentationFactory
+from ietf.person.factories import PersonFactory
+from ietf.utils.timezone import date_today
 from ietf.utils.test_utils import TestCase
 
 
@@ -71,3 +75,26 @@ class LocalMaterialNavigationTests(TestCase):
                     expected = (doc.get_href() if doc.type_id == "agenda" else
                                 reverse("ietf.doc.views_doc.document_main", kwargs={"name": doc.name}))
                     self.assertEqual(title_links[0].attr("href"), expected, doc.title)
+
+    def test_existing_deck_title_on_proposal_page_uses_local_record(self):
+        session = SessionFactory(meeting__type_id="ietf",
+                                 meeting__date=date_today() + timedelta(days=3))
+        session.meeting.importantdate_set.create(
+            name_id="revsub", date=date_today() + timedelta(days=20))
+        doc = SessionPresentationFactory(
+            session=session, document__type_id="slides",
+            document__title="Existing test deck").document
+        kwargs = {"num": session.meeting.number, "session_id": session.pk}
+        route = "ietf.meeting.views.upload_session_slides"
+        path = reverse(route, kwargs=kwargs)
+        self.assertEqual(self.client.get(path).status_code, 302)
+        self.client.force_login(PersonFactory().user)
+        for origin in self.origins:
+            with self.subTest(origin=origin):
+                response = self.client.get(path, HTTP_HOST=origin)
+                self.assertEqual(response.status_code, 200)
+                links = {link.text(): link.attr("href") for link in PyQuery(response.content)("a").items()}
+                self.assertEqual(links[doc.title], reverse(
+                    "ietf.doc.views_doc.document_main", kwargs={"name": doc.name}))
+                self.assertEqual(links["Propose revision"], reverse(
+                    route, kwargs={**kwargs, "name": doc.name}))

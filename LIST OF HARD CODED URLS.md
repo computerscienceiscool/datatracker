@@ -204,6 +204,35 @@ BOF and event features available. Video/audio service defaults also remain open.
    configuration. Preserve source provenance and required notices; do not
    silently rewrite approved documents to make a URL counter reach zero.
 
+## Stream A disposition — December 25
+
+See the [site cleanup report](docs/coordination-169/site-cleanup-status.md) for
+the current checkpoint. The earlier tables retain their original before-change
+URLs. These dispositions govern the remaining work in this stream.
+
+| Item | Disposition | Current source and intended behavior |
+| --- | --- | --- |
+| Local header, footer, About, search, and release bookmarks | Already fixed | `ietf/templates/base.html`, `ietf/templates/release/about.html`, `ietf/templates/doc/search/search_form.html`, `ietf/release/views.py`. The earlier navigation proof covers the removed inherited destinations. |
+| Mailing-list and chat setup text | Already fixed | `ietf/templates/base/menu_user.html`, `ietf/templates/doc/search/search_form.html`, `ietf/templates/meeting/team_chat_link.html`. Keep both messages as text until their real services are configured. |
+| Notes workspace, retired external import, agenda notes controls | Already fixed | `ietf/meeting/views.py`, `ietf/meeting/models.py`, `client/`; existing local notes and chat proofs cover these changes. |
+| Slide search and session slide/minutes titles | Already fixed | `ietf/templates/doc/search/search_result_row.html` and `ietf/templates/meeting/session_details_panel.html` use canonical record links for the selected types. |
+| Existing deck title on the slide proposal page | Approved cleanup | `ietf/templates/meeting/upload_session_slides.html` used `get_href` for the title. It now uses the same named document route as the session and search titles. The proposal/revision action remains separate. |
+| Agenda and minutes preview frames, proceedings files and explicit downloads | Deferred | `ietf/templates/meeting/session_materials.html`, `ietf/templates/meeting/proceedings/`, `ietf/doc/models.py` and its configured reference dictionaries. Confirm which surfaces need file content versus record navigation. A preview must still load the intended file/revision. |
+| Upstream project, copyright and license references, and source-presentation links | Source citation | Keep provenance and genuine citations. Stored links and imported records require separate review. |
+| Absolute site/editor origins and trusted browser parent origins | Configuration pending | Local development settings and `scripts/local-grid-editor/main.go` describe the demo. Select reachable origins before nonlocal testing. Existing internal browser links should use named local routes. |
+| Team registration, status, support, privacy, mailing lists and chat service links | Configuration pending | Optional public site links default empty in `ietf/settings.py`. Provide real values for the corresponding settings before adding those destinations. |
+| Registration API, IANA sync, mail archive, author tools, YANG and RFC Editor workflows | Deferred | `ietf/settings.py` retains upstream service defaults. Callers include `ietf/meeting/utils.py`, `ietf/sync/tasks.py` and the document templates. Decide which integrations are needed and review effective configuration and outgoing requests separately. |
+| Inherited labels on local IETF/IESG routes and BOF/Hackathon help links | Deferred | `ietf/templates/base/menu.html`, `ietf/templates/base/menu_user.html`, `client/shared/urls.json`. Preserve the underlying group tools. Decide wording and help destinations separately. |
+| Video, audio, onsite tools, recording links and player defaults | Deferred | Paused. See `docs/media-destination-review.md` for the provider and caller inventory. |
+
+The Groups menu combines template links with database data. The server renders
+parents from `ietf/doc/templatetags/wg_menu.py` and an additional group-type list
+from `ietf/doc/templatetags/active_groups_menu.py`. The parent tag calls
+`parents.all()` before evaluating the queryset and applies the configured demo
+roots/archives. The JavaScript submenu loads the separate `group_menu_data`
+endpoint, which queries groups and uses a 30-minute page cache. A fixed rule
+or route in either layer can still affect database-derived entries.
+
 ## Release checks — open, not completed by this document
 
 - [ ] Select real deployment origins for Datatracker and Grid Editor; remove

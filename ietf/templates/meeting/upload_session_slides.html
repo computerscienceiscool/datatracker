@@ -58,7 +58,7 @@
                 {% for sp in decks %}
                     <tr>
                         <td>
-                            <a href="{{ sp.document.get_href }}">{{ sp.document.title }}</a>
+                            <a href="{% url 'ietf.doc.views_doc.document_main' name=sp.document.name %}">{{ sp.document.title }}</a>
                             <a class="btn btn-primary btn-sm float-end" href="{% url 'ietf.meeting.views.upload_session_slides' session_id=session.pk num=session.meeting.number name=sp.document.name %}">Propose revision</a>
                         </td>
                     </tr>
