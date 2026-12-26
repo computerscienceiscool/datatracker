@@ -69,6 +69,21 @@ checkouts and record unresolved attribution explicitly.
 surrounding whitespace. That identifies the same slide text in both sources,
 without establishing that the generated files or delivery history match.
 
+Artifact comparison using `sha256sum` and `pdfinfo`:
+
+| Existing PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| CSWG checkout | 10 | `91fda8baac740e8cf8963cdea08010a952a7aa11bddc111a07720c294fe026c8` |
+| Older workshop checkout | 11 | `9840c51dab1ba8af54011b5b164cf8a0a802d121aa83f96b5c4095e41e9f4c17` |
+
+The current CSWG PDF matches both its `presentation.json` field
+`artifact_sha256.pdf` and the [saved browser download for MCP 503 revision
+00](../evidence/local-material-navigation/browser-results.json). The older
+checkout's current PDF differs. Both checkouts point to the same Git origin,
+`https://github.com/ciwg/workshop-2026-12-03-datatracker.git`. This identifies
+the local PDF whose bytes match the archived revision in the saved evidence.
+It does not establish the source of a live presentation or a separate event.
+
 26-09 TODO 122 records the prior Dec 3, 3 p.m. PST official-slot check for both
 MCP-linked manifests. The present source check confirms the date and source
 name in both manifests without issuing requests to the shared demo. To close
@@ -81,11 +96,18 @@ performed.
 
 ## Remaining decisions
 
-- `ietf/templates/meeting/session_materials.html` frames fetch agenda and
-  minutes content and the slide list uses versionless file links. Keep those
-  file semantics. A future change can generate the equivalent local material
-  routes after verifying legacy format, revision and explicit external URL
-  behavior. The JSON and proceedings references need the same review.
+- `ietf/templates/meeting/session_materials.html:19,42` uses `get_href` for
+  agenda and minutes frames. Line 33 uses `get_versionless_href` for slide
+  files. When `ietf/doc/models.py::_get_ref` formats a root-relative file path,
+  it currently adds `IDTRACKER_BASE_URL`. The proposed browser-only change
+  would leave an application-generated local reference as
+  `/meeting/<number>/materials/<name>-<revision>` for a versioned preview and
+  `/meeting/<number>/materials/<name>` for a versionless slide link. Legacy
+  proceedings must retain the existing filename. Explicit `external_url`
+  values and configured CDN URLs should continue to use their own origins.
+  This stays deferred until those behaviors are verified for the preview,
+  including a stored external URL with a similar-looking `/meeting/` path.
+  The JSON and proceedings references need the same review.
 - `ietf/templates/base/menu.html` still has local IETF workflow links such as
   Past IETF meetings and IESG agenda. If the team wants an independent default
   menu, one option is a local **Past conferences** entry linking to the
