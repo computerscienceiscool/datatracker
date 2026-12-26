@@ -57,6 +57,34 @@ checkouts and record unresolved attribution explicitly.
   containers and network no longer appeared in follow-up checks. No demo app,
   editor, Vesta tunnel, or shared database was restarted or written to.
 
+## Agenda preview follow-up
+
+- `ietf/templates/meeting/session_materials.html` supplies the agenda and
+  minutes frames with browser file URLs for their existing revisions. The
+  slide list keeps its versionless file URLs for meeting-specific decks.
+- `ietf/doc/models.py` retains the generated path before adding the configured
+  origin for existing absolute callers. The preview leaves generated local
+  paths root-relative. The existing `external_url`, CDN, file naming, and
+  legacy proceedings resolution run as before. No download route changed.
+- The guarded `docs/evidence/local-material-navigation/run_t122_navigation.py`
+  passed ten tests in disposable PostgreSQL. The existing `MeetingTests`
+  `test_session_materials` also passed in a separate database and covered
+  the older versionless preview paths and exclusion of deleted slides.
+  The first focused run exposed a slide fixture missing the meeting-specific
+  reuse policy. The corrected fixture uses the existing `single` policy.
+- Headless Chrome used a test-only HTML page to request the real Django
+  `/meeting/session/1/agenda_materials` response on the private Docker
+  network. It read the returned preview paths and fetched
+  `agenda-jj169a-browser-preview-03`, `minutes-jj169a-browser-preview-03`, and
+  `slides-jj169a-browser-preview` under `/meeting/123/materials/`. All four
+  requests returned HTTP 200. The browser probe checked the same origin and
+  fixture bytes for all three files and printed `PASS`. This exercised the
+  returned DOM and files, with no scripted click on a production agenda or
+  Vesta request. The isolated fixture had no favicon.
+- The `jj169a-preview-*` containers and internal network, temporary databases
+  and browser fixture script were removed. No host port was published and no
+  shared demo resources were used.
+
 ## MCP 503 source reconciliation
 
 | Checkout | Observed evidence |
@@ -96,18 +124,13 @@ performed.
 
 ## Remaining decisions
 
-- `ietf/templates/meeting/session_materials.html:19,42` uses `get_href` for
-  agenda and minutes frames. Line 33 uses `get_versionless_href` for slide
-  files. When `ietf/doc/models.py::_get_ref` formats a root-relative file path,
-  it currently adds `IDTRACKER_BASE_URL`. The proposed browser-only change
-  would leave an application-generated local reference as
-  `/meeting/<number>/materials/<name>-<revision>` for a versioned preview and
-  `/meeting/<number>/materials/<name>` for a versionless slide link. Legacy
-  proceedings must retain the existing filename. Explicit `external_url`
-  values and configured CDN URLs should continue to use their own origins.
-  This stays deferred until those behaviors are verified for the preview,
-  including a stored external URL with a similar-looking `/meeting/` path.
-  The JSON and proceedings references need the same review.
+- The JSON and proceedings references still need separate review. In
+  `ietf/templates/meeting/session_details_panel.html:145` the JSON control
+  uses `get_href`; the proceeding table uses `material.get_href` in
+  `ietf/templates/meeting/proceedings/materials_table.html:23`. If these are
+  approved for cleanup, a local JSON or proceedings file would keep its
+  existing content path and revision on the visitor's origin. Explicit
+  archive and recording destinations require separate handling.
 - `ietf/templates/base/menu.html` still has local IETF workflow links such as
   Past IETF meetings and IESG agenda. If the team wants an independent default
   menu, one option is a local **Past conferences** entry linking to the

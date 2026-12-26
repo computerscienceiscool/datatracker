@@ -1527,11 +1527,13 @@ class MeetingTests(BaseMeetingTestCase):
 
         agenda_div = q('div.agenda-frame')
         self.assertIsNotNone(agenda_div)
-        self.assertEqual(agenda_div.attr('data-src'), session.agenda().get_href())
+        self.assertEqual(agenda_div.attr('data-src'),
+                         f'/meeting/{meeting.number}/materials/{session.agenda().name}')
 
         minutes_div = q('div.minutes-frame')
         self.assertIsNotNone(minutes_div)
-        self.assertEqual(minutes_div.attr('data-src'), session.minutes().get_href())
+        self.assertEqual(minutes_div.attr('data-src'),
+                         f'/meeting/{meeting.number}/materials/{session.minutes().name}')
 
         # Make sure undeleted slides are present and deleted slides are not
         not_deleted_slides = session.materials.filter(

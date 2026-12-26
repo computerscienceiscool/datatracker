@@ -273,11 +273,17 @@ class DocumentInfo(models.Model):
     def get_versionless_href(self, meeting=None):
         return self._get_ref(meeting=meeting, versioned=False)
 
+    def get_browser_href(self):
+        return self._get_ref(absolute=False)
 
-    def _get_ref(self, meeting=None, versioned=True):
+    def get_versionless_browser_href(self):
+        return self._get_ref(versioned=False, absolute=False)
+
+    def _get_ref(self, meeting=None, versioned=True, *, absolute=True):
         """
         Returns an url to the document text.  This differs from .get_absolute_url(),
         which returns an url to the datatracker page for the document.   
+        Browser callers can keep application-generated local paths relative.
         """
         # If self.external_url truly is an url, use it.  This is a change from
         # the earlier resolution order, but there's at the moment one single
@@ -342,10 +348,11 @@ class DocumentInfo(models.Model):
                         break
                 href += filepath.suffix  # tack on the extension
 
-            if href.startswith('/'):
-                href = settings.IDTRACKER_BASE_URL + href
             setattr(self, cache_attr, href)
-        return getattr(self, cache_attr)
+        href = getattr(self, cache_attr)
+        if absolute and href.startswith('/'):
+            return settings.IDTRACKER_BASE_URL + href
+        return href
 
     def refresh_from_db(self, using=None, fields=None, **kwargs):
         super().refresh_from_db(using=using, fields=fields, **kwargs)
