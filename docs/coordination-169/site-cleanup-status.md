@@ -101,11 +101,12 @@ performed.
 
 ## Commit and handoff
 
-The commit containing this report is the scoped cleanup commit. Intended
-destination `https://github.com/computerscienceiscool/datatracker.git`, branch
+Scoped cleanup commit `ffcf601dd` was pushed successfully to
+`https://github.com/computerscienceiscool/datatracker.git`, branch
 `jj/datatracker-grid-editor-integration`. Before the change, `git ls-remote`
 verified that exact fork branch at `35400aa281ea9b5ce05722b79b54815db13a7652`.
-`origin` points to `ietf-tools/datatracker`.
+The push advanced the fork from `35400aa28` to `ffcf601dd`. `origin` points to
+`ietf-tools/datatracker`.
 
 Next: confirm the tour presenter and delivery source, then resolve the team
 menu and service choices separately from the paused BOF and media work.
