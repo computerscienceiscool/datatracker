@@ -93,6 +93,10 @@ checkouts and record unresolved attribution explicitly.
 | `/home/jj/lab/workshops/workshop-2026-12-03-datatracker` | `main` at `1fc4b3b`, with a modified `index.html` and untracked PDF. The README presents the same titled tour, but this checkout has no `presentation.json` or matching MCP metadata comment. Its relationship to JJ's actual presented/exported version is unconfirmed. |
 | `/home/jj/lab/cswg/workshop-2026-12-03-ietf-trip-report-stevegt` | The manifest says IETF 127, `2026-12-03`, presenter Steve Traugott, and the same MCP 503 context. Presenter credit in a source manifest does not verify the destination author field. |
 
+JJ identifies `/home/jj/lab/cswg/workshop-2026-12-03-datatracker` as the likely
+checkout used live, with the live source still unconfirmed. The archived PDF
+match below is separate evidence.
+
 `diff -u` on the two tour READMEs showed only the MCP 503 metadata comment and
 surrounding whitespace. That identifies the same slide text in both sources,
 without establishing that the generated files or delivery history match.
