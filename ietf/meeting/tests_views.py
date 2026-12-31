@@ -498,8 +498,16 @@ class MeetingTests(BaseMeetingTestCase):
         r = self.client.get(urlreverse('floor-plan', kwargs=dict(num=meeting.number)))
         self.assertEqual(r.status_code, 200)
 
+    @override_settings(
+        GRID_EDITOR_BASE_URL="http://127.0.0.1:9",
+        GRID_EDITOR_AUTHORIZATION_MODE="material-managers",
+        MEETECHO_SESSION_RECORDING_URL="https://media.invalid/player/{session_label}",
+    )
     def test_session_recordings_via_factories(self):
         session = SessionFactory(meeting__type_id="ietf", meeting__date=date_today()-datetime.timedelta(days=180), meeting__number=str(random.randint(108,150)))
+        # The local notes route requires matching Minutes ownership and an authorized reader.
+        SessionPresentationFactory(session=session, document__type_id="minutes", document__group=session.group)
+        self.client.force_login(Person.objects.get(user__username="secretary").user)
         self.assertEqual(session.meetecho_recording_name, "")
         self.assertEqual(len(session.recordings()), 0)
         url = urlreverse("ietf.meeting.views.session_details", kwargs=dict(num=session.meeting.number, acronym=session.group.acronym))
@@ -9648,14 +9656,14 @@ class SessionTests(TestCase):
         self.assertEqual(r.status_code,302)
         self.assertEqual(len(outbox),1)
 
-    @override_settings(YOUTUBE_DOMAINS=["youtube.com"])
     def test_add_session_recordings(self):
         session = SessionFactory(meeting__type_id="ietf")
         url = urlreverse(
             "ietf.meeting.views.add_session_recordings", 
             kwargs={"session_id": session.pk, "num": session.meeting.number},
         )
-        # does not fully validate authorization for non-secretariat users :-(
+        # Existing Secretariat flow; group and CSRF coverage is in
+        # RecordingReferenceViewTests.
         login_testing_unauthorized(self, "secretary", url)
         r = self.client.get(url)
         pq = PyQuery(r.content)
@@ -9686,7 +9694,7 @@ class SessionTests(TestCase):
                 url,
                 data={
                     "title": "This is my video title",
-                    "url": "https://yubtub.com/this-is-not-a-youtube-video",
+                    "url": "ftp://media.invalid/recording.mp4",
                 }
             )
         self.assertFalse(mock_create.called)

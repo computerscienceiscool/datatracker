@@ -1,0 +1,71 @@
+{
+  "base_revision": "c621538b3203774adab8a202930e237c247ad43c",
+  "scope": "Development-fork integration; not deployment or full-suite qualification",
+  "final_code_sha256": {
+    "ietf/meeting/views.py": "69e4e2bfdc00803fc697ec5511c80a20e51c1829e0cc502b61849affc05ad0f7",
+    "ietf/meeting/tests_views.py": "42182d28bfa05cbb4f7d746ae28f8bb657e5c4b0bd04d20c8bc0f797d62ddb0f",
+    "ietf/meeting/tests_recording_references.py": "772764bd3312ba1da51ca75452f4ddb49709f2a776c6b35d7caf55ab806e3ed6"
+  },
+  "native_new_tests": 15,
+  "existing_tests": 5,
+  "final_tests_run": 20,
+  "initial_candidate": {
+    "tests_run": 20,
+    "failures": 1,
+    "boundary": "Expected notes row absent in legacy display fixture"
+  },
+  "unchanged_baseline_control": {
+    "tests_run": 1,
+    "failures": 1,
+    "same_display_assertion": true
+  },
+  "minutes_only_fixture_attempt": {
+    "tests_run": 20,
+    "failures": 1,
+    "same_display_assertion": true
+  },
+  "complete_fixture_before_import_cleanup": {
+    "tests_run": 20,
+    "failures": 0
+  },
+  "final_candidate": {
+    "tests_run": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "legacy_assertions_preserved": true,
+  "legacy_fixture_changes": [
+    "Matching Minutes ownership",
+    "Configured editor and player fixture URLs",
+    "Authorized reader"
+  ],
+  "application_editor_settings_changed": false,
+  "lint": {
+    "baseline": {
+      "exit_code": 1,
+      "diagnostics": [
+        "ietf/meeting/views.py: 'debug' imported but unused",
+        "ietf/meeting/tests_views.py: 'requests.exceptions' imported but unused"
+      ]
+    },
+    "candidate": {
+      "exit_code": 1,
+      "diagnostics": [
+        "ietf/meeting/views.py: 'debug' imported but unused",
+        "ietf/meeting/tests_views.py: 'requests.exceptions' imported but unused"
+      ]
+    },
+    "new_diagnostics": []
+  },
+  "syntax_and_whitespace_passed": true,
+  "full_project_suite_run": false,
+  "browser_flow_run": false,
+  "running_site_started": false,
+  "shared_database_used": false,
+  "cleanup_pending": false,
+  "legacy_assertion_ast_unchanged": true,
+  "private_runtime_directories_removed": true,
+  "private_containers_removed": true,
+  "shared_app_still_stopped": true
+}

@@ -1,0 +1,30 @@
+{
+  "scope": "Native form/view and related existing recording tests; fictional private DB only",
+  "django": "4.2.30",
+  "labels": [
+    "ietf.meeting.tests_recording_references.RecordingReferenceFormTests",
+    "ietf.meeting.tests_recording_references.RecordingReferenceViewTests",
+    "ietf.meeting.tests_views.AgendaApiTests.test_agenda_extract_schedule_session_recording",
+    "ietf.meeting.tests_views.MeetingTests.test_session_recordings_via_factories",
+    "ietf.meeting.tests_views.MeetingTests.test_delete_recordings",
+    "ietf.meeting.tests_views.SessionTests.test_add_session_recordings",
+    "ietf.meeting.tests_views.ProceedingsTests.test_create_recording"
+  ],
+  "candidate_files_sha256": {
+    "ietf/meeting/views.py": "69e4e2bfdc00803fc697ec5511c80a20e51c1829e0cc502b61849affc05ad0f7",
+    "ietf/meeting/tests_views.py": "42182d28bfa05cbb4f7d746ae28f8bb657e5c4b0bd04d20c8bc0f797d62ddb0f",
+    "ietf/meeting/tests_recording_references.py": "772764bd3312ba1da51ca75452f4ddb49709f2a776c6b35d7caf55ab806e3ed6"
+  },
+  "baseline_source": false,
+  "display_control_only": false,
+  "database_removed": true,
+  "successful": true,
+  "browser_tested": false,
+  "shared_database_selected": false,
+  "tests_run": 20,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "failure_test_ids": [],
+  "error_test_ids": []
+}

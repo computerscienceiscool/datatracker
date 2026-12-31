@@ -18,7 +18,7 @@ from collections import OrderedDict, Counter, deque, defaultdict, namedtuple
 from functools import partialmethod
 from icalendar import Calendar, Event
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlencode, urlsplit, urlunsplit, urlparse
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit, urlunsplit
 from tempfile import mkstemp
 from wsgiref.handlers import format_date_time
 from itertools import chain
@@ -209,7 +209,6 @@ from ietf.utils.pdf import pdf_pages
 from ietf.utils.response import permission_denied
 from ietf.utils.text import xslugify
 from ietf.utils.timezone import datetime_today, date_today
-from ietf.settings import YOUTUBE_DOMAINS
 
 
 request_summary_exclude_group_types = ['team']
@@ -3243,19 +3242,29 @@ def add_session_drafts(request, session_id, num):
 
 class SessionRecordingsForm(forms.Form):
     title = forms.CharField(max_length=255)
-    url = forms.URLField(label="URL of the recording (YouTube only)")
+    url = forms.URLField(
+        label="URL of the recording (HTTP or HTTPS)",
+        max_length=Document._meta.get_field("external_url").max_length,
+        help_text="Stores a reviewed recording link; does not upload or check the media.",
+    )
 
     def clean_url(self):
         url = self.cleaned_data['url']
-        parsed_url = urlparse(url)
-        if parsed_url.hostname not in YOUTUBE_DOMAINS:
-            raise forms.ValidationError("Must be a YouTube URL")
+        raw_url = str(self.data.get(self.add_prefix("url"), ""))
+        # Check the original value before URLField strips surrounding controls.
+        if any(ord(char) < 32 or ord(char) == 127 for char in unquote(raw_url)):
+            raise forms.ValidationError("Recording URLs cannot contain control characters.")
+        parsed_url = urlsplit(raw_url.strip())
+        if parsed_url.scheme.lower() not in ("http", "https"):
+            raise forms.ValidationError("Use an explicit HTTP or HTTPS recording URL.")
+        if parsed_url.username is not None or parsed_url.password is not None:
+            raise forms.ValidationError("Recording URLs cannot contain embedded credentials.")
         return url
 
 
 def add_session_recordings(request, session_id, num):
-    # num is redundant, but we're dragging it along an artifact of where we are in the current URL structure
-    session = get_object_or_404(Session, pk=session_id)
+    # Bind the route's meeting number to the selected session before checking access.
+    session = get_object_or_404(Session, pk=session_id, meeting__number=num)
     if not session.can_manage_materials(request.user):
         permission_denied(
             request, "You don't have permission to manage recordings for this session."
@@ -3268,7 +3277,8 @@ def add_session_recordings(request, session_id, num):
         permission_denied(request, "This session was cancelled or rescheduled, so its materials can no longer be changed.")
 
     official_timeslotassignment = session.official_timeslotassignment()
-    assertion("official_timeslotassignment is not None")
+    if official_timeslotassignment is None:
+        raise Http404("No official timeslot is available for this session.")
     initial = {
         "title": "Video recording of {acronym} for {timestamp}".format(
             acronym=session.group.acronym,
