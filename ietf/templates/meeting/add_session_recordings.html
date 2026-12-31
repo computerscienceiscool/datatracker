@@ -33,7 +33,11 @@
                 <tbody>
                 {% for sp in already_linked %}{% with recording_doc=sp.document %}
                     <tr>
-                        <td>{{ recording_doc.title }}</td>
+                        <td>{{ recording_doc.title }}
+                            {% if recording_doc.group_id == session.group_id %}
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'ietf.meeting.recording_views.edit_recording' num=session.meeting.number session_id=session.pk document_id=recording_doc.pk %}">Correct reference</a>
+                            {% endif %}
+                        </td>
                         <td><a href="{{ recording_doc.external_url }}">{{ recording_doc.external_url }}</a></td>
                         <td>
                             <button type="submit"

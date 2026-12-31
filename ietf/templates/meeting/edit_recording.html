@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+{% block title %}Correct recording reference{% endblock %}
+{% block content %}
+<h1>Correct recording reference</h1>
+<p>{{ session.group.acronym }} · {{ session.meeting.number }} · {{ document.name }}</p>
+<p>Document ID {{ document.pk }}; session link {{ association.pk }}.</p>
+<p>This changes the title or recording link. The document, revision and meeting link remain the same.
+The previous and corrected values, and your account, remain in history. No media is uploaded or checked.</p>
+<form method="post">
+    {% csrf_token %}
+    {% bootstrap_form form %}
+    <button type="submit" class="btn btn-primary">Save correction</button>
+    <a class="btn btn-secondary" href="{% url 'ietf.meeting.views.add_session_recordings' num=session.meeting.number session_id=session.pk %}">Cancel</a>
+</form>
+{% endblock %}
