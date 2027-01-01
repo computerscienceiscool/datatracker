@@ -14,6 +14,7 @@
     {% if material_form %}
         <h2>Manage references</h2>
         <p>Reference an existing public presentation or minutes document. Its owning group maintains the original.</p>
+        <p>Removing a reference only removes it from this group's list. The original material and other groups' references stay in place.</p>
         <form method="post" id="add_materials">
             {% csrf_token %}
             {% bootstrap_field material_form.materials %}
