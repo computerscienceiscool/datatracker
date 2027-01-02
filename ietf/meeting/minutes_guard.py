@@ -1,4 +1,4 @@
-"""Native state, preview and guarded upload for standalone meeting minutes."""
+"""Native state, preview and guarded upload for meeting minutes."""
 
 import json
 import logging
@@ -46,6 +46,9 @@ PREVIEW_HEADER = "Datatracker-Minutes-Preview"
 PREVIEW_SALT = "datatracker.meeting.minutes-preview.v1"
 TRANSITION_SALT = "datatracker.meeting.minutes-transition.v2"
 TRANSITION_OPERATION = "txt_to_pdf"
+SHARED_REVISION_SALT = "datatracker.meeting.minutes-shared-revision.v3"
+SHARED_REVISION_OPERATION = "shared_pdf_revision"
+SIGNING_SALTS = {1: PREVIEW_SALT, 2: TRANSITION_SALT, 3: SHARED_REVISION_SALT}
 PREVIEW_SECONDS = 120
 MAX_SOURCE_BYTES = 4 << 20
 MAX_OUTPUT_BYTES = 16 << 20
@@ -123,14 +126,19 @@ def permitted_session(request, session_id, num, *, locked=False):
         session = target.select_for_update(of=("self",)).first()
         if session is None:
             raise Refusal("state_changed")
+    if request.build_absolute_uri("/").rstrip("/") != settings.IDTRACKER_BASE_URL.rstrip("/"):
+        raise Refusal("forbidden", 403)
+    require_material_permission(session, request.user)
+    return session
+
+
+def require_material_permission(session, user):
     if (
-        not session.can_manage_materials(request.user)
-        or (session.is_material_submission_cutoff() and not has_role(request.user, "Secretariat"))
+        not session.can_manage_materials(user)
+        or (session.is_material_submission_cutoff() and not has_role(user, "Secretariat"))
         or session_is_inactive(session)
-        or request.build_absolute_uri("/").rstrip("/") != settings.IDTRACKER_BASE_URL.rstrip("/")
     ):
         raise Refusal("forbidden", 403)
-    return session
 
 
 def validator_id():
@@ -243,12 +251,46 @@ def minutes_state(session, actor_id, *, locked=False):
     return state
 
 
-def transition_effects(session, state, extension):
+def shared_revision_scope(session, state, user):
+    """Lock and check every association in the complete, unfiltered review state."""
+    document = state["document"]
+    links = state["links"]
+    if (
+        document is None or len(links) < 2 or document["owner_group_id"] != str(session.group_id)
+        or any(link["owner_group_id"] != document["owner_group_id"] for link in links)
+    ):
+        raise Refusal("unsupported_scope")
+    sessions = {
+        str(peer.pk): peer for peer in Session.objects.not_deleted().filter(
+            pk__in=[link["session_id"] for link in links], meeting_id=session.meeting_id,
+            group_id=session.group_id,
+        ).order_by("pk").select_for_update()
+    }
+    if len(sessions) != len(links):
+        raise Refusal("unsupported_scope")
+    fingerprints = {}
+    for peer in sessions.values():
+        peer.meeting = session.meeting
+        require_material_permission(peer, user)
+        lock_official_schedule(peer)
+        status = current_session_status(peer)
+        if (
+            status is None or status.slug != "sched" or not peer.official_timeslotassignment()
+            or peer.presentations.filter(document__type_id="minutes").count() != 1
+        ):
+            raise Refusal("unsupported_scope")
+        fingerprints[str(peer.pk)] = schedule_fingerprint(peer)
+    return fingerprint_json(fingerprints)
+
+
+def revision_effects(session, state, extension, *, version):
     current = state["document"]
     status = current_session_status(session)
+    shared = version == 3
     if (
-        current is None or len(state["links"]) != 1 or current["owner_group_id"] != str(session.group_id)
-        or current["output"]["extension"] != ".txt" or extension != ".pdf"
+        current is None or current["owner_group_id"] != str(session.group_id)
+        or (not shared and len(state["links"]) != 1)
+        or current["output"]["extension"] != (".pdf" if shared else ".txt") or extension != ".pdf"
         or status is None or status.slug != "sched"
         or len(current["revision"]) != 2 or current["revision"] == "99"
     ):
@@ -285,17 +327,23 @@ def transition_effects(session, state, extension):
                     .values_list("content", flat=True).first())
         if previous is None or fingerprint(previous)["sha256"] != output["sha256"]:
             raise Refusal("unsupported_scope")
-    return {
-        "document_id": current["id"], "link_id": state["links"][0]["id"],
+    effects = {
+        "document_id": current["id"],
         "next_revision": revision, "revision_event_type": "new_revision", "actor_id": state["actor_id"],
         "previous_download_route": current["download_route"],
         "new_download_route": f"{current_route}-{revision}.pdf", "current_download_route": current_route,
         "storage_profile": "local-filesystem+blobdb" if blob_enabled else "local-filesystem",
-        "destination_absent": True, "session_status": status.slug,
+        "destination_absent": True,
     }
+    if shared:
+        effects["previous_links"] = state["links"]
+        effects["next_links"] = [{**link, "revision": revision} for link in state["links"]]
+    else:
+        effects.update(link_id=state["links"][0]["id"], session_status=status.slug)
+    return effects
 
 
-def reviewed_upload(request, session, state, *, transition=False):
+def reviewed_upload(request, session, state, *, version=1):
     if (
         not settings.MEETING_MATERIALS_SERVE_LOCALLY
         or connection.vendor != "postgresql"
@@ -322,8 +370,8 @@ def reviewed_upload(request, session, state, *, transition=False):
     source = {"filename": upload.name, "declared_mime": upload.content_type, **fingerprint(upload.read())}
     upload.seek(0)
     current = state["document"]
-    effects = transition_effects(session, state, extension) if transition else None
-    if not transition and current is not None and (
+    effects = revision_effects(session, state, extension, version=version) if version != 1 else None
+    if version == 1 and current is not None and (
         len(state["links"]) != 1 or current["owner_group_id"] != str(session.group_id)
         or current["output"]["extension"] != extension or int(current["revision"]) >= 999999
     ):
@@ -347,8 +395,9 @@ def reviewed_upload(request, session, state, *, transition=False):
         "state": state, "operation": "revise" if current else "create",
         "source": source, "normalized": representation(content, extension),
     }
-    if transition:
-        review.update(operation=TRANSITION_OPERATION, effects=effects)
+    if effects is not None:
+        operation = SHARED_REVISION_OPERATION if version == 3 else TRANSITION_OPERATION
+        review.update(operation=operation, effects=effects)
     return review, content
 
 
@@ -369,24 +418,32 @@ def preview_view(request, session_id, num):
 
 @require_POST
 def transition_preview_view(request, session_id, num):
-    return preview_upload(request, session_id, num, transition=True)
+    return preview_upload(request, session_id, num, version=2)
 
 
-def preview_upload(request, session_id, num, *, transition=False):
-    version = 2 if transition else 1
+@require_POST
+def shared_revision_preview_view(request, session_id, num):
+    return preview_upload(request, session_id, num, version=3)
+
+
+def preview_upload(request, session_id, num, *, version=1):
     try:
         with transaction.atomic():
             session = permitted_session(request, session_id, num, locked=True)
             lock_official_schedule(session)
-            state = minutes_state(session, request.user.person.pk)
-            if transition:
+            state = minutes_state(session, request.user.person.pk, locked=version == 3)
+            if version != 1:
                 blob_alias_for_upload()
-            review, _ = reviewed_upload(request, session, state, transition=transition)
+            schedule = (shared_revision_scope(session, state, request.user)
+                        if version == 3 else schedule_fingerprint(session))
+            review, _ = reviewed_upload(request, session, state, version=version)
+            if version == 3:
+                review["effects"]["schedule_fingerprint"] = schedule
             expires = timezone.now() + timedelta(seconds=PREVIEW_SECONDS)
             binding = signing.dumps(
                 {"state": fingerprint_json(state), "review": fingerprint_json(review),
-                 "schedule": schedule_fingerprint(session)},
-                salt=TRANSITION_SALT if transition else PREVIEW_SALT,
+                 "schedule": schedule},
+                salt=SIGNING_SALTS[version],
             )
             return response("preview_ready", version=version, **review,
                             expires_at=expires.isoformat().replace("+00:00", "Z"), binding=binding)
@@ -442,11 +499,15 @@ def blob_alias_for_upload():
 
 @require_POST
 def transition_submit_view(request, session_id, num):
-    return guarded_submit(request, session_id, num, transition=True)
+    return guarded_submit(request, session_id, num, version=2)
 
 
-def guarded_submit(request, session_id, num, *, transition=False):
-    version = 2 if transition else 1
+@require_POST
+def shared_revision_submit_view(request, session_id, num):
+    return guarded_submit(request, session_id, num, version=3)
+
+
+def guarded_submit(request, session_id, num, *, version=1):
     try:
         with transaction.atomic():
             session = permitted_session(request, session_id, num, locked=True)
@@ -454,21 +515,25 @@ def guarded_submit(request, session_id, num, *, transition=False):
             if not supplied or len(supplied) > 4096:
                 raise Refusal("invalid_input", 422)
             try:
-                binding = signing.loads(supplied, salt=TRANSITION_SALT if transition else PREVIEW_SALT,
+                binding = signing.loads(supplied, salt=SIGNING_SALTS[version],
                                         max_age=PREVIEW_SECONDS)
             except signing.SignatureExpired as error:
                 raise Refusal("preview_expired", 422) from error
             except signing.BadSignature as error:
                 raise Refusal("invalid_input", 422) from error
             lock_official_schedule(session)
-            if binding.get("schedule") != schedule_fingerprint(session):
-                raise Refusal("state_changed")
             actor = request.user.person.pk
             state = minutes_state(session, actor, locked=True)
             if binding["state"] != fingerprint_json(state):
                 raise Refusal("state_changed")
+            schedule = (shared_revision_scope(session, state, request.user)
+                        if version == 3 else schedule_fingerprint(session))
+            if binding.get("schedule") != schedule:
+                raise Refusal("state_changed")
             blob_alias = blob_alias_for_upload()
-            review, content = reviewed_upload(request, session, state, transition=transition)
+            review, content = reviewed_upload(request, session, state, version=version)
+            if version == 3:
+                review["effects"]["schedule_fingerprint"] = schedule
             if binding["review"] != fingerprint_json(review):
                 raise Refusal("state_changed")
             normalized = review["normalized"]
@@ -481,13 +546,14 @@ def guarded_submit(request, session_id, num, *, transition=False):
                     save_session_minutes_revision(
                         session=session, file=None, ext=normalized["extension"], request=request,
                         write_upload=staged.write,
+                        reviewed_link_ids=([link["id"] for link in state["links"]] if version == 3 else None),
                     )
                     if settings.ENABLE_BLOBSTORAGE:
                         resolve_uploaded_material(session.meeting, session.minutes())
                     committed = minutes_state(session, actor, locked=True)
                     if committed["kind"] != "current" or committed["document"]["output"] != normalized:
                         raise SaveMaterialsError("Guarded Minutes revision failed native verification")
-                    if transition:
+                    if version != 1:
                         effects = review["effects"]
                         document = committed["document"]
                         if (
@@ -495,17 +561,19 @@ def guarded_submit(request, session_id, num, *, transition=False):
                             or document["revision"] != effects["next_revision"]
                             or document["revision_actor_id"] != effects["actor_id"]
                             or document["download_route"] != effects["new_download_route"]
-                            or len(committed["links"]) != 1 or committed["links"][0]["id"] != effects["link_id"]
+                            or committed["links"] != [
+                                {**link, "revision": effects["next_revision"]} for link in state["links"]
+                            ]
                         ):
-                            raise SaveMaterialsError("Guarded Minutes transition differed from its reviewed effects")
+                            raise SaveMaterialsError("Guarded Minutes revision differed from its reviewed effects")
             except Exception:
                 # Still inside the writer lock. Database work rolls back with the active transactions.
                 staged.discard()
                 raise
             created = review["operation"] == "create"
         fields = {"state": committed}
-        if transition:
-            fields.update(operation=TRANSITION_OPERATION, effects=review["effects"])
+        if version != 1:
+            fields.update(operation=review["operation"], effects=review["effects"])
         return response("created" if created else "revised", 201 if created else 200, version=version, **fields)
     except Refusal as error:
         return response(str(error), error.status, version=version)

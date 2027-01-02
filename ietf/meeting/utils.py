@@ -1063,11 +1063,16 @@ def material_content(doc, meeting):
         return None
 
 
-def save_session_minutes_revision(session, file, ext, request, encoding=None, also_sessions=(), replace=False, narrative=False, write_upload=None):
+def save_session_minutes_revision(
+    session, file, ext, request, encoding=None, also_sessions=(), replace=False, narrative=False,
+    write_upload=None, *, reviewed_link_ids=None,
+):
     """Creates or updates session minutes records
 
     Store the new file and update the native revision, event and associations.
     An optional writer can supply already validated, staged content.
+    A guarded shared revision may supply locked, reviewed association IDs
+    for an in-place revision update without the normal link or displacement workflow.
 
     The minutes are linked to session, to also_sessions, and to every session already linked to the
     document, displacing whatever minutes those sessions had. With replace, a session that already has
@@ -1123,7 +1128,10 @@ def save_session_minutes_revision(session, file, ext, request, encoding=None, al
         rev=doc.rev,
     )
     doc.save_with_history([e])
-    link_material_to_sessions(doc, session, also_sessions)
+    if reviewed_link_ids is None:
+        link_material_to_sessions(doc, session, also_sessions)
+    elif doc.presentations.filter(pk__in=reviewed_link_ids).update(rev=doc.rev) != len(reviewed_link_ids):
+        raise SaveMaterialsError("The reviewed Minutes associations could not all be revised")
     return warnings
 
 

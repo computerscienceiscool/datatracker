@@ -344,8 +344,38 @@ and `/home/jj/lab/jjparallel-dt-evidence-minutes-ordering-fixed-20270102`.
 The before suite ran 21 tests with two failures. The corrected suite ran
 23 tests and exited 0, including native upload and ordinary UI regressions.
 The fixture, HTTP material checks and restart passed. Both runtimes
-reported cleanup and source preservation. Repo-local TODO 008 remains
-open for the independent mapper run against the committed ordering fix.
+reported cleanup and source preservation. The tested fix was published and
+the JJ-owned branch verified at `89db7543675f5ff3667fa419eea1621d9896f7ac`.
+The independent mapper proof on that exact native commit used mapper
+`2896026511a9dfd656c7b4800fee820f605340ab` and passed 28 checks over 20
+requests. It observed PostgreSQL blocking ordinary removal behind the
+Meeting lock, one native unlink, stale v1/v2 preview refusal after slot
+moves and removal, and `403` after cancellation. It verified the original
+bytes and revision event and removed its separate database and runtime.
+[Mapper TODO 032 evidence](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/85efb99e9a0b3b0e1938e3a1723ac7657817ff21/docs/coordination-26-09-status.md#todo-032-native-minutes-removal-and-schedule-freshness).
+Repo-local TODO 008 is complete.
+
+### Guarded shared PDF Minutes revision
+
+JJ approved revising one active PDF across all its existing associations
+in one scheduled meeting and owning group. The dedicated v3 preview and
+submit routes check native material permission, cutoff and schedule for each
+linked session. The signed preview binds the complete ordered set, schedule
+fingerprint, current revision and exact old/new bytes. A successful write
+updates only the reviewed link revision fields and records one native
+revision event. V1 state recovery, v1/v2 writes and ordinary upload routes
+remain available under their existing rules.
+
+The standard private disposable reconstruction invocation with
+`DT_STABLE_PROOF=1 DT_MINUTES_GUARD_PROOF=1` used
+`/home/jj/lab/jjparallel-dt-evidence-minutes-shared-v3-20270102`.
+All 29 native tests passed, including six new v3 tests for exact old/new and
+current PDF routes, same document/link IDs, peer permission and
+inactivity, foreign or ambiguous associations, peer slot drift and link
+addition, distinct signing scopes and storage rollback. The fixture, HTTP
+material checks and restart passed. The owned runtime was cleaned up and
+the source was preserved. Independent compiled mapper acceptance remains
+open under repo-local TODO 009.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 

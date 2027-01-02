@@ -14,7 +14,7 @@ from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from ietf.blobdb.models import Blob, ResolvedMaterial
-from ietf.doc.models import Document, StoredObject
+from ietf.doc.models import Document, NewRevisionDocEvent, StoredObject
 from ietf.group.factories import GroupFactory, RoleFactory
 from ietf.meeting.factories import MeetingFactory, SessionFactory
 from ietf.meeting import minutes_guard
@@ -26,6 +26,7 @@ from ietf.person.factories import PersonFactory
 HTML = b"<!doctype html><html><body><p>Review this update.</p><!-- private draft --></body></html>"
 TXT = b"Minutes from the fictional meeting.\nThe group reached agreement.\n"
 PDF = Path(__file__).with_name("test_procmat.pdf").read_bytes()
+REVISED_PDF = PDF + b"\n% Fictional revised minutes\n"
 
 
 class MinutesFixture:
@@ -92,6 +93,119 @@ class MinutesFixture:
     def transition(self, client=None, *, action="transition_preview", binding=None, **fields):
         return self.upload(client or self.client, action=action, binding=binding,
                            **({"name": "notes.pdf", "body": PDF, "mime": "application/pdf"} | fields))
+
+    def shared_fixture(self):
+        peer = SessionFactory(group=self.group, meeting=self.session.meeting)
+        result = self.upload(self.client, name="notes.pdf", body=PDF, mime="application/pdf")
+        self.assertEqual(result.status_code, 302)
+        document = self.session.minutes()
+        peer.presentations.create(document=document, rev=document.rev)
+        return peer
+
+    def shared_revision(self, client=None, *, action="shared_revision_preview", binding=None, **fields):
+        return self.upload(client or self.client, action=action, binding=binding,
+                           **({"name": "notes.pdf", "body": REVISED_PDF, "mime": "application/pdf"} | fields))
+
+
+class GuardedSharedMinutesTests(MinutesFixture, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.peer = self.shared_fixture()
+        self.state = self.client.get(self.route("state")).json()["state"]
+
+    def test_preview_and_commit_preserve_all_links_and_prior_pdf(self):
+        schedule_response = self.shared_revision()
+        self.assertEqual(schedule_response.status_code, 200, schedule_response.content[:350])
+        self.assertEqual(schedule_response["Cache-Control"], "no-store")
+        preview = schedule_response.json()
+        self.assertEqual(preview["operation"], "shared_pdf_revision")
+        self.assertEqual(preview["schema_version"], 3)
+        self.assertEqual(preview["state"], self.state)
+        self.assertEqual(preview["normalized"], {
+            "media_type": "application/pdf", "extension": ".pdf",
+            "sha256": hashlib.sha256(REVISED_PDF).hexdigest(), "bytes": len(REVISED_PDF),
+        })
+        effects = preview["effects"]
+        self.assertEqual(effects["previous_links"], self.state["links"])
+        self.assertEqual(len(effects["previous_links"]), 2)
+        self.assertEqual(effects["next_links"], [{**link, "revision": "01"} for link in self.state["links"]])
+        self.assertRegex(effects["schedule_fingerprint"], r"^[0-9a-f]{64}$")
+        self.assertEqual(self.client.get(effects["current_download_route"]).content, PDF)
+        self.assertFalse(list(self.directory.rglob("*-01.*")))
+        response = self.shared_revision(action="shared_revision_submit", binding=preview["binding"])
+        self.assertEqual(response.status_code, 200, response.content[:350])
+        receipt = response.json()
+        self.assertEqual(receipt["effects"], effects)
+        self.assertEqual(receipt["state"]["links"], effects["next_links"])
+        self.assertEqual(receipt["state"]["document"]["id"], self.state["document"]["id"])
+        self.assertEqual(receipt["state"]["document"]["revision_actor_id"], str(self.actor.pk))
+        self.assertEqual(receipt["state"]["document"]["download_route"], effects["new_download_route"])
+        self.assertEqual(NewRevisionDocEvent.objects.filter(doc_id=effects["document_id"], rev="01").count(), 1)
+        self.assertEqual(self.client.get(self.route("state", self.peer)).json()["state"]["links"], effects["next_links"])
+        self.assertEqual(self.check_download(self.state, self.state["document"]["output"]).content, PDF)
+        self.assertEqual(self.check_download(receipt["state"], preview["normalized"]).content, REVISED_PDF)
+        self.assertEqual(self.client.get(effects["current_download_route"]).content, REVISED_PDF)
+
+    def test_peer_permission_and_inactivity_are_checked(self):
+        preview = self.shared_revision().json()
+        native_permission = Session.can_manage_materials
+        with patch.object(Session, "can_manage_materials", autospec=True,
+                          side_effect=lambda session, user: session.pk != self.peer.pk and native_permission(session, user)):
+            response = self.shared_revision()
+            self.assertEqual(response.json(), {"schema_version": 3, "code": "forbidden"})
+            response = self.shared_revision(action="shared_revision_submit", binding=preview["binding"])
+            self.assertEqual(response.json(), {"schema_version": 3, "code": "forbidden"})
+        SchedulingEvent.objects.create(session=self.peer, status_id="canceled", by=self.actor)
+        self.assertEqual(self.shared_revision().json(), {"schema_version": 3, "code": "forbidden"})
+        self.assertFalse(list(self.directory.rglob("*-01.*")))
+
+    def test_foreign_link_and_extra_minutes_are_refused(self):
+        foreign = GroupFactory(type_id="wg", state_id="active")
+        Session.objects.filter(pk=self.peer.pk).update(group=foreign)
+        self.assertEqual(self.shared_revision().json(), {"schema_version": 3, "code": "unsupported_scope"})
+        Session.objects.filter(pk=self.peer.pk).update(group=self.group)
+        other = Document.objects.create(name="minutes-fictional-unreviewed", type_id="minutes", group=self.group)
+        self.peer.presentations.create(document=other, rev="00")
+        self.assertEqual(self.shared_revision().json(), {"schema_version": 3, "code": "unsupported_scope"})
+        self.assertFalse(list(self.directory.rglob("*-01.*")))
+
+    def test_peer_schedule_move_and_added_link_invalidate_review(self):
+        original = self.shared_revision().json()
+        slot = self.peer.official_timeslotassignment().timeslot
+        TimeSlot.objects.filter(pk=slot.pk).update(time=slot.time + timedelta(minutes=30))
+        self.assertEqual(self.client.get(self.route("state")).json()["state"], self.state)
+        response = self.shared_revision(action="shared_revision_submit", binding=original["binding"])
+        self.assertEqual(response.json(), {"schema_version": 3, "code": "state_changed"})
+        renewed = self.shared_revision().json()
+        self.assertNotEqual(renewed["effects"]["schedule_fingerprint"], original["effects"]["schedule_fingerprint"])
+        third = SessionFactory(group=self.group, meeting=self.session.meeting)
+        third.presentations.create(document_id=self.state["document"]["id"], rev="00")
+        response = self.shared_revision(action="shared_revision_submit", binding=renewed["binding"])
+        self.assertEqual(response.json(), {"schema_version": 3, "code": "state_changed"})
+        self.assertFalse(list(self.directory.rglob("*-01.*")))
+
+    def test_bindings_and_explicit_scope_are_separate(self):
+        preview = self.shared_revision().json()
+        response = self.upload(self.client, binding=preview["binding"])
+        self.assertEqual(response.json(), {"schema_version": 1, "code": "invalid_input"})
+        response = self.transition(action="transition_submit", binding=preview["binding"])
+        self.assertEqual(response.json(), {"schema_version": 2, "code": "invalid_input"})
+        for fields in ({"scope": "replace"}, {"apply_to_sessions": [self.peer.pk]},
+                       {"name": "notes.txt", "body": TXT, "mime": "text/plain"}):
+            self.assertEqual(self.shared_revision(**fields).json(),
+                             {"schema_version": 3, "code": "unsupported_scope"})
+        self.assertFalse(list(self.directory.rglob("*-01.*")))
+
+    def test_storage_failure_keeps_all_links_prior_bytes_and_history(self):
+        preview = self.shared_revision().json()
+        with patch("ietf.meeting.minutes_guard.resolve_uploaded_material", side_effect=OSError("fixture failure")):
+            response = self.shared_revision(action="shared_revision_submit", binding=preview["binding"])
+        self.assertEqual(response.json(), {"schema_version": 3, "code": "storage_uncertain"})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(self.client.get(self.route("state")).json()["state"], self.state)
+        self.assertFalse(NewRevisionDocEvent.objects.filter(doc_id=self.state["document"]["id"], rev="01").exists())
+        self.assertFalse(Blob.objects.filter(bucket="minutes", name__endswith="-01.pdf").exists())
+        self.assertFalse(list(self.directory.rglob("*-01.*")))
 
 
 class GuardedMinutesTests(MinutesFixture, TestCase):

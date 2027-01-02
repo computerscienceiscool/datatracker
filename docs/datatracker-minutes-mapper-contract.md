@@ -246,3 +246,53 @@ moves while the session stays scheduled, obtain a fresh preview after
 `409 state_changed`. A completed cancellation returns `403 forbidden`.
 Bindings issued before this change need a fresh preview. The v1 and v2
 JSON schemas and the native ordinary upload behavior are unchanged.
+
+## Shared PDF revision v3
+
+JJ approved revising one existing active PDF Minutes document across all
+its existing links in one meeting and one owning group. Each linked session
+must be currently scheduled and pass Datatracker's material permissions,
+cutoff and inactivity checks. Every linked session must point to this as
+its only Minutes document. The endpoint rejects cross-group or cross-meeting
+links, ambiguous and inactive records, replacement, new links and any
+format change. The current PDF must have an exact local download and,
+when enabled, identical prior BlobDB bytes.
+
+Use the authenticated v1 `GET /meeting/{meeting}/session/{id}/minutes/state`
+for current state and recovery. Send one PDF as multipart `file` with
+`csrfmiddlewaretoken` to
+`POST /meeting/{meeting}/session/{id}/minutes/shared-revision/preview`.
+Preview persists no document, revision, link or material. A successful
+preview has `schema_version: 3`, `code: "preview_ready"`,
+`operation: "shared_pdf_revision"`, and fields `state`, `source`,
+`normalized`, `effects`, `expires_at` and `binding`. The normalized
+representation has exactly the uploaded PDF's SHA-256 and byte count.
+
+The effects are `document_id`, `next_revision`, `revision_event_type`,
+`actor_id`, `previous_download_route`, `new_download_route`,
+`current_download_route`, `storage_profile`, `destination_absent`,
+`previous_links`, `next_links` and `schedule_fingerprint`. Each link
+array uses the v1 `id`, `session_id`, `owner_group_id` and `revision`
+fields in ascending numeric association ID order. The only link field that
+changes is `revision`. The schedule fingerprint is a lowercase hexadecimal
+SHA-256 of all affected sessions' reviewed schedule coordinates, for
+comparing renewed previews before submit.
+
+Submit the same multipart PDF and CSRF field to
+`POST /meeting/{meeting}/session/{id}/minutes/shared-revision`, with the
+opaque binding in `Datatracker-Minutes-Preview`. The binding expires after
+120 seconds and has a distinct v3 issuer. The write checks the same actor,
+origin, document, revision, full link set, schedule, native validation and
+expected bytes under locks shared with ordinary Minutes writers. It adds
+one native revision and event, updates each reviewed link in place and
+keeps the previous revision bytes. HTTP 200 returns `schema_version`,
+`code: "revised"`, `operation`, committed `state` and the exact reviewed
+`effects`.
+
+The application returns versioned `403 forbidden`, `409 unsupported_scope`
+or `state_changed`, and `422 invalid_input` or `preview_expired` before
+material mutation. HTTP and CSRF middleware can still return their native
+non-JSON errors. Submit once. For a lost response or `503 storage_uncertain`,
+reconcile via authenticated v1 GET and exact previous, new and current
+downloads. Compare the committed document, revision event and actor, all
+reviewed links and exact artifact bytes. A mismatch requires review.
