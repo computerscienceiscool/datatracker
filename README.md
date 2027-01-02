@@ -24,6 +24,7 @@
     - [Git Cloning Tips](#git-cloning-tips)
     - [Docker Dev Environment](docker/README.md)
 - [Database & Assets](#database--assets)
+- [Guarded PDF Minutes split](#guarded-pdf-minutes-split)
 - [Old Datatracker Branches](https://github.com/ietf-tools/old-datatracker-branches/branches/all)
 - [Frontend Development](#frontend-development)
     - [Intro](#intro)
@@ -41,6 +42,34 @@
     - [Diff Tool](#diff-tool)
 
 ---
+
+### Guarded PDF Minutes split
+
+This fork's v4 mapper interface supports splitting an existing PDF Minutes
+document shared by exactly two scheduled sessions in one meeting and owning
+group. The Datatracker account must be able to manage materials for both
+sessions under the existing permission and cutoff rules. The source must
+have the initiating session's canonical name, and the peer's canonical
+name and material namespace must be unused.
+
+The sessions start with one shared Document. The owner keeps its Document
+ID, history, prior PDFs and existing session link. The peer keeps its
+session link but receives a separate canonical Document with the exact
+pre-split PDF at revision `00` and a copy-provenance event. Later edits
+revise only the selected document and its link.
+
+The operation requires local material serving and one PostgreSQL database
+for the application and native BlobDB namespace checks. If BlobDB is enabled,
+its replication must be disabled. It rechecks both sessions under the native Meeting writer lock
+and stages the two files without overwrites. Known write failures roll back
+the rows and clean the staged files. A lost response or uncertain commit
+requires authenticated GET-only reconciliation of both documents and their
+exact downloads. It can leave staged files that require operator review.
+
+The split covers PDF to PDF only, with one peer. Recursive reclaim,
+cross-group or cross-meeting splits, collision repair, and other formats
+are outside v4. The existing v1–v3 routes and ordinary upload behavior remain
+available. [Wire protocol and recovery details](docs/datatracker-minutes-mapper-contract.md#one-peer-pdf-replacement-v4).
 
 ### Getting Started
 

@@ -251,7 +251,7 @@ def minutes_state(session, actor_id, *, locked=False):
     return state
 
 
-def shared_revision_scope(session, state, user):
+def locked_shared_minutes_sessions(session, state, user):
     """Lock and check every association in the complete, unfiltered review state."""
     document = state["document"]
     links = state["links"]
@@ -268,7 +268,6 @@ def shared_revision_scope(session, state, user):
     }
     if len(sessions) != len(links):
         raise Refusal("unsupported_scope")
-    fingerprints = {}
     for peer in sessions.values():
         peer.meeting = session.meeting
         require_material_permission(peer, user)
@@ -279,8 +278,12 @@ def shared_revision_scope(session, state, user):
             or peer.presentations.filter(document__type_id="minutes").count() != 1
         ):
             raise Refusal("unsupported_scope")
-        fingerprints[str(peer.pk)] = schedule_fingerprint(peer)
-    return fingerprint_json(fingerprints)
+    return sessions
+
+
+def shared_revision_scope(session, state, user):
+    sessions = locked_shared_minutes_sessions(session, state, user)
+    return fingerprint_json({ident: schedule_fingerprint(peer) for ident, peer in sessions.items()})
 
 
 def revision_effects(session, state, extension, *, version):

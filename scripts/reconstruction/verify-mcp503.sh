@@ -109,7 +109,7 @@ if [[ "${DT_EDITOR_REGRESSION_PROOF:-0}" == 1 || "${DT_MINUTES_GUARD_PROOF:-0}" 
     cp "$here/check-editor-regressions.py" "$runtime/input/check-editor-regressions.py"
 fi
 if [[ "${DT_MINUTES_GUARD_PROOF:-0}" == 1 ]]; then
-    for file in ietf/doc/storage.py ietf/meeting/{minutes_guard,test_minutes_guard,urls,utils,views}.py; do
+    for file in ietf/doc/storage.py ietf/meeting/{minutes_guard,minutes_replacement,test_minutes_guard,test_minutes_replacement,urls,utils,views}.py; do
         cp "$repo/$file" "$runtime/source/$file"
     done
 fi
@@ -318,7 +318,7 @@ if [[ "${DT_MINUTES_GUARD_PROOF:-0}" == 1 ]]; then
     logged minutes-guard django shell --settings=ietf.reconstruction_test_settings \
         -c '
 legacy = "ietf.meeting.tests_views.MaterialsTests."
-test_modules = ["ietf.meeting.test_minutes_guard"] + [
+test_modules = ["ietf.meeting.test_minutes_guard", "ietf.meeting.test_minutes_replacement"] + [
     legacy + name for name in (
         "test_upload_minutes_agenda",
         "test_upload_minutes_agenda_apply_to_all_covers_scheduled_sessions_only",

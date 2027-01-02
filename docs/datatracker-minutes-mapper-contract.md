@@ -296,3 +296,66 @@ non-JSON errors. Submit once. For a lost response or `503 storage_uncertain`,
 reconcile via authenticated v1 GET and exact previous, new and current
 downloads. Compare the committed document, revision event and actor, all
 reviewed links and exact artifact bytes. A mismatch requires review.
+
+## One-peer PDF replacement v4
+
+The [root README](../README.md#guarded-pdf-minutes-split) describes the
+supported scope and storage limits. Use the same authenticated Django
+session, allowed origin, and existing material permissions for both sessions.
+V4 checks an active PDF document with exactly two existing same-group,
+same-meeting links at the current revision. Both sessions must be scheduled
+and must have exactly this one Minutes link. Both names are derived with
+the native session-specific naming function. It uses the scheduled minute,
+so two distinct slots can still yield a collision.
+The source must be at a two-digit revision from `00` through `98`.
+The upload limit is 4 MiB and the prior PDF read limit is 16 MiB.
+
+Send one PDF as multipart `file` with `csrfmiddlewaretoken` to
+`POST /meeting/{meeting}/session/{owner_id}/minutes/replacement/preview`.
+The peer comes from the existing links. Compare its session ID with the
+explicit peer selected in the mapper. Preview uses `schema_version: 4`,
+`code: "preview_ready"`, `operation: "pdf_one_peer_replacement"`, and
+fields `state`, `peer_state`, `source`, `normalized`, `effects`,
+`expires_at` and `binding`. Both states use the v1 state shape. The preview
+persists no material, event or association.
+
+The effects are `document_id`, `next_revision`, `revision_event_type`,
+`actor_id`, `previous_download_route`, `new_download_route`,
+`current_download_route`, `storage_profile`, `destination_absent`,
+`schedule_fingerprint`, `previous_links`, `owner_link`, `peer_link`,
+`peer_name`, `peer_download_route` and `peer_current_download_route`.
+`previous_links` is the complete ascending association ID list. Each
+expected link uses the v1 link shape, with the original IDs and a changed
+revision. `peer_link.revision` is `"00"`. The schedule digest binds
+both sessions. A renewed preview must match all reviewed effects and
+representations before arming an attempt.
+
+Send the same file and CSRF field to the explicit
+`POST /meeting/{meeting}/session/{owner_id}/minutes/replacement` route
+once, with `Datatracker-Minutes-Preview` containing the v4 binding.
+Its 120-second issuer is separate from v1–v3. HTTP 200 has
+`schema_version`, `code: "replaced"`, `operation`, `state`,
+`peer_state`, `copy` and identical reviewed `effects`. The copy has
+`event_id`, `actor_id`, `document_id`, `revision`,
+`source_document_id`, and `source_revision`. Its event is the native
+`added_comment` provenance entry, separate from both revision events.
+
+For a lost response, use
+`GET /meeting/{meeting}/session/{owner_id}/minutes/replacement/state?peer_session_id={peer_id}`.
+This meeting-locked observation returns `schema_version`, `code: "state"`,
+`state`, `peer_state` and `copy` (null if no matching provenance exists).
+Verify both independent IDs and original links, the actor and events,
+and all five exact downloads. The owner prior, peer revision `00` and
+peer current files must match the previous PDF. The new owner revision
+and owner current must match the submitted PDF. Later standalone edits
+can advance one document without changing the other. A result that no
+longer matches the reviewed effects needs operator review.
+
+Known application refusals are versioned `403 forbidden`,
+`409 state_changed` or `unsupported_scope`, and `422 invalid_input`
+or `preview_expired`. Standard HTTP and CSRF middleware retain their
+native responses. A `503 storage_uncertain` or connection loss requires
+reconciliation and never authorizes another POST. Filesystem publication
+is separate from the SQL commit. When a commit outcome is ambiguous, the
+server keeps the staged files in place. An occupied name then blocks a
+new preview until an operator reviews the evidence.

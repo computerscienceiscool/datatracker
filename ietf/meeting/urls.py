@@ -4,7 +4,10 @@ from django.conf import settings
 from django.urls import include
 from django.views.generic import RedirectView
 
-from ietf.meeting import grid_editor_views, minutes_guard, recording_views, views, views_proceedings, views_session_request
+from ietf.meeting import (
+    grid_editor_views, minutes_guard, minutes_replacement, recording_views, views,
+    views_proceedings, views_session_request,
+)
 from ietf.utils.urls import url
 
 class AgendaRedirectView(RedirectView):
@@ -28,6 +31,9 @@ safe_for_all_meeting_types = [
     url(r'^session/(?P<session_id>\d+)/minutes/transition$', minutes_guard.transition_submit_view),
     url(r'^session/(?P<session_id>\d+)/minutes/shared-revision/preview$', minutes_guard.shared_revision_preview_view),
     url(r'^session/(?P<session_id>\d+)/minutes/shared-revision$', minutes_guard.shared_revision_submit_view),
+    url(r'^session/(?P<session_id>\d+)/minutes/replacement/state$', minutes_replacement.state_view),
+    url(r'^session/(?P<session_id>\d+)/minutes/replacement/preview$', minutes_replacement.preview_view),
+    url(r'^session/(?P<session_id>\d+)/minutes/replacement$', minutes_replacement.submit_view),
     url(r'^session/(?P<session_id>\d+)/narrativeminutes$', views.upload_session_narrativeminutes),
     url(r'^session/(?P<session_id>\d+)/agenda$', views.upload_session_agenda),
     url(r'^session/(?P<session_id>\d+)/import/minutes$', views.import_session_minutes),

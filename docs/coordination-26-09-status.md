@@ -407,6 +407,32 @@ and test databases.
 [Mapper TODO 033 evidence](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/4e3a9a002b7c5153c2235c3a2d570c693a0f178a/docs/coordination-26-09-status.md#todo-033-native-shared-pdf-mapper-proof).
 Repo-local TODO 009 is complete for the authorized shared PDF scope.
 
+### Bounded one-peer PDF Minutes replacement
+
+JJ approved the v4 split for one owner and one peer in the same meeting
+and owning group. The owner retains its document and revision history.
+The peer retains its association ID and receives a distinct canonical
+Document at revision `00` with the exact prior PDF and source provenance.
+The [root README](../README.md#guarded-pdf-minutes-split) records the
+supported scope, single-database storage profile, rollback, and GET-only
+recovery. The [v4 contract](datatracker-minutes-mapper-contract.md#one-peer-pdf-replacement-v4)
+specifies the three new routes and their wire fields.
+
+Use the standard private `verify-mcp503.sh` invocation with
+`DT_STABLE_PROOF=1 DT_MINUTES_GUARD_PROOF=1`. The initial evidence at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-replacement-v4-20270102`
+showed five failed assertions and one setup error because the stock fixture
+assigned both slots the same scheduled minute. The corrected fixture
+assigns a distinct minute and has an explicit collision refusal test.
+In the follow-up at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-replacement-corrected-20270102`,
+the full split test passed both later standalone edits and all five
+downloads, and staged-write, association and deferred-constraint failures
+rolled back. The snapshot assertion assumed a successful state body
+when testing denied and canceled peers and required a fixture correction.
+Both disposable runs finished cleanup. Complete native and independent
+mapper acceptance remains tracked in TODO 010.
+
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 
 **Result:** The bounded disposable MCP 503 material-route checkpoint passed.
