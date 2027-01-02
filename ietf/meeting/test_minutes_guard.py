@@ -95,7 +95,11 @@ class MinutesFixture:
                            **({"name": "notes.pdf", "body": PDF, "mime": "application/pdf"} | fields))
 
     def shared_fixture(self):
-        peer = SessionFactory(group=self.group, meeting=self.session.meeting)
+        meeting = self.session.meeting
+        peer = SessionFactory(group=self.group, meeting=meeting, add_to_schedule=False)
+        primary_slot = self.session.official_timeslotassignment().timeslot_id
+        peer_slot = meeting.timeslot_set.exclude(pk=primary_slot).order_by("pk").first()
+        peer.timeslotassignments.create(schedule=meeting.schedule, timeslot=peer_slot)
         result = self.upload(self.client, name="notes.pdf", body=PDF, mime="application/pdf")
         self.assertEqual(result.status_code, 302)
         document = self.session.minutes()
@@ -178,6 +182,8 @@ class GuardedSharedMinutesTests(MinutesFixture, TestCase):
         self.assertEqual(response.json(), {"schema_version": 3, "code": "state_changed"})
         renewed = self.shared_revision().json()
         self.assertNotEqual(renewed["effects"]["schedule_fingerprint"], original["effects"]["schedule_fingerprint"])
+        wrong_pdf = self.shared_revision(action="shared_revision_submit", binding=renewed["binding"], body=PDF)
+        self.assertEqual(wrong_pdf.json(), {"schema_version": 3, "code": "state_changed"})
         third = SessionFactory(group=self.group, meeting=self.session.meeting)
         third.presentations.create(document_id=self.state["document"]["id"], rev="00")
         response = self.shared_revision(action="shared_revision_submit", binding=renewed["binding"])
@@ -204,7 +210,7 @@ class GuardedSharedMinutesTests(MinutesFixture, TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(self.client.get(self.route("state")).json()["state"], self.state)
         self.assertFalse(NewRevisionDocEvent.objects.filter(doc_id=self.state["document"]["id"], rev="01").exists())
-        self.assertFalse(Blob.objects.filter(bucket="minutes", name__endswith="-01.pdf").exists())
+        self.assertFalse(Blob.objects.filter(bucket="minutes", name=f'{self.state["canonical_name"]}-01.pdf').exists())
         self.assertFalse(list(self.directory.rglob("*-01.*")))
 
 
@@ -468,6 +474,37 @@ class GuardedMinutesTransitionTests(MinutesFixture, TestCase):
 
 class GuardedMinutesRaceTests(MinutesFixture, TransactionTestCase):
     fixtures = ["names"]
+
+    def test_shared_revision_commits_once_and_native_removal_invalidates_review(self):
+        peer = self.shared_fixture()
+        reviews = [(target, self.shared_revision(session=target).json()["binding"])
+                   for target in (self.session, peer)]
+        barrier = Barrier(2)
+
+        def submit(target, binding):
+            client = Client()
+            client.force_login(self.actor.user)
+            barrier.wait(timeout=10)
+            return self.shared_revision(client, action="shared_revision_submit",
+                                        binding=binding, session=target).status_code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = [pool.submit(self.run_with_backend, Queue(), lambda target=target, binding=binding: submit(target, binding))
+                       for target, binding in reviews]
+            self.assertEqual(sorted(request.result(timeout=20) for request in results), [200, 409])
+        document = Document.objects.get(pk=self.session.minutes().pk)
+        self.assertEqual(document.rev, "01")
+        self.assertEqual(NewRevisionDocEvent.objects.filter(doc=document, rev="01").count(), 1)
+        self.assertEqual(list(document.presentations.values_list("rev", flat=True)), ["01", "01"])
+        renewed = self.shared_revision().json()
+        route = reverse("ietf.meeting.views.remove_sessionpresentation", kwargs={
+            "num": peer.meeting.number, "session_id": peer.pk, "name": document.name,
+        })
+        self.assertEqual(self.client.post(route).status_code, 302)
+        response = self.shared_revision(action="shared_revision_submit", binding=renewed["binding"])
+        self.assertEqual(response.json(), {"schema_version": 3, "code": "state_changed"})
+        self.assertEqual(document.presentations.get().session_id, self.session.pk)
+        self.assertFalse(list(self.directory.rglob("*-02.*")))
 
     def run_with_backend(self, backend, action):
         close_old_connections()

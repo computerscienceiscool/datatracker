@@ -1,7 +1,8 @@
 # Datatracker TODOs
 
-- [ ] 009 - Implement and independently qualify shared PDF Minutes revisions
-  for the existing links in one meeting and owning group.
+- [x] 009 - Implement and independently qualify shared PDF Minutes revisions
+  for the existing links in one meeting and owning group. Native concurrency
+  and independent mapper recovery passed on `7ef65eb38`.
 - [x] 008 - Independently qualify the native Minutes removal and scheduling
   ordering fix. The native and mapper PostgreSQL regression proofs passed.
 - [x] 007 - Qualify the mapper against native guarded standalone TXT-to-PDF v2

@@ -374,8 +374,38 @@ current PDF routes, same document/link IDs, peer permission and
 inactivity, foreign or ambiguous associations, peer slot drift and link
 addition, distinct signing scopes and storage rollback. The fixture, HTTP
 material checks and restart passed. The owned runtime was cleaned up and
-the source was preserved. Independent compiled mapper acceptance remains
-open under repo-local TODO 009.
+the source was preserved.
+
+The native implementation was published and the JJ-owned branch verified
+at `7ef65eb385d896a3f5a39a875a772364bbcf07d5`. The initial concurrency run at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-shared-race-20270102`
+returned the expected HTTP statuses, then failed a post-write assertion
+that read the test Session's cached Minutes instance. After re-querying
+the saved row, the same implementation passed all 30 native tests at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-shared-race-fixed-20270102`. Concurrent requests from opposite linked
+sessions produced one HTTP 200 and one stale HTTP 409. The document
+advanced by one revision with one event and both links advanced in place.
+Ordinary removal then detached just one link and invalidated a fresh
+preview. The suite also checked a peer-only slot move and a changed PDF
+against the signed source. The native fixture and post-restart reads passed.
+The runtime reported cleanup and source preservation.
+
+The independent mapper built commit `cae3e99cb906054f5f5aecd17e3dc3d4542b6ece`
+and passed 33 v3 assertions over 195 GETs and nine POSTs against the exact
+native pin. A review obtained from the opposite link became stale after
+the successful revision, and its submit returned 409 without partial effects.
+The fixture replaced the native success response with a 503. Authenticated
+GET-only recovery found the same document and both link IDs, the recorded
+actor and revision event, and exact old, new and current PDF bytes. The
+19,612-byte prior PDF matched SHA-256
+`1758a5ba9f49c2f18df26618805d24021b76e7b2dbbeb763464c0c185359d3bf`.
+The 19,625-byte revised and current PDF matched SHA-256
+`0daa6d70390377a925eeabf257302f1b0a22801ffbcc8768ec3c6dc9b9631a49`.
+The same pins passed the affected v1 and v2 suites (67 and 29 assertions)
+and 25 targeted mapper Go checks. The mapper removed its separate runtime
+and test databases.
+[Mapper TODO 033 evidence](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/4e3a9a002b7c5153c2235c3a2d570c693a0f178a/docs/coordination-26-09-status.md#todo-033-native-shared-pdf-mapper-proof).
+Repo-local TODO 009 is complete for the authorized shared PDF scope.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 
