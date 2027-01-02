@@ -1,0 +1,24 @@
+{
+  "tested_checkout": "88631afdbbc314b6fdad9da407df8d3016bcf693",
+  "native_source": "3c2e694501f4e159ea3241ed37180eaedce45747",
+  "fictional": true,
+  "runtime": {
+    "last_phase": "complete",
+    "exit_code": 0,
+    "cleanup_verified": true,
+    "original_source_preserved": true,
+    "host_ports_published": false
+  },
+  "browser": {
+    "document": "/doc/slides-zz-disposable-reconstruction-browser-history/",
+    "historical": "/doc/slides-zz-disposable-reconstruction-browser-history/00/",
+    "download": "/meeting/interim-2099-cswg-recon-browser-01/materials/slides-zz-disposable-reconstruction-browser-history-00.pdf",
+    "filename": "slides-zz-disposable-reconstruction-browser-history-00.pdf",
+    "previous_sha256": "6fd1585a636ace154adee49b3f066e6530b877bec6a2cdc1a0f255de468cae79",
+    "presenter": "Fictional History Presenter",
+    "email": "zz-recon-browser-presenter@example.test",
+    "bytes": 14791,
+    "presenter_search": true,
+    "historical_download": true
+  }
+}

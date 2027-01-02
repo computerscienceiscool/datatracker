@@ -102,6 +102,16 @@ counts, a zero-change rerun, local response bytes and another zero-change
 run after the owned restart. The browser visits the CSWG hierarchy,
 follows session-to-document links and compares both downloaded PDF hashes.
 
+To verify presenter search and a historical PDF with fictional records, use
+`DT_STABLE_PROOF=1 DT_FICTIONAL_BROWSER_PROOF=1` with the same runner
+arguments and a new evidence directory. This optional check adds a test
+meeting, one test presenter without a login, and a two-revision slide only
+after the recorded metadata and routes have passed restart checks.
+Chromium searches by the fictional presenter's email and downloads the
+previous revision through its document page. The approved MCP 503 package
+supplies revision 00 for each real artifact. Real earlier versions and
+presenter bindings require separately supplied, reviewed inputs.
+
 For a manually retained **disposable** native runtime, use
 `python -m django seed_reconstruction /input/seed-inventory.json --document-fixture /input/native-fixture.json --without-identities`
 to preview in a rolled-back transaction. Add `--apply` to persist the

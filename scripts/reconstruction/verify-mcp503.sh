@@ -94,6 +94,10 @@ if [[ "$stable" == 1 ]]; then
     cp "$repo/ietf/meeting/management/commands/seed_reconstruction.py" \
         "$runtime/source/ietf/meeting/management/commands/"
 fi
+if [[ "${DT_FICTIONAL_BROWSER_PROOF:-0}" == 1 ]]; then
+    [[ "$stable" == 1 ]]
+    cp "$here/seed-fictional-browser.py" "$runtime/input/seed-fictional-browser.py"
+fi
 if [[ -n "$editor_source" ]]; then
     [[ "$stable" == 1 ]]
     editor_source=$(realpath -e -- "$editor_source")
@@ -281,4 +285,11 @@ cmp "$evidence/second-snapshot.stdout" "$evidence/after-restart-snapshot.stdout"
 logged after-restart-states state_query
 cmp "$evidence/second-storage-states.stdout" "$evidence/after-restart-states.stdout"
 (cd "$runtime/assets" && sha256sum --check "$here/materials.sha256") >"$evidence/material-hashes-after-restart.txt"
+if [[ "${DT_FICTIONAL_BROWSER_PROOF:-0}" == 1 ]]; then
+    logged fictional-history-seed django shell -c 'exec(open("/input/seed-fictional-browser.py").read())'
+    mkdir "$runtime/fictional-browser"
+    logged fictional-history-browser node "$here/check-mcp503-browser.cjs" "$app" "$runtime/fictional-browser" \
+        "$here/materials.sha256" "$stable" "$runtime/input/prepared-native-fixture.json" \
+        "$runtime/assets/media/reconstruction-fictional-browser.json"
+fi
 phase=complete

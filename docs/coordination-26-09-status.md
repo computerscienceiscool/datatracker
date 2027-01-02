@@ -15,10 +15,10 @@ The bounded checkpoint below remains complete. The expanded worklist is in progr
 | DT-07 | 003 | blocked | Fictional presenter without an account and operator with a chair role passed. Applying confirmed JJ and Steve credits and CSWG chair/delegate requires the four reviewed active target Email bindings; no source Person IDs are reused. |
 | DT-08 | 002 | complete | Qualified local filesystem routing and a distinct disposable native BlobDB alias with replication off. Verified exact native BlobDB contents and SHA-384 after restart. Deployment topology and replication are outside this developer proof. |
 | DT-09 | 004 | complete | The joined stable seed, native routes, associations, states and exact material bytes survived owned app/DB restart. The rerun changed zero rows. BlobDB persistence passed in its separate profile. |
-| DT-10 | 004 | in progress | On the stable reconstruction, Chromium opened the CSWG hierarchy, expanded both reviewed abstracts, followed session links and downloaded both exact PDFs. Real prior-revision artifacts and target presenter bindings are still needed. |
+| DT-10 | 004 | blocked | Chromium passed the recorded hierarchy, expanded abstracts, session links and exact PDFs. Fictional presenter search/display and exact historical PDF also passed. Real-record coverage requires prior-revision metadata/bytes and target presenter bindings. |
 | DT-11 | 004 | complete | Native Datatracker views and the pinned real local editor passed access, import/retry, opaque handoff, freeze/list/export and restart checks. Browser embedding at another origin and multi-host collaboration need a separately configured receiving environment. |
 | DT-12 | 004 | complete | Fresh clone of pushed `7110e92bb` ran the written browser/editor and seed/BlobDB procedures. Both passed with cleanup; Steve's independent run remains DT-19. |
-| DT-13 | 005 | in progress | Remaining runtime reference categories reconciled below. Conditional roles, production-mode rendering, exports/email and chosen release dataset still require the effective target settings and content. |
+| DT-13 | 005 | blocked | Remaining runtime reference categories reconciled below. The next release-wide audit needs representative target roles, effective origins/providers, and the selected dataset and content policy for conditional rendering and exports/email. |
 | DT-14 | 005 | deferred | JSON/proceedings, media and optional services require specific approval or real provider inputs. |
 | DT-15 | 005 | needs decision | Related materials prototype proof is complete. Verified separate fork tip `f2f60955c23814fca9ff5c99ce514ce7224814d0`. Branch adoption and curator policy require a decision. |
 | DT-16 | 005 | blocked | Shared target, JJ's access and pilot agreement are needed for the team workflow trial. |
@@ -130,6 +130,24 @@ volume and scratch state were removed, and the outer replay removed the
 new clone and editor build. Evidence is in
 `/home/jj/lab/jjparallel-dt-evidence-guide-20270101`, including
 `commit.txt`, `checks.txt`, `guide-result.txt` and both runtime receipts.
+The replay confirmation and Minutes proposal were pushed as
+`88631afdbbc314b6fdad9da407df8d3016bcf693`.
+
+The independent fictional history run used `DT_STABLE_PROOF=1
+DT_FICTIONAL_BROWSER_PROOF=1` with the same private input paths. After the
+recorded materials and native post-restart checks passed, it added a fictional
+meeting, slide and presenter in its own database. Chromium found the slide
+by presenter email, displayed the presenter, opened revision 00 from the
+revision list, and downloaded the exact 14,791 historical PDF bytes.
+[Sanitized receipt](evidence/reconstruction/fictional-browser-checkpoint.json).
+Raw evidence is under
+`/home/jj/lab/jjparallel-dt-evidence-fictional-history-native-20270101`.
+Exit 0, cleanup true, source preserved. An earlier isolated run at
+`/home/jj/lab/jjparallel-dt-evidence-fictional-history-20270101` exited 1
+when an ordinary save triggered Datatracker's history assertion. The
+corrected fixture used native `Document.save_with_history()` for both
+versions. The approved MCP 503 archive supplies revision 00; the fictional
+result does not establish an earlier version of either approved deck.
 
 ### Remaining runtime references and decisions
 

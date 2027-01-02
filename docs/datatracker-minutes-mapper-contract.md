@@ -22,6 +22,10 @@ to review. The current HTML upload route stays in place.
   6.4.0 and measured 89 source bytes becoming 29 normalized bytes. Source
   and stored/downloaded bytes can therefore differ during a successful
   upload.
+- `ietf/meeting/views.py:materials_document` serves locally stored HTML/HTM
+  bytes with `Content-Security-Policy: sandbox`. Its response rendering
+  negotiation applies to Markdown. Use an explicit revision and extension
+  when verifying the normalized representation of HTML/HTM.
 - `save_session_minutes_revision` chooses the canonical name and next
   revision before storing the file. `link_material_to_sessions` can advance
   existing links even when the submitted list of additional sessions is
@@ -103,6 +107,16 @@ revision, association set, actor and output digest. The state read and
 verification remain available after preview expiry and provide no
 automatic retry authorization. Authorization for shared operations across every affected
 session is an explicit follow-up decision.
+
+The mapper's provisional mock contract uses
+`Datatracker-Minutes-Preview` as the guarded header. Record numeric IDs
+as canonical decimal strings, revisions as strings, upload sizes as
+nonnegative JSON integers, digests as lowercase hexadecimal SHA-256,
+and expiry in UTC RFC 3339. Sort links by numeric association ID.
+The authorized state response includes the last committed revision event
+and actor IDs, linked revision, content digest and revisioned download
+route for lost-response reconciliation. These provisional names support
+mock tests while the native interface is reviewed.
 
 ## Acceptance on fictional fixtures
 

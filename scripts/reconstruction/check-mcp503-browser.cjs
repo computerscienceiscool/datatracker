@@ -8,7 +8,7 @@ const net = require("node:net");
 const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 
-const [container, work, manifest, stable, fixture] = process.argv.slice(2);
+const [container, work, manifest, stable, fixture, fictional] = process.argv.slice(2);
 assert.match(container, /^jjparallel-dt\.[a-zA-Z0-9]{8}-app$/);
 assert.ok(path.isAbsolute(work));
 const meeting = "mcp-503-cswg-workshop-status";
@@ -90,6 +90,33 @@ async function main() {
             return result.result.value;
         }
         await command("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
+        const hasLink = route => `[...document.links].some(el => el.getAttribute('href') === ${JSON.stringify(route)})`;
+        if (fictional) {
+            const record = JSON.parse(await fs.readFile(fictional, "utf8"));
+            const search = new URL("/doc/search/", origin);
+            search.search = new URLSearchParams({ name: "", by: "author", author: record.email, doctypes: "slides" });
+            await command("Page.navigate", { url: search.href });
+            await waitFor(() => evaluate(hasLink(record.document)));
+            await evaluate(`[...document.links].find(el => el.getAttribute("href") === ${JSON.stringify(record.document)}).click()`);
+            await waitFor(() => evaluate(`document.querySelector(".slide-attribution")?.innerText.includes(${JSON.stringify(record.presenter)})`));
+            const revisionLink = `[...document.querySelectorAll(".revision-list a")].find(el => el.getAttribute("href") === ${JSON.stringify(record.historical)})`;
+            await waitFor(() => evaluate(`Boolean(${revisionLink})`));
+            await evaluate(`${revisionLink}.click()`);
+            await waitFor(() => evaluate(`location.pathname === ${JSON.stringify(record.historical)} && document.body.innerText.includes("old version of the document")`));
+            const link = `[...document.querySelectorAll("a[download]")].find(el => el.getAttribute("href") === ${JSON.stringify(record.download)})`;
+            await waitFor(() => evaluate(`Boolean(${link})`));
+            await evaluate(`${link}.click()`);
+            const bytes = await waitFor(async () => {
+                try {
+                    return await fs.readFile(path.join(downloads, record.filename));
+                } catch (error) {
+                    if (error.code !== "ENOENT") throw error;
+                }
+            });
+            assert.equal(createHash("sha256").update(bytes).digest("hex"), record.previous_sha256);
+            console.log(JSON.stringify({ ...record, bytes: bytes.length, presenter_search: true, historical_download: true }));
+            return;
+        }
         const hierarchy = "/area/cswg/about/";
         if (stable === "1") {
             await command("Page.navigate", { url: origin + hierarchy });
@@ -101,7 +128,6 @@ async function main() {
         }
         const sessionRoute = `/meeting/${meeting}/session/cswg`;
         await command("Page.navigate", { url: origin + sessionRoute });
-        const hasLink = route => `[...document.links].some(el => el.getAttribute('href') === ${JSON.stringify(route)})`;
         const minutes = "/doc/minutes-mcp-503-cswg-workshop-status-202612032300/";
         await waitFor(() => evaluate(hasLink(minutes)));
         const results = [];
