@@ -149,9 +149,13 @@ class GuardedMinutesReplacementTests(ReplacementFixture, TestCase):
         self.assert_no_effect(lambda: self.replacement(scope="replace"), 409, "unsupported_scope")
         self.assert_no_effect(lambda: self.replacement(body=TXT, name="notes.txt", mime="text/plain"),
                               409, "unsupported_scope")
+        self.assert_no_effect(lambda: self.replacement(body=PDF), 409, "unsupported_scope")
         self.assert_no_effect(lambda: self.replacement("submit", binding=self.shared_revision().json()["binding"]),
                               422, "invalid_input")
         self.assert_no_effect(lambda: self.replacement("submit", body=PDF, binding=review["binding"]),
+                              409, "unsupported_scope")
+        self.assert_no_effect(lambda: self.replacement("submit", body=PDF + b"\n% Unreviewed version\n",
+                                                       binding=review["binding"]),
                               409, "state_changed")
         peer_slot = self.peer.official_timeslotassignment().timeslot
         same_minute = self.session.official_timeslotassignment().timeslot.time

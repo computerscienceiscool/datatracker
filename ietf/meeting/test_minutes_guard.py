@@ -8,6 +8,7 @@ from threading import Barrier, Event
 from time import monotonic, sleep
 from unittest.mock import patch
 
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import close_old_connections, connection, connections, transaction
 from django.test import Client, TestCase, TransactionTestCase, override_settings
@@ -35,10 +36,15 @@ class MinutesFixture:
         assets = tempfile.TemporaryDirectory()
         self.addCleanup(assets.cleanup)
         self.directory = Path(assets.name)
+        # The fixtures reuse meeting URLs but keep different files on disk.
+        caches = {**settings.CACHES, "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": self.directory.name,
+        }}
         self.enterContext(override_settings(
             AGENDA_PATH=str(self.directory), ALLOWED_HOSTS=["testserver"],
             IDTRACKER_BASE_URL="http://testserver", MEETING_MATERIALS_SERVE_LOCALLY=True,
             ENABLE_BLOBSTORAGE=True, BLOBDB_REPLICATION={"ENABLED": False},
+            CACHES=caches,
         ))
         self.group = GroupFactory(type_id="wg", state_id="active")
         self.actor = PersonFactory()

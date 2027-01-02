@@ -101,6 +101,8 @@ def replacement_review(request, session, state):
         raise guard.Refusal("state_changed")
     check_peer_namespace(session.meeting, peer_name)
     review, content = guard.reviewed_upload(request, session, state, version=3)
+    if review["normalized"] == state["document"]["output"]:
+        raise guard.Refusal("unsupported_scope")
     effects = review["effects"]
     if material_index_occupied(session.meeting, f"{owner_name}-{effects['next_revision']}"):
         raise guard.Refusal("state_changed")

@@ -430,8 +430,23 @@ the full split test passed both later standalone edits and all five
 downloads, and staged-write, association and deferred-constraint failures
 rolled back. The snapshot assertion assumed a successful state body
 when testing denied and canceled peers and required a fixture correction.
-Both disposable runs finished cleanup. Complete native and independent
-mapper acceptance remains tracked in TODO 010.
+Both disposable runs finished cleanup. The next run at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-replacement-final-20270102`
+passed all ten v4 tests. An older v3 test saw another synthetic meeting's
+PDF through a reused cached URL. Giving each test fixture a distinct
+in-memory cache retained warm-cache assertions within each scenario.
+The unchanged application at `32fde1866b0ec6ae904e02267f3fbaddb8c53bd0`
+then passed all 40 native tests at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-replacement-isolated-cache-20270102`.
+Its runtime reported cleanup and source preservation.
+
+The independent mapper archive
+`7d299e09a2c8b6466e91b594c749fc17cdf02148` passed 79 v4 checks and
+67, 29, and 33 affected v1–v3 checks on `32fde1866`, including the
+five exact downloads, GET-only recovery, and separate later edits.
+[Mapper TODO 034 initial evidence](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/56d7f43bff6d430eef2646475d9261b1dfeb0ca7/docs/coordination-26-09-status.md#todo-034-exact-native-one-peer-replacement-proof).
+TODO 010 remains open for qualification of the explicit identical-PDF
+refusal, which keeps the original shared document when its bytes agree.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 

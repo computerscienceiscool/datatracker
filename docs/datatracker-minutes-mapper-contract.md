@@ -309,6 +309,8 @@ the native session-specific naming function. It uses the scheduled minute,
 so two distinct slots can still yield a collision.
 The source must be at a two-digit revision from `00` through `98`.
 The upload limit is 4 MiB and the prior PDF read limit is 16 MiB.
+An identical PDF is refused with `409 unsupported_scope` before mutation
+so that one shared document stays shared.
 
 Send one PDF as multipart `file` with `csrfmiddlewaretoken` to
 `POST /meeting/{meeting}/session/{owner_id}/minutes/replacement/preview`.

@@ -55,8 +55,9 @@ name and material namespace must be unused.
 The sessions start with one shared Document. The owner keeps its Document
 ID, history, prior PDFs and existing session link. The peer keeps its
 session link but receives a separate canonical Document with the exact
-pre-split PDF at revision `00` and a copy-provenance event. Later edits
-revise only the selected document and its link.
+pre-split PDF at revision `00` and a copy-provenance event. Uploading the
+same PDF bytes keeps one shared Document. Later edits to a split document
+revise only that document and its link.
 
 The operation requires local material serving and one PostgreSQL database
 for the application and native BlobDB namespace checks. If BlobDB is enabled,
