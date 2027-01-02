@@ -142,8 +142,9 @@ the approved SHA-256 values:
   Later mapper/editor behavior needs proof from their owning repositories.
 - Scope for the report/tracker commit: this report and `TODO/TODO.md` only.
   Verified destination: `https://github.com/computerscienceiscool/datatracker.git`,
-  branch `jj/datatracker-grid-editor-integration`, at the tested pin before
-  publication. `origin` remains the upstream IETF repository.
+  branch `jj/datatracker-grid-editor-integration`. The push advanced the fork
+  from `3c2e69450` to checkpoint commit `63b857047`. `git ls-remote` confirmed
+  the new tip. `origin` remains the upstream IETF repository.
 
 Next: JJ should bring `/home/jj/lab/cswg/datatracker/docs/coordination-26-09-status.md`
 back to the 26-09 coordinator to record this checkpoint and keep central TODO
