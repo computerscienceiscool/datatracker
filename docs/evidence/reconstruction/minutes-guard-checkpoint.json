@@ -40,5 +40,37 @@
       "storage failure leaves the prior revision active"
     ],
     "independent_mapper_http_recovery": "pending"
+  },
+  "legacy_compatibility": {
+    "runtime": {
+      "last_phase": "complete",
+      "exit_code": 0,
+      "cleanup_verified": true,
+      "original_source_preserved": true,
+      "host_ports_published": false
+    },
+    "tests": 13,
+    "legacy_tests": 7,
+    "initial": {
+      "runtime": {
+        "last_phase": "minutes-guard",
+        "exit_code": 1,
+        "cleanup_verified": true,
+        "original_source_preserved": true,
+        "host_ports_published": false
+      },
+      "cause": "isolated agenda cache alias absent"
+    }
+  },
+  "independent_mapper_http_recovery": {
+    "native_commit": "608c56add9b5da0a8a46f854f9bc5b0eac61baab",
+    "mapper_test_commit": "8dd436702fcc1a1e50214bf7d8f0d26f751e1604",
+    "mapper_report_commit": "903ec55d0591801a437924f12568e537e79036c7",
+    "assertions": 67,
+    "previews_without_writes": 10,
+    "guarded_commits": 4,
+    "stale_refusals_without_effects": 2,
+    "recovery_get_only": true,
+    "cleanup_verified": true
   }
 }

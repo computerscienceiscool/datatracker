@@ -252,10 +252,32 @@ recorded files and owned restart also passed. The runner exited 0 and
 removed its resources. The [native receipt](evidence/reconstruction/minutes-guard-checkpoint.json)
 records the two outcomes and tested limits.
 
-The tested storage rollback uses one PostgreSQL alias for metadata and
-BlobDB and puts no cross-database atomicity requirement on the receiver.
-The mapper's independent native acceptance and GET-only response-loss
-recovery will use its separate database and the published implementation pin.
+The implementation was pushed to the JJ fork at
+`608c56add9b5da0a8a46f854f9bc5b0eac61baab`. The tested storage rollback
+uses one PostgreSQL alias for metadata and BlobDB, so separate database
+commit atomicity is outside that result. The follow-up at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-compatibility-20270101` reran the six
+guarded tests together with seven existing legacy Minutes/agenda tests,
+including shared revisions/replacements, reclaiming a document name,
+unscheduled sessions, interims and narrative minutes. The runner exited 0
+and verified cleanup and source preservation. The preceding compatibility
+attempt reached 12 successful tests and exposed a missing `agenda` alias
+in the disposable test settings. The fix used a dedicated in-memory cache
+in that overlay. Application settings stayed outside the test adjustment.
+
+The mapper independently ran the compiled CLI at
+`8dd436702fcc1a1e50214bf7d8f0d26f751e1604` against the exact native pin
+in a separate database. Its 67 assertions verified HTML and HTM creation and
+revision, ten non-mutating previews, four guarded writes, an ordinary writer
+winning the interleave, and two stale 409 responses without partial effects.
+The fixture replaced the successful HTM revision response with HTTP 503.
+The client retained the uncertain outcome and reconciled with GET requests
+only, confirming the selected native revision, actual actor, stable
+association and prior and current bytes. The mapper reported removal of its
+database and owned runtime. Its current-pin PDF/TXT adapter regression
+also passed 67 assertions and six fixture uploads.
+[Published mapper report](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/903ec55d0591801a437924f12568e537e79036c7/docs/coordination-26-09-status.md#todo-030-native-guarded-acceptance).
+Repo-local TODO 006 is complete.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 

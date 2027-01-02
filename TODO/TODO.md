@@ -1,8 +1,8 @@
 # Datatracker TODOs
 
-- [ ] 006 - Qualify the mapper against the native standalone Minutes v1 pin.
-  Native implementation and disposable regressions passed. Run independent
-  HTTP response-loss recovery using the mapper's own fixture.
+- [x] 006 - Qualify the mapper against native standalone Minutes v1
+  (`608c56add`). The independent compiled CLI recovered a committed
+  revision by GET after a lost response.
 - [x] 002 - Version and qualify the isolated reconstruction recipe, pinned
   inputs, settings, private handoff and developer storage (DT-01–03, 06, 08).
 - [ ] 003 - Reconcile seed inventory and prove stable-key seed and explicit

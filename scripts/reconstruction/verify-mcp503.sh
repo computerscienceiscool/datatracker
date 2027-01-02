@@ -316,6 +316,20 @@ if [[ "${DT_EDITOR_REGRESSION_PROOF:-0}" == 1 ]]; then
 fi
 if [[ "${DT_MINUTES_GUARD_PROOF:-0}" == 1 ]]; then
     logged minutes-guard django shell --settings=ietf.reconstruction_test_settings \
-        -c 'test_modules = ["ietf.meeting.test_minutes_guard"]; exec(open("/input/check-editor-regressions.py").read())'
+        -c '
+legacy = "ietf.meeting.tests_views.MaterialsTests."
+test_modules = ["ietf.meeting.test_minutes_guard"] + [
+    legacy + name for name in (
+        "test_upload_minutes_agenda",
+        "test_upload_minutes_agenda_apply_to_all_covers_scheduled_sessions_only",
+        "test_shared_agenda_or_minutes_can_be_revised_or_replaced",
+        "test_taking_back_own_agenda_or_minutes_gives_other_sessions_copies",
+        "test_upload_minutes_agenda_unscheduled",
+        "test_upload_minutes_agenda_interim",
+        "test_upload_narrativeminutes",
+    )
+]
+exec(open("/input/check-editor-regressions.py").read())
+'
 fi
 phase=complete

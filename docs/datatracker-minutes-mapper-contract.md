@@ -167,12 +167,18 @@ format transitions, a pair of concurrent guarded writers, and a guarded
 writer racing the ordinary HTML form. The injected storage failure left
 the previous revision active and downloadable.
 
+The legacy compatibility rerun passed 13 tests in total, which includes
+the six guarded tests and seven ordinary Minutes/agenda upload tests.
 The test uses BlobDB on the same PostgreSQL alias. The deployment router can
 place BlobDB on its own alias; that configuration does not provide an atomic
 commit across both databases and the filesystem. An uncertain response calls
 for the authorized state GET and revisioned download rather than automatic
-resubmission. The independent mapper acceptance runner owns the HTTP
-response-loss test and uses its own disposable state.
+resubmission.
 
-Next: qualify the pinned implementation with the mapper’s independent native
-fixture and run the one-attempt and lost-response recovery sequence.
+The mapper independently passed 67 assertions on native
+`608c56add9b5da0a8a46f854f9bc5b0eac61baab`. It created and revised HTML
+and HTM, observed the ordinary writer win an interleaving, and recovered
+the committed HTM revision after the test replaced the original HTTP 200
+with a 503. Recovery used authenticated GETs only. A fresh mapper archive
+replayed the same proof and produced matching normalized output.
+[Published mapper evidence](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/903ec55d0591801a437924f12568e537e79036c7/docs/coordination-26-09-status.md#todo-030-native-guarded-acceptance).

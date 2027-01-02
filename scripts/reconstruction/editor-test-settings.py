@@ -14,3 +14,7 @@ DATABASES = {
     },
 }
 ALLOWED_HOSTS = ["testserver", "127.0.0.1"]
+CACHES = {
+    **CACHES,  # noqa: F405
+    "agenda": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "reconstruction-test-agenda"},
+}
