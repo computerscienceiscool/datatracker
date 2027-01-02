@@ -15,18 +15,21 @@ from django.core import signing
 from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from django.db import DatabaseError, connection, router, transaction
+from django.db.models import Q
+from django.db.models.functions import Length
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from ietf.blobdb.models import Blob, ResolvedMaterial
-from ietf.doc.models import Document, NewRevisionDocEvent
+from ietf.doc.models import Document, NewRevisionDocEvent, StoredObject
 from ietf.doc.storage import StoredObjectBlobdbStorage, StoredObjectFile
 from ietf.ietfauth.utils import has_role
 from ietf.meeting.forms import UploadMinutesForm
 from ietf.meeting.models import Meeting, Session, SessionPresentation
 from ietf.meeting.utils import (
     SaveMaterialsError,
+    current_session_status,
     group_wide_material_name,
     material_document_name,
     material_upload_choices,
@@ -41,6 +44,8 @@ from ietf.utils.mime import get_mime_type
 
 PREVIEW_HEADER = "Datatracker-Minutes-Preview"
 PREVIEW_SALT = "datatracker.meeting.minutes-preview.v1"
+TRANSITION_SALT = "datatracker.meeting.minutes-transition.v2"
+TRANSITION_OPERATION = "txt_to_pdf"
 PREVIEW_SECONDS = 120
 MAX_SOURCE_BYTES = 4 << 20
 MAX_OUTPUT_BYTES = 16 << 20
@@ -60,8 +65,8 @@ class Refusal(Exception):
         self.status = status
 
 
-def response(code, status=200, **fields):
-    result = JsonResponse({"schema_version": 1, "code": code, **fields}, status=status)
+def response(code, status=200, *, version=1, **fields):
+    result = JsonResponse({"schema_version": version, "code": code, **fields}, status=status)
     result["Cache-Control"] = "no-store"
     return result
 
@@ -203,7 +208,59 @@ def minutes_state(session, actor_id, *, locked=False):
     return state
 
 
-def reviewed_upload(request, session, state):
+def transition_effects(session, state, extension):
+    current = state["document"]
+    status = current_session_status(session)
+    if (
+        current is None or len(state["links"]) != 1 or current["owner_group_id"] != str(session.group_id)
+        or current["output"]["extension"] != ".txt" or extension != ".pdf"
+        or status is None or status.slug != "sched"
+        or len(current["revision"]) != 2 or current["revision"] == "99"
+    ):
+        raise Refusal("unsupported_scope")
+    document = Document.objects.get(pk=current["id"])
+    current_route = f"/meeting/{session.meeting.number}/materials/{document.name}"
+    if (
+        document.external_url or document.get_versionless_browser_href() != current_route
+        or not document.states.filter(type_id="minutes", slug="active").exists()
+    ):
+        raise Refusal("unsupported_scope")
+    revision = f'{int(current["revision"]) + 1:02d}'
+    stem = f"{document.name}-{revision}"
+    directory = Path(session.meeting.get_materials_path()) / "minutes"
+    destination = directory / stem
+    names = Q(name=stem) | Q(name__startswith=f"{stem}.")
+    blob_enabled = settings.ENABLE_BLOBSTORAGE
+    if (
+        os.path.lexists(destination) or any(directory.glob(f"{stem}.*"))
+        or document.history_set.filter(rev=revision).exists()
+        or NewRevisionDocEvent.objects.filter(doc=document, rev=revision).exists()
+    ):
+        raise Refusal("state_changed")
+    if blob_enabled and (
+        Blob.objects.filter(names, bucket="minutes").exists()
+        or StoredObject.objects.filter(names, store="minutes").exists()
+        or ResolvedMaterial.objects.filter(names, meeting_number=session.meeting.number).exists()
+    ):
+        raise Refusal("state_changed")
+    if blob_enabled:
+        output = current["output"]
+        previous = (Blob.objects.alias(length=Length("content"))
+                    .filter(bucket="minutes", name=document.uploaded_filename, length=output["bytes"])
+                    .values_list("content", flat=True).first())
+        if previous is None or fingerprint(previous)["sha256"] != output["sha256"]:
+            raise Refusal("unsupported_scope")
+    return {
+        "document_id": current["id"], "link_id": state["links"][0]["id"],
+        "next_revision": revision, "revision_event_type": "new_revision", "actor_id": state["actor_id"],
+        "previous_download_route": current["download_route"],
+        "new_download_route": f"{current_route}-{revision}.pdf", "current_download_route": current_route,
+        "storage_profile": "local-filesystem+blobdb" if blob_enabled else "local-filesystem",
+        "destination_absent": True, "session_status": status.slug,
+    }
+
+
+def reviewed_upload(request, session, state, *, transition=False):
     if (
         not settings.MEETING_MATERIALS_SERVE_LOCALLY
         or connection.vendor != "postgresql"
@@ -230,7 +287,8 @@ def reviewed_upload(request, session, state):
     source = {"filename": upload.name, "declared_mime": upload.content_type, **fingerprint(upload.read())}
     upload.seek(0)
     current = state["document"]
-    if current is not None and (
+    effects = transition_effects(session, state, extension) if transition else None
+    if not transition and current is not None and (
         len(state["links"]) != 1 or current["owner_group_id"] != str(session.group_id)
         or current["output"]["extension"] != extension or int(current["revision"]) >= 999999
     ):
@@ -250,10 +308,13 @@ def reviewed_upload(request, session, state):
             raise Refusal("invalid_input", 422) from error
     if len(content) > MAX_OUTPUT_BYTES:
         raise Refusal("invalid_input", 422)
-    return {
+    review = {
         "state": state, "operation": "revise" if current else "create",
         "source": source, "normalized": representation(content, extension),
-    }, content
+    }
+    if transition:
+        review.update(operation=TRANSITION_OPERATION, effects=effects)
+    return review, content
 
 
 @require_GET
@@ -268,19 +329,32 @@ def state_view(request, session_id, num):
 
 @require_POST
 def preview_view(request, session_id, num):
+    return preview_upload(request, session_id, num)
+
+
+@require_POST
+def transition_preview_view(request, session_id, num):
+    return preview_upload(request, session_id, num, transition=True)
+
+
+def preview_upload(request, session_id, num, *, transition=False):
+    version = 2 if transition else 1
     try:
         with transaction.atomic():
             session = permitted_session(request, session_id, num, locked=True)
             state = minutes_state(session, request.user.person.pk)
-            review, _ = reviewed_upload(request, session, state)
+            if transition:
+                blob_alias_for_upload()
+            review, _ = reviewed_upload(request, session, state, transition=transition)
             expires = timezone.now() + timedelta(seconds=PREVIEW_SECONDS)
             binding = signing.dumps(
-                {"state": fingerprint_json(state), "review": fingerprint_json(review)}, salt=PREVIEW_SALT
+                {"state": fingerprint_json(state), "review": fingerprint_json(review)},
+                salt=TRANSITION_SALT if transition else PREVIEW_SALT,
             )
-            return response("preview_ready", **review,
+            return response("preview_ready", version=version, **review,
                             expires_at=expires.isoformat().replace("+00:00", "Z"), binding=binding)
     except Refusal as error:
-        return response(str(error), error.status)
+        return response(str(error), error.status, version=version)
 
 
 class StagedMinutes:
@@ -314,15 +388,34 @@ class StagedMinutes:
             self.path.unlink(missing_ok=True)
 
 
-def guarded_submit(request, session_id, num):
+def blob_alias_for_upload():
+    if not settings.ENABLE_BLOBSTORAGE:
+        return "default"
+    blob_alias = router.db_for_write(Blob)
+    if (
+        not isinstance(storages["minutes"], StoredObjectBlobdbStorage)
+        or router.db_for_write(ResolvedMaterial) != blob_alias
+    ):
+        raise Refusal("unsupported_scope")
+    return blob_alias
+
+
+@require_POST
+def transition_submit_view(request, session_id, num):
+    return guarded_submit(request, session_id, num, transition=True)
+
+
+def guarded_submit(request, session_id, num, *, transition=False):
+    version = 2 if transition else 1
     try:
         with transaction.atomic():
             session = permitted_session(request, session_id, num, locked=True)
-            supplied = request.headers[PREVIEW_HEADER]
-            if len(supplied) > 4096:
+            supplied = request.headers.get(PREVIEW_HEADER, "")
+            if not supplied or len(supplied) > 4096:
                 raise Refusal("invalid_input", 422)
             try:
-                binding = signing.loads(supplied, salt=PREVIEW_SALT, max_age=PREVIEW_SECONDS)
+                binding = signing.loads(supplied, salt=TRANSITION_SALT if transition else PREVIEW_SALT,
+                                        max_age=PREVIEW_SECONDS)
             except signing.SignatureExpired as error:
                 raise Refusal("preview_expired", 422) from error
             except signing.BadSignature as error:
@@ -331,17 +424,12 @@ def guarded_submit(request, session_id, num):
             state = minutes_state(session, actor, locked=True)
             if binding["state"] != fingerprint_json(state):
                 raise Refusal("state_changed")
-            review, content = reviewed_upload(request, session, state)
+            blob_alias = blob_alias_for_upload()
+            review, content = reviewed_upload(request, session, state, transition=transition)
             if binding["review"] != fingerprint_json(review):
                 raise Refusal("state_changed")
             normalized = review["normalized"]
             staged = StagedMinutes(content, normalized["media_type"])
-            blob_alias = router.db_for_write(Blob) if settings.ENABLE_BLOBSTORAGE else "default"
-            if settings.ENABLE_BLOBSTORAGE and (
-                not isinstance(storages["minutes"], StoredObjectBlobdbStorage)
-                or router.db_for_write(ResolvedMaterial) != blob_alias
-            ):
-                raise Refusal("unsupported_scope")
             try:
                 with transaction.atomic(using=blob_alias):
                     save_session_minutes_revision(
@@ -353,14 +441,28 @@ def guarded_submit(request, session_id, num):
                     committed = minutes_state(session, actor, locked=True)
                     if committed["kind"] != "current" or committed["document"]["output"] != normalized:
                         raise SaveMaterialsError("Guarded Minutes revision failed native verification")
+                    if transition:
+                        effects = review["effects"]
+                        document = committed["document"]
+                        if (
+                            document["id"] != effects["document_id"]
+                            or document["revision"] != effects["next_revision"]
+                            or document["revision_actor_id"] != effects["actor_id"]
+                            or document["download_route"] != effects["new_download_route"]
+                            or len(committed["links"]) != 1 or committed["links"][0]["id"] != effects["link_id"]
+                        ):
+                            raise SaveMaterialsError("Guarded Minutes transition differed from its reviewed effects")
             except Exception:
                 # Still inside the writer lock. Database work rolls back with the active transactions.
                 staged.discard()
                 raise
             created = review["operation"] == "create"
-        return response("created" if created else "revised", 201 if created else 200, state=committed)
+        fields = {"state": committed}
+        if transition:
+            fields.update(operation=TRANSITION_OPERATION, effects=review["effects"])
+        return response("created" if created else "revised", 201 if created else 200, version=version, **fields)
     except Refusal as error:
-        return response(str(error), error.status)
+        return response(str(error), error.status, version=version)
     except (OSError, DatabaseError, SaveMaterialsError) as error:
         logger.warning("Guarded Minutes storage outcome is uncertain (%s)", type(error).__name__)
-        return response("storage_uncertain", 503)
+        return response("storage_uncertain", 503, version=version)

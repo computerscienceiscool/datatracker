@@ -182,3 +182,50 @@ the committed HTM revision after the test replaced the original HTTP 200
 with a 503. Recovery used authenticated GETs only. A fresh mapper archive
 replayed the same proof and produced matching normalized output.
 [Published mapper evidence](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/903ec55d0591801a437924f12568e537e79036c7/docs/coordination-26-09-status.md#todo-030-native-guarded-acceptance).
+
+## Standalone TXT-to-PDF v2
+
+JJ approved one opt-in transition for an existing active TXT Minutes document
+on one scheduled session. The existing Document and sole association must
+belong to that session's group. The current canonical TXT revision must be
+00 through 98, so the local native prior and next revisioned routes both
+resolve. The operation accepts a supplied PDF through the native form.
+
+Keep the existing authenticated `GET /meeting/{meeting}/session/{id}/minutes/state`
+as the version 1 state observation. POST the PDF as `file`, with the normal
+CSRF field, to `/meeting/{meeting}/session/{id}/minutes/transition/preview`.
+The version 2 response uses the flat v1 preview fields, sets `operation` to
+`txt_to_pdf`, and adds reviewed `effects`:
+
+| Effects field | Value |
+| --- | --- |
+| `document_id`, `link_id`, `actor_id` | Decimal strings from the reviewed state. |
+| `next_revision`, `revision_event_type` | Next two-digit revision and `new_revision`. |
+| `previous_download_route`, `new_download_route`, `current_download_route` | Exact revisioned TXT, expected revisioned PDF and versionless path. |
+| `storage_profile` | `local-filesystem+blobdb` when enabled, otherwise `local-filesystem`. |
+| `destination_absent`, `session_status` | `true` and `sched`. |
+
+POST the same PDF and CSRF field to `/meeting/{meeting}/session/{id}/minutes/transition`
+with the v2 binding in `Datatracker-Minutes-Preview`. The binding is scoped
+to the distinct transition endpoint and expires under the existing
+120-second policy. A successful HTTP 200 response contains exactly
+`schema_version`, `code`, `state`, `operation`, and `effects` with code
+`revised`. V2 JSON refusals contain `schema_version` and `code` only.
+An occupied next revision returns `409 state_changed`. An invalid or
+cross-version binding returns `422 invalid_input`.
+
+The service rechecks the active, scheduled standalone target under the
+same meeting lock as the ordinary form. It verifies the prior TXT fingerprint
+against local filesystem bytes and, when enabled, its native BlobDB bytes.
+The next destination must be clear of files, blobs, indexes and revision
+history. The v2 preview binds old and new identities, bytes, routes and
+effects before submission. Its normalized representation is the exact
+supplied PDF with media type `application/pdf`.
+
+The versionless local Minutes route bypasses response caching. Verify
+it returns the current PDF after the commit while the old explicit TXT
+URL still returns its original bytes. GET-only reconciliation uses the
+existing authenticated state endpoint, the expected new event and actual
+actor, stable Document and association IDs, and all three download routes.
+Shared, replacement, other format pairs, and cross-group operations
+remain separate scope.

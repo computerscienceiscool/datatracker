@@ -44,6 +44,7 @@ from django.db import transaction
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse, reverse_lazy, NoReverseMatch
+from django.utils.cache import add_never_cache_headers
 from django.db.models import F, Prefetch, Q
 from django.forms.models import modelform_factory, inlineformset_factory
 from django.template import TemplateDoesNotExist
@@ -388,8 +389,16 @@ MATERIALS_CONTENT_TYPES = {
 }
 
 
-@cache_page(1 * 60)
 def materials_document(request, document, num=None, ext=None):
+    # A versionless Minutes link tracks the current file, including a change of format.
+    if document.startswith("minutes-") and ext is None:
+        response = _materials_document(request, document, num, ext)
+        add_never_cache_headers(response)
+        return response
+    return _cached_materials_document(request, document, num, ext)
+
+
+def _materials_document(request, document, num=None, ext=None):
     """Materials document view
 
     :param request: Django request
@@ -481,6 +490,9 @@ def materials_document(request, document, num=None, ext=None):
         return response
     else:
         return HttpResponseRedirect(redirect_to=doc.get_href(meeting=meeting))
+
+
+_cached_materials_document = cache_page(60)(_materials_document)
 
 
 @requires_api_token("ietf.meeting.views.api_resolve_materials_name")

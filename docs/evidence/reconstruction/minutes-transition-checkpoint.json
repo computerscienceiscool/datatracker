@@ -1,0 +1,27 @@
+{
+  "scope": "standalone_minutes_txt_to_pdf",
+  "wire_version": 2,
+  "tests": {
+    "total": 18,
+    "transition": 5,
+    "v1": 6,
+    "ordinary": 7
+  },
+  "facts": [
+    "exact previous TXT and new PDF",
+    "fresh versionless PDF",
+    "same canonical document and association",
+    "separate v1 and v2 bindings",
+    "external link, missing prior blob, occupied destination and stale state refused",
+    "ordinary writer interleave and transition concurrency",
+    "storage failure rollback"
+  ],
+  "runtime": {
+    "last_phase": "complete",
+    "exit_code": 0,
+    "cleanup_verified": true,
+    "original_source_preserved": true,
+    "host_ports_published": false
+  },
+  "mapper_native_acceptance": "pending"
+}

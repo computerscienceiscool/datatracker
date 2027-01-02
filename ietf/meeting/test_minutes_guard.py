@@ -11,7 +11,7 @@ from django.db import close_old_connections, connections
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
-from ietf.blobdb.models import Blob
+from ietf.blobdb.models import Blob, ResolvedMaterial
 from ietf.doc.models import Document, StoredObject
 from ietf.group.factories import GroupFactory, RoleFactory
 from ietf.meeting.factories import MeetingFactory, SessionFactory
@@ -22,6 +22,7 @@ from ietf.person.factories import PersonFactory
 
 HTML = b"<!doctype html><html><body><p>Review this update.</p><!-- private draft --></body></html>"
 TXT = b"Minutes from the fictional meeting.\nThe group reached agreement.\n"
+PDF = Path(__file__).with_name("test_procmat.pdf").read_bytes()
 
 
 class MinutesFixture:
@@ -77,6 +78,17 @@ class MinutesFixture:
         self.assertEqual(bytes(stored.content), material.content)
         self.assertEqual(StoredObject.objects.get(store="minutes", name=filename).len, len(material.content))
         return material
+
+    def create_txt(self):
+        fields = {"name": "notes.txt", "body": TXT, "mime": "text/plain"}
+        reviewed = self.preview(**fields)
+        result = self.upload(self.client, binding=reviewed["binding"], **fields)
+        self.assertEqual(result.status_code, 201)
+        return result.json()["state"]
+
+    def transition(self, client=None, *, action="transition_preview", binding=None, **fields):
+        return self.upload(client or self.client, action=action, binding=binding,
+                           **({"name": "notes.pdf", "body": PDF, "mime": "application/pdf"} | fields))
 
 
 class GuardedMinutesTests(MinutesFixture, TestCase):
@@ -194,6 +206,126 @@ class GuardedMinutesTests(MinutesFixture, TestCase):
         self.check_download(first, reviewed["normalized"])
 
 
+class GuardedMinutesTransitionTests(MinutesFixture, TestCase):
+    def test_versioned_transition_keeps_identity_and_updates_warm_current_route(self):
+        before = self.create_txt()
+        prior = before["document"]
+        latest = prior["download_route"].rsplit("-00.txt", 1)[0]
+        self.assertEqual(self.client.get(latest).content, TXT)
+        v1 = self.transition(action="preview")
+        self.assertEqual(v1.json(), {"schema_version": 1, "code": "unsupported_scope"})
+        result = self.transition()
+        self.assertEqual(result.status_code, 200, result.content[:250])
+        review = result.json()
+        effects = review["effects"]
+        self.assertEqual(review["schema_version"], 2)
+        self.assertEqual(review["operation"], "txt_to_pdf")
+        self.assertEqual(review["state"], before)
+        self.assertEqual(effects, {
+            "document_id": prior["id"], "link_id": before["links"][0]["id"],
+            "next_revision": "01", "revision_event_type": "new_revision", "actor_id": before["actor_id"],
+            "previous_download_route": prior["download_route"], "new_download_route": f"{latest}-01.pdf",
+            "current_download_route": latest, "storage_profile": "local-filesystem+blobdb",
+            "destination_absent": True, "session_status": "sched",
+        })
+        self.assertEqual(review["source"]["sha256"], review["normalized"]["sha256"])
+        self.assertEqual(review["source"]["bytes"], review["normalized"]["bytes"])
+        self.assertEqual(review["normalized"]["media_type"], "application/pdf")
+        self.assertFalse(Blob.objects.filter(bucket="minutes", name=f"{prior['name']}-01.pdf").exists())
+        self.assertEqual(self.client.get(self.route("state")).json()["state"], before)
+
+        missing = self.transition(action="transition_submit")
+        self.assertEqual(missing.json(), {"schema_version": 2, "code": "invalid_input"})
+        self.assertEqual(self.transition(action="", binding=review["binding"]).json(),
+                         {"schema_version": 1, "code": "invalid_input"})
+        legacy = self.preview(name="notes.txt", mime="text/plain", body=TXT)
+        self.assertEqual(self.transition(action="transition_submit", binding=legacy["binding"]).json(),
+                         {"schema_version": 2, "code": "invalid_input"})
+
+        submitted = self.transition(action="transition_submit", binding=review["binding"])
+        self.assertEqual(submitted.status_code, 200, submitted.content[:250])
+        receipt = submitted.json()
+        after = receipt["state"]
+        self.assertEqual(set(receipt), {"schema_version", "code", "operation", "state", "effects"})
+        self.assertEqual(receipt["schema_version"], 2)
+        self.assertEqual(receipt["code"], "revised")
+        self.assertEqual(receipt["operation"], "txt_to_pdf")
+        self.assertEqual(receipt["effects"], effects)
+        self.assertEqual(after, self.client.get(self.route("state")).json()["state"])
+        self.assertEqual(after["document"]["id"], prior["id"])
+        self.assertEqual(after["document"]["revision"], "01")
+        self.assertNotEqual(after["document"]["revision_event_id"], prior["revision_event_id"])
+        self.assertEqual(after["document"]["revision_actor_id"], before["actor_id"])
+        self.assertEqual(after["links"], [{**before["links"][0], "revision": "01"}])
+        self.assertEqual(self.check_download(after, review["normalized"]).content, PDF)
+        self.assertEqual(self.check_download(before, prior["output"]).content, TXT)
+        current = self.client.get(latest)
+        self.assertEqual(current["Content-Type"], "application/pdf")
+        self.assertEqual(current.content, PDF)
+        self.assertIn("no-store", current["Cache-Control"])
+        self.assertEqual(ResolvedMaterial.objects.get(name=prior["name"], meeting_number=self.session.meeting.number).blob,
+                         f"{prior['name']}-01.pdf")
+
+    def test_stale_wrong_file_and_occupied_destination_do_not_write(self):
+        self.assertEqual(self.transition().json(), {"schema_version": 2, "code": "unsupported_scope"})
+        original = self.create_txt()
+        unauthorized = Client()
+        self.assertEqual(self.transition(unauthorized).json(), {"schema_version": 2, "code": "forbidden"})
+        wrong = self.transition(name="notes.txt", mime="text/plain", body=TXT)
+        self.assertEqual(wrong.json(), {"schema_version": 2, "code": "unsupported_scope"})
+        review = self.transition().json()
+        submit = {"action": "transition_submit", "binding": review["binding"]}
+        self.assertEqual(self.transition(**submit, body=PDF + b"\n% changed").json()["code"], "state_changed")
+        with patch("django.core.signing.time.time", return_value=4_000_000_000):
+            self.assertEqual(self.transition(**submit).json()["code"], "preview_expired")
+        self.assertEqual(self.client.get(self.route("state")).json()["state"], original)
+        stem = original["canonical_name"] + "-01"
+        occupied = Path(self.session.meeting.get_materials_path()) / "minutes" / (stem + ".txt")
+        occupied.write_bytes(b"occupied")
+        self.assertEqual(self.transition(**submit).json(), {"schema_version": 2, "code": "state_changed"})
+        self.assertEqual(occupied.read_bytes(), b"occupied")
+        occupied.unlink()
+        occupied_blob = Blob.objects.create(bucket="minutes", name=stem + ".md", content=b"occupied")
+        self.assertEqual(self.transition(**submit).status_code, 409)
+        self.assertEqual(bytes(Blob.objects.get(pk=occupied_blob.pk).content), b"occupied")
+        occupied_blob.delete()
+        peer = SessionFactory(group=self.group, meeting=self.session.meeting)
+        link = SessionPresentation.objects.create(session=peer, document=self.session.minutes(), rev="00")
+        self.assertEqual(self.transition(**submit).json()["code"], "state_changed")
+        self.assertEqual(self.transition().json()["code"], "unsupported_scope")
+        self.assertFalse(Blob.objects.filter(bucket="minutes", name=stem + ".pdf").exists())
+        link.delete()
+        self.assertEqual(self.client.get(self.route("state")).json()["state"], original)
+
+    def test_external_route_and_missing_prior_blob_are_refused(self):
+        original = self.create_txt()
+        identity = original["document"]
+        doc = Document.objects.filter(pk=identity["id"])
+        doc.update(external_url="https://external.example.test/minutes.txt")
+        self.assertEqual(self.transition().json(), {"schema_version": 2, "code": "unsupported_scope"})
+        doc.update(external_url="")
+        Blob.objects.get(bucket="minutes", name=f"{identity['name']}-00.txt").delete()
+        self.assertEqual(self.transition().json(), {"schema_version": 2, "code": "unsupported_scope"})
+        self.assertEqual(self.client.get(self.route("state")).json()["state"], original)
+
+    def test_ordinary_txt_writer_makes_transition_stale_and_storage_failure_rolls_back(self):
+        self.create_txt()
+        before = self.transition().json()
+        ordinary = self.upload(self.client, name="notes.txt", mime="text/plain", body=TXT + b"Ordinary notes.\n")
+        self.assertEqual(ordinary.status_code, 302)
+        winner = self.client.get(self.route("state")).json()["state"]
+        self.assertEqual(winner["document"]["revision"], "01")
+        self.assertEqual(self.transition(action="transition_submit", binding=before["binding"]).json()["code"],
+                         "state_changed")
+        reviewed = self.transition().json()
+        with patch("ietf.meeting.minutes_guard.resolve_uploaded_material", side_effect=OSError("fixture failure")):
+            failed = self.transition(action="transition_submit", binding=reviewed["binding"])
+        self.assertEqual(failed.json(), {"schema_version": 2, "code": "storage_uncertain"})
+        self.assertEqual(self.client.get(self.route("state")).json()["state"], winner)
+        self.assertFalse(Blob.objects.filter(bucket="minutes", name=f"{winner['canonical_name']}-02.pdf").exists())
+        self.assertFalse(list(self.directory.rglob("*-02.pdf")))
+
+
 class GuardedMinutesRaceTests(MinutesFixture, TransactionTestCase):
     fixtures = ["names"]
 
@@ -230,3 +362,28 @@ class GuardedMinutesRaceTests(MinutesFixture, TransactionTestCase):
         self.assertEqual(len(state["links"]), 1)
         material = self.check_download(state, state["document"]["output"])
         self.assertIn(b"ordinary change", material.content)
+
+    def test_only_one_transition_can_use_the_same_txt_review(self):
+        original = self.create_txt()
+        reviewed = self.transition().json()
+        gate = Barrier(2)
+
+        def submit():
+            close_old_connections()
+            try:
+                client = Client()
+                client.force_login(self.actor.user)
+                gate.wait(timeout=10)
+                return self.transition(client, action="transition_submit", binding=reviewed["binding"]).status_code
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            pending = [pool.submit(submit) for _ in range(2)]
+            self.assertEqual(sorted(job.result(timeout=20) for job in pending), [200, 409])
+        final = self.client.get(self.route("state")).json()["state"]
+        self.assertEqual(final["document"]["revision"], "01")
+        self.assertEqual(final["document"]["id"], original["document"]["id"])
+        self.assertEqual(final["links"][0]["id"], original["links"][0]["id"])
+        self.check_download(original, original["document"]["output"])
+        self.check_download(final, final["document"]["output"])

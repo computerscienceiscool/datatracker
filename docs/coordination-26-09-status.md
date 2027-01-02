@@ -279,6 +279,34 @@ also passed 67 assertions and six fixture uploads.
 [Published mapper report](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/903ec55d0591801a437924f12568e537e79036c7/docs/coordination-26-09-status.md#todo-030-native-guarded-acceptance).
 Repo-local TODO 006 is complete.
 
+### Standalone TXT-to-PDF transition
+
+JJ approved the opt-in transition for one existing, unshared Minutes
+document. The [v2 contract](datatracker-minutes-mapper-contract.md#standalone-txt-to-pdf-v2)
+adds two dedicated routes while retaining the v1 state, preview and guarded
+submit behavior. The transition requires an active TXT document with one
+same-group session association and the existing scheduled-session,
+material-manager and cutoff checks. The preview binds the old TXT bytes,
+its exact route, the same document and link, the next PDF destination,
+actual actor and expected effects. The current extensionless Minutes route
+bypasses the page cache so the first post-commit GET selects the new PDF.
+
+`DT_STABLE_PROOF=1 DT_MINUTES_GUARD_PROOF=1
+bash scripts/reconstruction/verify-mcp503.sh` used the standard private
+inputs and evidence root
+`/home/jj/lab/jjparallel-dt-evidence-minutes-transition-20270101`.
+All 18 native tests passed. They include five new v2 tests for prior TXT
+preservation, exact PDF download and current resolution, distinct v1/v2
+bindings, invalid and occupied destinations, signed state drift, ordinary
+writer interleaving, v2 concurrency and storage failure. The suite also
+refused external Minutes links and missing prior BlobDB bytes.
+The latter test and associated check were added to the owned scratch
+overlay before test execution. The committed implementation and test file
+match the SHA-256 digests captured from that overlay.
+Native setup, stable fixture, exact material reads and restart passed.
+The runtime receipt records exit 0, cleanup and source preservation.
+Independent mapper v2 acceptance is tracked in repo-local TODO 007.
+
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 
 **Result:** The bounded disposable MCP 503 material-route checkpoint passed.
