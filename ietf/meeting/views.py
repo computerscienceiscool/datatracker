@@ -2443,11 +2443,17 @@ def render_icalendar(schedule, assignments):
     return HttpResponse(ical_content, content_type="text/calendar")
 
 
+def calendar_product_id(kind):
+    host = urlsplit(settings.IDTRACKER_BASE_URL).hostname
+    product = f"{host} ical {kind}" if host else f"ical {kind}"
+    return f"-//{settings.DATATRACKER_SITE_NAME}//{product}//EN"
+
+
 def generate_agenda_ical_precomp(agenda_data):
     """Generate iCalendar from precomputed data using the icalendar library"""
 
     cal = Calendar()
-    cal.add("prodid", "-//IETF//datatracker.ietf.org ical agenda//EN")
+    cal.add("prodid", calendar_product_id("agenda"))
     cal.add("version", "2.0")
     cal.add("method", "PUBLISH")
     
@@ -2571,7 +2577,7 @@ def generate_agenda_ical(schedule, assignments):
     """Generate iCalendar using the icalendar library"""
 
     cal = Calendar()
-    cal.add("prodid", "-//IETF//datatracker.ietf.org ical agenda//EN")
+    cal.add("prodid", calendar_product_id("agenda"))
     cal.add("version", "2.0")
     cal.add("method", "PUBLISH")
 
@@ -5025,7 +5031,7 @@ def upcoming_ical(request):
 def render_important_dates_ical(meetings, request):
     """Generate important dates using the icalendar library"""
     cal = Calendar()
-    cal.add("prodid", "-//IETF//datatracker.ietf.org ical importantdates//EN")
+    cal.add("prodid", calendar_product_id("importantdates"))
     cal.add("version", "2.0")
     cal.add("method", "PUBLISH")
 
@@ -5094,7 +5100,7 @@ def render_upcoming_ical(assignments, meetings, request):
     """Generate upcoming using the icalendar library"""
 
     cal = Calendar()
-    cal.add("prodid", "-//IETF//datatracker.ietf.org ical upcoming//EN")
+    cal.add("prodid", calendar_product_id("upcoming"))
     cal.add("version", "2.0")
     cal.add("method", "PUBLISH")
 

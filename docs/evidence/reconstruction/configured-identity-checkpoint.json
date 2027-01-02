@@ -1,0 +1,68 @@
+{
+  "runtime": {
+    "last_phase": "complete",
+    "exit_code": 0,
+    "cleanup_verified": true,
+    "original_source_preserved": true,
+    "host_ports_published": false
+  },
+  "reference_audit": {
+    "account_email": {
+      "captured_without_smtp": true,
+      "configured_signature": "The Disposable MCP 503 proof login manager",
+      "reset_link_origin": "https://reconstruction-mail.example.test",
+      "reset_route": "/accounts/reset/"
+    },
+    "exports": {
+      "agenda_event_uid_preserved": true,
+      "calendar_material_url": "http://127.0.0.1:18080/meeting/interim-2099-zz-dt-audit-01/session/zz-dt-audit-wg",
+      "calendar_prodids": {
+        "important_dates": "-//Disposable MCP 503 proof//127.0.0.1 ical importantdates//EN",
+        "precomputed": "-//Disposable MCP 503 proof//127.0.0.1 ical agenda//EN",
+        "traditional": "-//Disposable MCP 503 proof//127.0.0.1 ical agenda//EN",
+        "upcoming": "-//Disposable MCP 503 proof//127.0.0.1 ical upcoming//EN"
+      },
+      "fictional_chair_in_csv": true,
+      "icalendar": "/meeting/interim-2099-zz-dt-audit-01/sessions/zz-dt-audit-wg.ics",
+      "leadership_csv": "/group/leadership/wg/csv/"
+    },
+    "role_navigation": {
+      "chair": {
+        "role_link": "/submit/approvals/",
+        "unconfigured_mailing_placeholder": true
+      },
+      "director": {
+        "role_link": "/iesg/agenda/documents/",
+        "unconfigured_mailing_placeholder": true
+      },
+      "participant": {
+        "role_link": null,
+        "unconfigured_mailing_placeholder": true
+      },
+      "reviewer": {
+        "role_link": "/accounts/review/",
+        "unconfigured_mailing_placeholder": true
+      },
+      "secretariat": {
+        "menu_label": "Secretariat",
+        "role_link": "/admin/iesg/telechatdate/",
+        "unconfigured_mailing_placeholder": true
+      },
+      "staff": {
+        "role_link": "/stats/annual_report_inputs/",
+        "unconfigured_mailing_placeholder": true
+      }
+    }
+  },
+  "editor_regressions": {
+    "tests": 19,
+    "fixture_based": true,
+    "runtime": {
+      "last_phase": "complete",
+      "exit_code": 0,
+      "cleanup_verified": true,
+      "original_source_preserved": true,
+      "host_ports_published": false
+    }
+  }
+}

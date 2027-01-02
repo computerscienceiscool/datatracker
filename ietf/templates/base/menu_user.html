@@ -161,7 +161,7 @@
     {% if user|has_role:"Secretariat" %}
         {% if flavor == "top" %}<li><hr class="dropdown-divider"></li>{% endif %}
         <li {% if flavor == "top" %}class="dropdown-header"{% else %}class="nav-item fw-bolder"{% endif %}>
-            IETF secretariat
+            Secretariat
         </li>
         <li>
             <a class="dropdown-item {% if flavor != 'top' %} text-wrap{% endif %}"

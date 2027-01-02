@@ -112,6 +112,12 @@ previous revision through its document page. The approved MCP 503 package
 supplies revision 00 for each real artifact. Real earlier versions and
 presenter bindings require separately supplied, reviewed inputs.
 
+`DT_REFERENCE_PROOF=1` adds the optional signed-in navigation, calendar,
+CSV and account email checks after the recorded checkpoint. It creates only
+fictional accounts and a fictional scheduled interim in the owned database.
+The reset message is captured inside the test process. The evidence includes
+the configured link origins, calendar producer identities and signature.
+
 For a manually retained **disposable** native runtime, use
 `python -m django seed_reconstruction /input/seed-inventory.json --document-fixture /input/native-fixture.json --without-identities`
 to preview in a rolled-back transaction. Add `--apply` to persist the
@@ -202,6 +208,13 @@ driving Grid Editor’s browser UI. The helper’s allowed embedding origins
 remain the two existing port-8000 development origins. Multi-host
 collaboration and a receiving installation’s actual browser origin require
 separate verification in that environment.
+
+For the existing Django editor regressions, add
+`DT_EDITOR_REGRESSION_PROOF=1` to the standard runner. This mode uses the
+normal Datatracker test settings and named fixtures on the isolated
+PostgreSQL socket, with its own test database. It needs the usual frontend
+build from the reconstruction runner. The remote editor is replaced with
+the lifecycle test doubles used by the existing Django suites.
 
 See [the coordination report](coordination-26-09-status.md) for evidence,
 failed attempts, pending input and independent acceptance.

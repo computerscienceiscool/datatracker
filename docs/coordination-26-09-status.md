@@ -16,9 +16,9 @@ The bounded checkpoint below remains complete. The expanded worklist is in progr
 | DT-08 | 002 | complete | Qualified local filesystem routing and a distinct disposable native BlobDB alias with replication off. Verified exact native BlobDB contents and SHA-384 after restart. Deployment topology and replication are outside this developer proof. |
 | DT-09 | 004 | complete | The joined stable seed, native routes, associations, states and exact material bytes survived owned app/DB restart. The rerun changed zero rows. BlobDB persistence passed in its separate profile. |
 | DT-10 | 004 | blocked | Chromium passed the recorded hierarchy, expanded abstracts, session links and exact PDFs. Fictional presenter search/display and exact historical PDF also passed. Real-record coverage requires prior-revision metadata/bytes and target presenter bindings. |
-| DT-11 | 004 | complete | Native Datatracker views and the pinned real local editor passed access, import/retry, opaque handoff, freeze/list/export and restart checks. Browser embedding at another origin and multi-host collaboration need a separately configured receiving environment. |
+| DT-11 | 004 | complete | Native views and the pinned real local editor passed access, import/retry, opaque handoff, freeze/list/export and restart. The 19 native fixture-based editor tests separately passed retry, snapshot stability after simulated later edits and authorization. Other origins and multi-host collaboration need a private receiving environment. |
 | DT-12 | 004 | complete | Fresh clone of pushed `7110e92bb` ran the written browser/editor and seed/BlobDB procedures. Both passed with cleanup; Steve's independent run remains DT-19. |
-| DT-13 | 005 | blocked | Remaining runtime reference categories reconciled below. The next release-wide audit needs representative target roles, effective origins/providers, and the selected dataset and content policy for conditional rendering and exports/email. |
+| DT-13 | 005 | blocked | Verified six fictional role menus, chair CSV and configured identity on four iCalendar producers and password-reset mail. A release-wide audit still needs actual origins/providers, representative target roles and the selected dataset and content policy. |
 | DT-14 | 005 | deferred | JSON/proceedings, media and optional services require specific approval or real provider inputs. |
 | DT-15 | 005 | needs decision | Related materials prototype proof is complete. Verified separate fork tip `f2f60955c23814fca9ff5c99ce514ce7224814d0`. Branch adoption and curator policy require a decision. |
 | DT-16 | 005 | blocked | Shared target, JJ's access and pilot agreement are needed for the team workflow trial. |
@@ -157,6 +157,46 @@ and chat changes remain covered by the existing proofs linked from the
 [hard-coded URL register](../LIST%20OF%20HARD%20CODED%20URLS.md).
 Additional source-confirmed routes and dependencies:
 
+The role/reference audit first observed three inherited identities on a
+disposable target. The Secretariat menu used the IETF label, iCalendar used
+`datatracker.ietf.org` in its producer metadata, and password-reset mail
+claimed the IETF Secretariat. The corrected audit at
+`/home/jj/lab/jjparallel-dt-evidence-role-editor-20270101`
+returned an exit-0 `role-reference-audit` step. Its preceding calendar
+attempt hit the IETF-meeting-only agenda route. The native interim route is
+`/meeting/{number}/sessions/{acronym}.ics`.
+
+With the approved cleanup, the menu presents the existing Secretariat role
+without an organization qualifier. The four native calendar producers use
+`DATATRACKER_SITE_NAME` and the hostname of `IDTRACKER_BASE_URL`. Agenda
+event UIDs remain compatible with existing subscribers. The password-reset
+signature comes from `DATATRACKER_SITE_NAME`; the HTTPS reset link still
+uses the configured Django Site domain. The captured email was generated
+for a fictional account and did not use SMTP. The optional reference runner
+overlays the three scoped source files onto the pinned fixture runtime.
+
+`/home/jj/lab/jjparallel-dt-evidence-configured-identity-20270101` records
+`DT_STABLE_PROOF=1 DT_REFERENCE_PROOF=1 bash scripts/reconstruction/verify-mcp503.sh`
+with the standard private arguments. The [sanitized receipt](evidence/reconstruction/configured-identity-checkpoint.json)
+contains the six role observations, the CSV, calendar product IDs, configured
+origins and reset signature. The basic seed, exact material bytes and owned
+restart checks also ran. The final runtime receipt records exit 0, removal of
+owned resources and preserved original source. The native outbound sender
+still comes from `DEFAULT_FROM_EMAIL`, which has an inherited upstream
+default. A team sender requires its actual configured mailbox. IETF meeting
+summaries remain accurate to their records. The inherited registration link
+inside the important-dates description is tracked with the deferred
+registration provider work.
+
+Separately, `DT_STABLE_PROOF=1 DT_EDITOR_REGRESSION_PROOF=1` passed all 19
+existing Django tests in a clean native test database with the standard names
+and immutable fixtures. Exact log:
+`/home/jj/lab/jjparallel-dt-evidence-editor-clean-tests-20270101/editor-regressions.stderr`.
+The earlier attempt under the custom test runner raised a `NoneType` iteration
+error before discovery. The corrected harness invokes Django’s test database
+setup and the existing fixture loader directly. It removed the test database,
+app, volume and scratch state; the final runtime receipt records exit 0.
+
 | Surface | Effective behavior to verify or decision needed |
 | --- | --- |
 | Static, CDN, archive, absolute material URLs | `ietf/settings.py` defines `STATIC_IETF_ORG`, `IETF_HOST_URL`, `MEETING_DOC_LOCAL_HREFS` and `MEETING_DOC_CDN_HREFS`. `ietf/doc/models.py:Document._get_ref` combines URL dictionaries and base origins. The isolated local file proof qualifies the configured routes. Remaining CDN and proceedings behavior awaits approved destinations and review of consumers. |
@@ -166,11 +206,20 @@ Additional source-confirmed routes and dependencies:
 | Existing database URLs and public data scope | URLs in abstracts, external resources, group/session metadata and archived material need the selected target dataset and team visibility policy. Existing information and source/license attribution require preservation during any scoped cleanup. |
 | Editor and network | `ietf/local_editor_settings.py` and `scripts/local-grid-editor/main.go` describe the existing explicitly local configuration. The runtime proof below uses its own scratch state. Approved nonlocal embedding origins, service endpoint and public/private network exposure remain operator-owned. |
 
-DT-16 still needs a selected shared Datatracker, JJ's assigned workflow role,
-and a pilot agreement. DT-17 still needs the selected private GitHub/Gitea
-repository, owner/access list and public-metadata policy before fictional
-direct-link trials. DT-18 still needs a legacy conversion decision and the
-recording capture/hosting policy. Steve's own run and feedback are DT-19.
+### Remaining acceptance inputs
+
+| Item | Minimum dependency |
+| --- | --- |
+| DT-07 | Privately supplied active target Email bindings for `jj`, `steve`, `cswg-chair` and `cswg-delegate`. Role bindings need active target accounts. |
+| DT-10 | The DT-07 bindings for real presenter checks. Real historical verification needs a designated multi-revision workshop document with verified prior/current revision metadata and exact material bytes. The approved package contains revision 00 only. |
+| DT-11 receiving environments | A designated private two-host test environment, reachable Datatracker/editor origins, their allowed embedding configuration and server-side secret reference. The local software and native lifecycle proof are already qualified. |
+| DT-13 | The representative target roles, canonical origin/provider settings, approved dataset and visibility policy for a release-wide audit. Any change to retained role labels, export identifiers or mail copy needs a scoped decision. |
+| DT-14 | Explicit scope for JSON/proceedings changes and real media/optional-provider inputs. |
+| DT-15 | Decision on adopting the separate Related materials prototype and its curator permissions. |
+| DT-16 | A selected shared Datatracker, JJ's assigned workflow role and an agreed pilot. |
+| DT-17 | A selected private GitHub/Gitea repository, owner/access list and public-metadata policy before fictional direct-link trials. |
+| DT-18 | A legacy conversion decision and the recording capture/hosting policy. |
+| DT-19 | Authorized private transfer of the pinned images and private inputs if needed, and Steve's own guide replay and feedback. |
 
 DT-15 branch history was fetched into a temporary Git repository and removed
 after inspection. At the recipe milestone the branches diverged by 27

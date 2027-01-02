@@ -98,6 +98,16 @@ if [[ "${DT_FICTIONAL_BROWSER_PROOF:-0}" == 1 ]]; then
     [[ "$stable" == 1 ]]
     cp "$here/seed-fictional-browser.py" "$runtime/input/seed-fictional-browser.py"
 fi
+if [[ "${DT_REFERENCE_PROOF:-0}" == 1 ]]; then
+    cp "$here/check-role-references.py" "$runtime/input/check-role-references.py"
+    for file in ietf/meeting/views.py ietf/templates/base/menu_user.html ietf/templates/registration/password_reset_email.txt; do
+        cp "$repo/$file" "$runtime/source/$file"
+    done
+fi
+if [[ "${DT_EDITOR_REGRESSION_PROOF:-0}" == 1 ]]; then
+    cp "$here/editor-test-settings.py" "$runtime/source/ietf/reconstruction_test_settings.py"
+    cp "$here/check-editor-regressions.py" "$runtime/input/check-editor-regressions.py"
+fi
 if [[ -n "$editor_source" ]]; then
     [[ "$stable" == 1 ]]
     editor_source=$(realpath -e -- "$editor_source")
@@ -291,5 +301,12 @@ if [[ "${DT_FICTIONAL_BROWSER_PROOF:-0}" == 1 ]]; then
     logged fictional-history-browser node "$here/check-mcp503-browser.cjs" "$app" "$runtime/fictional-browser" \
         "$here/materials.sha256" "$stable" "$runtime/input/prepared-native-fixture.json" \
         "$runtime/assets/media/reconstruction-fictional-browser.json"
+fi
+if [[ "${DT_REFERENCE_PROOF:-0}" == 1 ]]; then
+    logged role-reference-audit django shell -c 'exec(open("/input/check-role-references.py").read())'
+fi
+if [[ "${DT_EDITOR_REGRESSION_PROOF:-0}" == 1 ]]; then
+    logged editor-regressions django shell --settings=ietf.reconstruction_test_settings \
+        -c 'exec(open("/input/check-editor-regressions.py").read())'
 fi
 phase=complete
