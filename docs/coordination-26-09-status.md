@@ -1,5 +1,49 @@
 # 26-09 coordination — Datatracker
 
+## Worklist status
+
+The bounded checkpoint below remains complete. The expanded worklist is in progress.
+
+| ID | Local TODO | Status | Evidence / next action |
+| --- | --- | --- | --- |
+| DT-01 | 002 | complete | [Versioned runner and guide](datatracker-reconstruction.md), with [sanitized evidence](evidence/reconstruction/mcp503-checkpoint.json). No temporary code required. |
+| DT-02 | 002 | complete | Guide pins the 26-commit range, locked build and images. Exact registry lookup returned `manifest unknown`; local export yielded both images. Transfer/load on Steve's machine remains an external step. |
+| DT-03 | 002 | complete | Versioned single-DB settings passed native startup and checks in the fresh versioned run. |
+| DT-04 | 003 | ready | Reconcile the saved hierarchy/material inventory against native model requirements. |
+| DT-05 | 003 | ready | Implement and test stable-key reconciliation in an isolated database. |
+| DT-06 | 002 | complete | Caller-supplied package and fixture checksums verified; all three approved material responses matched after restart. No upload or public archive. |
+| DT-07 | 003 | ready | Prove explicit author/role bindings using fictional accounts. Real identity bindings require local operator input. |
+| DT-08 | 002 | in progress | Native filesystem reads and single-DB wiring passed. Exercise BlobDB write/read in this disposable profile before claiming its artifact storage. |
+| DT-09 | 004 | in progress | Owned restart preserved fixed-fixture metadata, file hashes and routes. Still need repeat and restart with the stable-key seed. |
+| DT-10 | 004 | ready | Exercise isolated browser navigation and actual downloads. Presenter checks depend on identity bindings. |
+| DT-11 | 004 | ready | Inspect pinned editor contract, then verify native access against an isolated endpoint. |
+| DT-12 | 004 | ready | Replay the written recipe in a second fresh directory once the reproducible inputs are ready. |
+| DT-13 | 005 | ready | Audit residual references against the existing cleanup proofs and approval boundaries. |
+| DT-14 | 005 | deferred | JSON/proceedings, media and optional services require specific approval or real provider inputs. |
+| DT-15 | 005 | needs decision | Related materials prototype proof is complete. Branch adoption and curator policy require a decision. |
+| DT-16 | 005 | blocked | Shared target, JJ's access and pilot agreement are needed for the team workflow trial. |
+| DT-17 | 005 | blocked | Team must select the private repository, audience and public metadata policy. |
+| DT-18 | 005 | deferred | Legacy conversion and capture/hosting policy remain separate. |
+| DT-19 | 004 | blocked | Independent acceptance requires the completed guide and Steve's own feedback. |
+
+### Versioned checkpoint milestone
+
+Ran `bash -n scripts/reconstruction/verify-mcp503.sh scripts/reconstruction/probe-mcp503.sh`
+and the guide's runner with the private archive directory, prepared metadata
+fixture, `/home/jj/lab` work root, and new evidence directory
+`/home/jj/lab/jjparallel-dt-evidence-versioned-20270101`. Exit `0`.
+The app and database restarted with the owned volume and assets retained.
+The post-restart HTTP results, stored file hashes, scoped records and states
+matched. The runner removed its `jjparallel-dt.*` runtime, containers, and
+database volume; no host ports or live services were used. It preserved the
+source HEAD, diff and status. Temporary command or settings files from the
+earlier `/tmp` proof are no longer prerequisites.
+
+The registry lookup `docker manifest inspect ghcr.io/ietf-tools/datatracker-db@sha256:56c69286b73fabe601ac259d38ee09061b41cb5ed89763a5a490f624b398cbf8`
+exited `1` (`manifest unknown`). A local `docker image save` stream parsed as
+two image records and exited `0`; the stream was discarded without retaining
+material or image bytes. The guide records the approved private export route.
+
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 
 **Result:** The bounded disposable MCP 503 material-route checkpoint passed.

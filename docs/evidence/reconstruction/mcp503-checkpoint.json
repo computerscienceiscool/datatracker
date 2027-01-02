@@ -1,0 +1,34 @@
+{
+  "source": "3c2e694501f4e159ea3241ed37180eaedce45747",
+  "previous_unmodified_fixture_attempt": {
+    "exit": 1,
+    "phase": "first slide download assertion",
+    "minutes_bytes_verified": true,
+    "cleanup_verified": true
+  },
+  "corrected_checkpoint": {
+    "exit": 0,
+    "native_checks_exit": [0, 0],
+    "migration": "meeting.0022_grid_editor_minutes",
+    "objects_loaded_each_time": [9, 9],
+    "slide_state": "reuse_policy=single",
+    "canonical_document_statuses": [200, 200, 200],
+    "session_status": 200,
+    "download_controls": 2,
+    "material_statuses": [200, 200, 200],
+    "response_bytes_in_session_order": [2560, 686027, 385319],
+    "material_hashes": "scripts/reconstruction/materials.sha256",
+    "equal_load_and_http_snapshot_sha256": "7c82e7d4df22505733b77c809b5bc83ccd4510c4d3d722665b8ba49c49b39246",
+    "equal_storage_state_snapshot_sha256": "24f36eb92949aac616cb0a7803ef4d4af24c219f59d15a26fbe08a5eb474d8b8",
+    "cleanup_verified": true
+  },
+  "versioned_runner": {
+    "exit": 0,
+    "native_checks_and_migration": "passed",
+    "http_and_snapshot_repeated_after_owned_restart": "identical",
+    "material_hashes_after_restart": "matched",
+    "original_source_preserved": true,
+    "cleanup_verified": true,
+    "host_ports_published": false
+  }
+}
