@@ -9,24 +9,28 @@ The bounded checkpoint below remains complete. The expanded worklist is in progr
 | DT-01 | 002 | complete | [Versioned runner and guide](datatracker-reconstruction.md), with [sanitized evidence](evidence/reconstruction/mcp503-checkpoint.json). No temporary code required. |
 | DT-02 | 002 | complete | Guide pins the 26-commit range, locked build and images. Exact registry lookup returned `manifest unknown`; local export yielded both images. Transfer/load on Steve's machine remains an external step. |
 | DT-03 | 002 | complete | Versioned single-DB settings passed native startup and checks in the fresh versioned run. |
-| DT-04 | 003 | ready | Reconcile the saved hierarchy/material inventory against native model requirements. |
-| DT-05 | 003 | ready | Implement and test stable-key reconciliation in an isolated database. |
+| DT-04 | 003 | complete | Reviewed inventory applied to a fresh target: 21 groups, two feature rows, six meetings, the MCP session, three documents and associations. NoMCON lookup sourced read-only. |
+| DT-05 | 003 | complete | Native seeder resolved stable keys. Identical second and post-restart runs changed zero records. Four isolated tests cover preview rollback, stable IDs, timestamps/history, conflicts, ambiguity and explicit identity binding. |
 | DT-06 | 002 | complete | Caller-supplied package and fixture checksums verified; all three approved material responses matched after restart. No upload or public archive. |
-| DT-07 | 003 | ready | Prove explicit author/role bindings using fictional accounts. Real identity bindings require local operator input. |
-| DT-08 | 002 | in progress | Native filesystem reads and single-DB wiring passed. Exercise BlobDB write/read in this disposable profile before claiming its artifact storage. |
-| DT-09 | 004 | in progress | Owned restart preserved fixed-fixture metadata, file hashes and routes. Still need repeat and restart with the stable-key seed. |
-| DT-10 | 004 | ready | Exercise isolated browser navigation and actual downloads. Presenter checks depend on identity bindings. |
-| DT-11 | 004 | ready | Inspect pinned editor contract, then verify native access against an isolated endpoint. |
-| DT-12 | 004 | ready | Replay the written recipe in a second fresh directory once the reproducible inputs are ready. |
-| DT-13 | 005 | ready | Audit residual references against the existing cleanup proofs and approval boundaries. |
+| DT-07 | 003 | blocked | Fictional presenter without an account and operator with a chair role passed. Applying confirmed JJ and Steve credits and CSWG chair/delegate requires the four reviewed active target Email bindings; no source Person IDs are reused. |
+| DT-08 | 002 | complete | Qualified local filesystem routing and a distinct disposable native BlobDB alias with replication off. Verified exact native BlobDB contents and SHA-384 after restart. Deployment topology and replication are outside this developer proof. |
+| DT-09 | 004 | complete | The joined stable seed, native routes, associations, states and exact material bytes survived owned app/DB restart. The rerun changed zero rows. BlobDB persistence passed in its separate profile. |
+| DT-10 | 004 | in progress | On the stable reconstruction, Chromium opened the CSWG hierarchy, expanded both reviewed abstracts, followed session links and downloaded both exact PDFs. Real prior-revision artifacts and target presenter bindings are still needed. |
+| DT-11 | 004 | complete | Native Datatracker views and the pinned real local editor passed access, import/retry, opaque handoff, freeze/list/export and restart checks. Browser embedding at another origin and multi-host collaboration need a separately configured receiving environment. |
+| DT-12 | 004 | in progress | The guide covers the joined browser/editor proof and separate BlobDB mode. Replay the complete guide from a fresh clone of the pushed milestone. |
+| DT-13 | 005 | in progress | Remaining runtime reference categories reconciled below. Conditional roles, production-mode rendering, exports/email and chosen release dataset still require the effective target settings and content. |
 | DT-14 | 005 | deferred | JSON/proceedings, media and optional services require specific approval or real provider inputs. |
-| DT-15 | 005 | needs decision | Related materials prototype proof is complete. Branch adoption and curator policy require a decision. |
+| DT-15 | 005 | needs decision | Related materials prototype proof is complete. Verified separate fork tip `f2f60955c23814fca9ff5c99ce514ce7224814d0`. Branch adoption and curator policy require a decision. |
 | DT-16 | 005 | blocked | Shared target, JJ's access and pilot agreement are needed for the team workflow trial. |
 | DT-17 | 005 | blocked | Team must select the private repository, audience and public metadata policy. |
 | DT-18 | 005 | deferred | Legacy conversion and capture/hosting policy remain separate. |
 | DT-19 | 004 | blocked | Independent acceptance requires the completed guide and Steve's own feedback. |
 
 ### Versioned checkpoint milestone
+
+Recipe commit `2cb049fe92f72948b5da45a57c010a902e04247b` is present at
+`refs/heads/jj/datatracker-grid-editor-integration` in
+`https://github.com/computerscienceiscool/datatracker.git`.
 
 Ran `bash -n scripts/reconstruction/verify-mcp503.sh scripts/reconstruction/probe-mcp503.sh`
 and the guide's runner with the private archive directory, prepared metadata
@@ -43,6 +47,111 @@ The registry lookup `docker manifest inspect ghcr.io/ietf-tools/datatracker-db@s
 exited `1` (`manifest unknown`). A local `docker image save` stream parsed as
 two image records and exited `0`; the stream was discarded without retaining
 material or image bytes. The guide records the approved private export route.
+
+### Stable-key seed and storage evidence
+
+- `scripts/reconstruction/test-seed.sh` took the checksummed private fixture,
+  the lab filesystem work root and a new evidence directory. In
+  `/home/jj/lab/jjparallel-dt-evidence-seed-recorded-20270101`, preview
+  passed, the first apply created the recorded rows and the second returned
+  `changes: {}`. The first combined storage attempt exited 1 because
+  `blobdb_blob` is absent from the populated main schema. Four seed tests
+  passed. The early bootstrap attempts also caught an invalid Docker argument
+  list and a fictional Email missing its required `origin`; both were
+  corrected before the passing run.
+- The initial preview found the missing `MeetingTypeName(nomcon)`. An explicit
+  read-only transaction queried that one existing lookup in the current
+  source database. The native row was `nomcon`, `NoMCON`, description
+  “Nation of Makers Convention meeting series.”, `used=true`, `order=30`.
+  The seed now supplies that recorded row. The current hierarchy and database
+  received no writes.
+- In `/home/jj/lab/jjparallel-dt-evidence-seed-blob-restart-20270101`,
+  the versioned harness ran native Django check, migration, and four tests.
+  It then ran `migrate blobdb --database=blobdb --check --noinput` and
+  checked a native 35-byte fictional blob before/after restart with
+  the same SHA-384 and `blobdb` routing. The no-frontend seed test mode logs
+  expected missing Vite/Parcel build outputs. The full browser runner
+  builds both. The recorded post-restart apply returned `changes: {}`.
+  `runtime-result.txt` reports exit 0 and cleanup true.
+- Chromium's fixed checkpoint run
+  `/home/jj/lab/jjparallel-dt-evidence-browser-20270101` recorded both
+  downloads in `chromium-downloads.stdout`. The IETF 127 trip report was
+  686,027 bytes and the Datatracker tour was 385,319 bytes. Both digests
+  matched the private package. Native probes also rechecked the minutes
+  Markdown bytes after restart. Exit 0, cleanup true, original source
+  preserved, no Docker host ports.
+- The first stable-key browser run, `jjparallel-dt-evidence-joined-browser-20270101`,
+  reached the recorded hierarchy and document links. Its test incorrectly
+  compared the collapsed 25-word preview to the full abstract. The new
+  checker expands the existing UI control. The failed run exited 1,
+  verified cleanup, and preserved the checkout.
+
+### Joined browser and editor milestone
+
+`/home/jj/lab/jjparallel-dt-evidence-joined-editor-20270101` records
+`DT_STABLE_PROOF=1 DT_BROWSER_PROOF=1 DT_EDITOR_BUILD_DIR=<private-build>
+bash scripts/reconstruction/verify-mcp503.sh <private-package> <private-fixture>
+/home/jj/lab <new-evidence-dir>`. The native dependency check, migration,
+seed and all three route bodies passed. Chromium opened `/area/cswg/about/`
+with its recorded child groups, followed the MCP session and PDF document
+links, expanded the reviewed abstracts and downloaded both exact PDFs.
+The post-restart seed returned zero changes and the native HTTP output,
+session association order, document revisions and hashes matched.
+
+The editor helper was built with Go 1.24.13 and the locked Node initializer
+from `grid-examples` commit `9364d0694291fadbc32176533ff76e5d69d94f7f`.
+Its browser transport is WebSocket with a separate local DTLS listener.
+From Django, the fictional delegate opened the native workspace, imported once
+with an idempotent retry, and froze a reviewed snapshot. An ordinary user was
+denied for import, open, list, freeze and export. The safe handoff exchanged once
+and refused reuse. The selected snapshot exported the same 2,560 Markdown
+bytes before and after restart. The API proof did not drive the editor UI or
+edit live minutes. The test script's required synthetic Email fixture was
+corrected in the disposable copy before execution; the committed checker
+contains the same correction. A preceding attempted editor regression run
+without frontend assets exited 1 with 11 errors, including missing
+`client/embedded.js` in the Vite manifest. Its cleanup was verified.
+
+The joined run exited 0, removed its labeled containers, volume, browser
+profile, downloads and work directory, and verified source preservation.
+Its [sanitized evidence](evidence/reconstruction/recorded-seed-checkpoint.json)
+contains routing results and content digests. Chrome and the editor used
+loopback in this run. No deployment or shared workflow was attempted.
+
+### Remaining runtime references and decisions
+
+The approved navigation, About/footer, mailing placeholder, local notes,
+and chat changes remain covered by the existing proofs linked from the
+[reference removal plan](datatracker-ietf-reference-removal-plan.md) and
+[hard-coded URL register](../LIST%20OF%20HARD%20CODED%20URLS.md).
+Additional source-confirmed routes and dependencies:
+
+| Surface | Effective behavior to verify or decision needed |
+| --- | --- |
+| Static, CDN, archive, absolute material URLs | `ietf/settings.py` defines `STATIC_IETF_ORG`, `IETF_HOST_URL`, `MEETING_DOC_LOCAL_HREFS` and `MEETING_DOC_CDN_HREFS`. `ietf/doc/models.py:Document._get_ref` combines URL dictionaries and base origins. The isolated local file proof qualifies the configured routes. Remaining CDN and proceedings behavior awaits approved destinations and review of consumers. |
+| JSON, interactive agenda and proceedings | `ietf/meeting/urls.py`, `ietf/templates/meeting/proceedings/`, `ietf/api/` and the agenda client may emit independent destinations. The approved agenda notes route stays local. Unapproved JSON/proceedings changes remain deferred. |
+| Role-specific navigation and emails/exports | `ietf/templates/base/menu_user.html`, role-specific views, `ietf/templates/doc/mail/` and generated exports need checks with actual receiving roles and the intended canonical origin. A local anonymous page audit does not qualify these paths. |
+| Media, optional integrations and workers | The [media review](media-destination-review.md) covers inherited streaming/player and attached recordings. Registration, IANA sync, mail archive, YANG, author-tools and RFC Editor settings need actual team provider/workflow choices. The disposable run keeps workers off and does not contact these services. |
+| Existing database URLs and public data scope | URLs in abstracts, external resources, group/session metadata and archived material need the selected target dataset and team visibility policy. Existing information and source/license attribution require preservation during any scoped cleanup. |
+| Editor and network | `ietf/local_editor_settings.py` and `scripts/local-grid-editor/main.go` describe the existing explicitly local configuration. The runtime proof below uses its own scratch state. Approved nonlocal embedding origins, service endpoint and public/private network exposure remain operator-owned. |
+
+DT-16 still needs a selected shared Datatracker, JJ's assigned workflow role,
+and a pilot agreement. DT-17 still needs the selected private GitHub/Gitea
+repository, owner/access list and public-metadata policy before fictional
+direct-link trials. DT-18 still needs a legacy conversion decision and the
+recording capture/hosting policy. Steve's own run and feedback are DT-19.
+
+DT-15 branch history was fetched into a temporary Git repository and removed
+after inspection. At the recipe milestone the branches diverged by 27
+reconstruction commits and 12 prototype commits after
+`481154748cf6113efe7af48940074adab1a3bdb8`. The separate prototype tip is
+`f2f60955c23814fca9ff5c99ce514ce7224814d0`. No integration decision was made.
+
+The coordinator also requested a separate mapper handoff review of native
+sanitizer preview, existing-state lookup and conditional submission.
+The mapper retains its own fixtures and database. Source review and a
+proposed Django-native contract are queued; application behavior changes
+remain subject to JJ's approval.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 

@@ -31,6 +31,10 @@ app=$label-app
 db=$label-db
 volume=$label-data
 phase=preflight
+stable=${DT_STABLE_PROOF:-0}
+[[ "$stable" == 0 || "$stable" == 1 ]]
+editor_mount=()
+editor_source=${DT_EDITOR_BUILD_DIR:-}
 owned_app=
 owned_db=
 owned_volume=
@@ -85,6 +89,20 @@ printf '%s  %s\n' 223085e4cf89381602ea5588790be67471338e5e6807c03a41ce45384b4ca1
     "$runtime/input/prepared-native-fixture.json" | sha256sum --check >"$evidence/fixture-check.txt"
 cp "$here/source-build-inputs.sha256" "$runtime/input/source-build-inputs.sha256"
 cp "$here/probe-mcp503.sh" "$runtime/input/probe.sh"
+if [[ "$stable" == 1 ]]; then
+    cp "$here/seed-inventory.json" "$runtime/input/seed-inventory.json"
+    cp "$repo/ietf/meeting/management/commands/seed_reconstruction.py" \
+        "$runtime/source/ietf/meeting/management/commands/"
+fi
+if [[ -n "$editor_source" ]]; then
+    [[ "$stable" == 1 ]]
+    editor_source=$(realpath -e -- "$editor_source")
+    initializer=ex3.5-grid-editor-dtls/cmd/grid-nvim-sidecar/src/document-initializer.mjs
+    [[ -x "$editor_source/grid-editor" && -f "$editor_source/$initializer" ]]
+    cp "$here/check-grid-editor.py" "$runtime/input/check-grid-editor.py"
+    openssl rand -hex -out "$runtime/input/editor-token" 48
+    editor_mount=(--mount "type=bind,src=$editor_source,dst=/editor-build,readonly")
+fi
 # Verify the pinned archive before parsing its members or extracting anything.
 (cd "$package" && printf '%s  %s\n' b3f010085926a28224a96cc9620a9423b9f856c258c62e836b4766c22684f1f8 materials.tar | sha256sum --check) >"$evidence/archive-check.txt"
 tar -tf "$package/materials.tar" | sort >"$runtime/input/archive-list"
@@ -98,6 +116,7 @@ owned_app=$(docker run -d --name "$app" --label "t168-proof=$label" --network br
     --mount "type=bind,src=$runtime/socket,dst=/socket,readonly" \
     --mount "type=bind,src=$runtime/input,dst=/input,readonly" \
     --mount "type=bind,src=$runtime/npm-cache,dst=/npm-cache" \
+    "${editor_mount[@]}" \
     --workdir /workspace -e DJANGO_SETTINGS_MODULE=ietf.settings \
     -e DT_ORIGIN=http://127.0.0.1:18080 -e "DT_SITE_NAME=Disposable MCP 503 proof" -e DT_DATA_ROOT=/assets \
     -e DT_DB_SOCKET=/socket -e DT_DB_PORT=5432 -e DT_DB_NAME=datatracker -e DT_DB_USER=django \
@@ -164,24 +183,38 @@ jq -e --argjson state "$state_id" '
 ' "$runtime/input/native-fixture.json" >/dev/null
 jq -r '.[] | select(.model=="doc.document" and .fields.type=="slides")|.fields.name' \
     "$runtime/input/native-fixture.json" >"$evidence/slides-with-exact-source-reuse-policy.txt"
-state_query() {
-    docker exec "$db" psql -X -h /socket -U django -d datatracker -qAt -v ON_ERROR_STOP=1 \
-      -c "BEGIN READ ONLY; SET LOCAL search_path=datatracker,django,public; SELECT d.name,s.type_id,s.slug FROM doc_document d JOIN doc_document_states ds ON ds.document_id=d.id JOIN doc_state s ON s.id=ds.state_id WHERE d.id BETWEEN 900000101 AND 900000103 ORDER BY d.name; ROLLBACK;"
-}
+state_query() { query "$here/material-states.sql"; }
 
 phase=material-restore
 tar -xf "$package/materials.tar" --directory "$runtime/assets" --no-same-owner --no-same-permissions
 (cd "$runtime/assets" && sha256sum --check "$here/materials.sha256") >"$evidence/restored-material-hashes.txt"
 cp "$here/materials.sha256" "$runtime/input/files.sha256"
-logged loaddata-first django loaddata /input/native-fixture.json
-grep -q 'Installed 9 object(s)' "$evidence/loaddata-first.stdout"
+load_fixture() {
+    local pass=$1
+    if [[ "$stable" == 1 ]]; then
+        logged "seed-$pass" django seed_reconstruction /input/seed-inventory.json \
+            --document-fixture /input/prepared-native-fixture.json --without-identities --apply
+        if [[ "$pass" == first ]]; then
+            jq -e '.applied and .identities_skipped and
+                .changes == {"doc.document":3,"group.group":21,"group.groupfeatures":2,
+                  "meeting.meeting":6,"meeting.session":1,"meeting.sessionpresentation":3,
+                  "name.meetingtypename":1}' "$evidence/seed-$pass.stdout" >/dev/null
+        else
+            jq -e '.applied and .identities_skipped and .changes == {}' "$evidence/seed-$pass.stdout" >/dev/null
+        fi
+    else
+        logged "loaddata-$pass" django loaddata /input/native-fixture.json
+        grep -q 'Installed 9 object(s)' "$evidence/loaddata-$pass.stdout"
+    fi
+}
+load_fixture first
 logged first-snapshot query "$here/snapshot.sql"
 logged first-storage-states state_query
 [[ "$(wc -l <"$evidence/first-storage-states.stdout")" == 2 ]]
 [[ "$(grep -Fc '|reuse_policy|single' "$evidence/first-storage-states.stdout")" == 2 ]]
-jq -e --slurpfile before "$evidence/fixture-preflight.stdout" '
+jq -e --argjson stable "$stable" --slurpfile before "$evidence/fixture-preflight.stdout" '
   . as $after | ($before[0].counts) as $old |
-  (.counts.groups==$old.groups+1) and (.counts.meetings==$old.meetings+1) and
+  (.counts.groups==$old.groups+1+$stable*20) and (.counts.meetings==$old.meetings+1+$stable*5) and
   (.counts.sessions==$old.sessions+1) and (.counts.documents==$old.documents+3) and
   (.counts.associations==$old.associations+3) and
   ([.documents[]|[.type,.owner,.rev]]|sort)==[["minutes","cswg","00"],["slides","cswg","00"],["slides","cswg","00"]] and
@@ -190,8 +223,7 @@ jq -e --slurpfile before "$evidence/fixture-preflight.stdout" '
      ["mcp-503-cswg-workshop-status","cswg","regular","00",1],
      ["mcp-503-cswg-workshop-status","cswg","regular","00",2]]
 ' "$evidence/first-snapshot.stdout" >/dev/null
-logged loaddata-second django loaddata /input/native-fixture.json
-grep -q 'Installed 9 object(s)' "$evidence/loaddata-second.stdout"
+load_fixture second
 logged second-snapshot query "$here/snapshot.sql"
 cmp "$evidence/first-snapshot.stdout" "$evidence/second-snapshot.stdout"
 logged second-storage-states state_query
@@ -199,12 +231,34 @@ cmp "$evidence/first-storage-states.stdout" "$evidence/second-storage-states.std
 serve() {
     docker exec -d "$app" bash -ec 'export DT_FIXTURE_DJANGO_SECRET="$(< /input/secret)"; exec python -u -m django runserver 127.0.0.1:18080 --noreload --nothreading >/tmp/t168-server.log 2>&1'
 }
+editor_proof() {
+    local step=$1
+    docker exec -d "$app" bash -ec '
+        exec /editor-build/grid-editor --listen 127.0.0.1:3000 --data-root /assets/editor-proof \
+            --credential-file /input/editor-token --initializer-script "$1" >/tmp/t168-editor.log 2>&1
+    ' editor "/editor-build/$initializer"
+    for attempt in {1..30}; do
+        if docker exec "$app" curl -fs --max-time 2 -o /dev/null http://127.0.0.1:3000/; then
+            timeout 150 docker exec -e "DT_EDITOR_PROOF_PHASE=$step" "$app" bash -ec '
+                export DT_FIXTURE_DJANGO_SECRET="$(< /input/secret)"
+                exec python -u -m django shell -c "exec(open(\"/input/check-grid-editor.py\").read())"
+            '
+            return
+        fi
+        sleep 1
+    done
+    return 1
+}
 serve
 if ! logged http-routes timeout 90 docker exec "$app" bash /input/probe.sh; then
     docker exec "$app" tail -60 /tmp/t168-server.log >"$evidence/server-tail.txt" || true
     exit 1
 fi
 docker exec "$app" tail -40 /tmp/t168-server.log >"$evidence/server-tail.txt"
+if [[ "${DT_BROWSER_PROOF:-0}" == 1 ]]; then
+    logged chromium-downloads node "$here/check-mcp503-browser.cjs" "$app" "$runtime" "$here/materials.sha256" "$stable" "$runtime/input/prepared-native-fixture.json"
+fi
+if [[ -n "$editor_source" ]]; then logged editor-initial editor_proof initial; fi
 logged after-http-snapshot query "$here/snapshot.sql"
 cmp "$evidence/second-snapshot.stdout" "$evidence/after-http-snapshot.stdout"
 logged after-http-storage-states state_query
@@ -217,6 +271,8 @@ logged restart-db-ready database_ready
 logged restart-owned-app docker start "$owned_app"
 [[ "$(docker inspect "$owned_app" --format '{{len .NetworkSettings.Networks}}')" == 0 ]]
 logged restart-migrate-check django migrate --check --noinput
+if [[ "$stable" == 1 ]]; then load_fixture post-restart; fi
+if [[ -n "$editor_source" ]]; then logged editor-restart editor_proof restart; fi
 serve
 logged after-restart-http timeout 90 docker exec "$app" bash /input/probe.sh
 cmp "$evidence/http-routes.stdout" "$evidence/after-restart-http.stdout"

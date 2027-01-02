@@ -1,6 +1,7 @@
 # Isolated Datatracker reconstruction
 
-This procedure qualifies the local MCP 503 checkpoint on Linux/amd64. Start
+This procedure reconstructs the recorded CSWG metadata and MCP 503 materials
+on Linux/amd64. Start
 with a fresh clone of the [JJ-owned fork](https://github.com/computerscienceiscool/datatracker)
 containing this guide and `scripts/reconstruction/`. The runner archives the
 tested source `3c2e694501f4e159ea3241ed37180eaedce45747`. The original IETF
@@ -78,15 +79,119 @@ response bytes, unchanged scoped snapshots, and an owned app/DB restart.
 Success is exit `0` with `cleanup_verified: true` in the evidence directory's
 `runtime-result.json`. Only that new run's resources are removed.
 
-The versioned settings profile is expressly single-database development:
-main and BlobDB use the default alias, there are no custom DB routers,
-replication is off, meeting bytes are on the disposable filesystem, cache and
-mail are in-process, the broker is in memory, and no worker is started. The
-runner provides a synthetic Django secret through a private file. There is no
-public origin, external notes service, assumed editor credential, or login.
-This checkpoint tests filesystem delivery and native reads; it does not prove
-two-database, BlobDB artifact-store, or replication parity.
+## Stable-key reconstruction and browser verification
 
-See [the coordination report](coordination-26-09-status.md) for full scope,
-failures and pending inputs. The fixed-ID checkpoint is narrower than a
-stable-key seed, browser/editor acceptance, and Steve's independent run.
+Use Node 22 or later and Google Chrome for the optional browser check. This
+run uses an ephemeral host loopback relay to the networkless app container,
+then removes the browser profile, download directory and relay.
+
+```sh
+DT_STABLE_PROOF=1 DT_BROWSER_PROOF=1 bash scripts/reconstruction/verify-mcp503.sh \
+  /private/mcp-503-package /private/native-fixture.json \
+  /path/on/lab/filesystem /private/new-stable-evidence
+```
+
+The reviewed inventory in `scripts/reconstruction/seed-inventory.json`
+specifies 21 groups, two existing `GroupFeatures` adjustments, six meetings,
+one session, three documents and their three revision-00 associations. It
+includes the recorded NoMCON meeting-type row because the pinned starting
+database lacks it. Target IDs are resolved by stable keys. The private
+fixture contributes reviewed abstracts after the document keys, titles,
+types, revisions and filenames match. The runner checks the first change
+counts, a zero-change rerun, local response bytes and another zero-change
+run after the owned restart. The browser visits the CSWG hierarchy,
+follows session-to-document links and compares both downloaded PDF hashes.
+
+For a manually retained **disposable** native runtime, use
+`python -m django seed_reconstruction /input/seed-inventory.json --document-fixture /input/native-fixture.json --without-identities`
+to preview in a rolled-back transaction. Add `--apply` to persist the
+reviewed changes. The command rejects conflicting records and ambiguous
+matches. The guard requires the explicit disposable test profile and a
+PostgreSQL Unix socket. The automated runner owns and removes its runtime.
+
+### Explicit target identities
+
+In an intentionally retained disposable runtime, create or select each
+target Person and associated Email using the local Django administration
+workflow. Use the application's standard account creation/password process
+for operators who need to sign in. Authors can be Person records without
+login accounts. Set any account credentials interactively and keep them
+outside the seed file and Git.
+
+Replace `--without-identities` with `--bindings /input/private-bindings.json`.
+The private object supplies target Email addresses for the distinct
+logical keys `jj`, `steve`, `cswg-chair` and `cswg-delegate`.
+For a fictional fixture, an address such as `presenter@example.test` can
+identify a Person without a login. The same address may serve multiple keys
+only when the operator confirms that the target Person holds those roles.
+The command resolves the existing active Email and uses its target Person.
+Roles require an active user account. Confirmed author credit and upload or
+operator permissions are independent. Real target bindings are supplied
+privately by the receiving operator.
+
+## Developer storage verification
+
+The standard route proof reads the three material bytes from the disposable
+filesystem. The main DB uses one alias and no custom router. The populated
+image's main schema has no `blobdb_blob` table. Cache and mail run in-process,
+the broker is in memory, and no worker runs. The runner supplies a disposable
+Django secret through a private file.
+
+```sh
+bash scripts/reconstruction/test-seed.sh /private/native-fixture.json \
+  /path/on/lab/filesystem /private/new-seed-storage-evidence
+```
+
+The seed/storage runner creates a separate empty `reconstruction_blobdb`
+database on its own PostgreSQL instance. It configures the native
+`BlobdbStorageRouter`, runs `migrate blobdb --database=blobdb`, and verifies
+a fictional minutes object's exact contents, native SHA-384 checksum,
+content type and routed alias before and after restarting the owned app
+and database. Replication is disabled in both profiles. The proof covers
+developer storage and the filesystem routes. Production replication and
+service parity require separate configuration and evidence.
+
+## Isolated editor lifecycle
+
+The editor build takes Go 1.24.13, Node/npm and read access to the owner’s
+committed Grid Editor source. Use a new private directory on the lab
+filesystem. Start from the Datatracker clone and provide these absolute
+paths:
+
+```sh
+dt_repo=$(pwd -P)
+editor_repo=/path/to/grid-examples
+editor_build=$(mktemp -d /path/on/lab/filesystem/jjparallel-dt.editor.XXXXXXXX)
+git -C "$editor_repo" archive 9364d0694291fadbc32176533ff76e5d69d94f7f ex3.5-grid-editor-dtls |
+  tar -xf - -C "$editor_build"
+(
+  cd "$editor_build/ex3.5-grid-editor-dtls"
+  GOCACHE="$editor_build/go-cache" CGO_ENABLED=0 go build -mod=readonly -trimpath \
+    -o "$editor_build/grid-editor" "$dt_repo/scripts/local-grid-editor/main.go"
+  cd cmd/grid-nvim-sidecar
+  npm ci --ignore-scripts --no-audit --no-fund --cache "$editor_build/npm-cache"
+)
+DT_STABLE_PROOF=1 DT_BROWSER_PROOF=1 DT_EDITOR_BUILD_DIR="$editor_build" \
+  bash scripts/reconstruction/verify-mcp503.sh /private/mcp-503-package \
+  /private/native-fixture.json /path/on/lab/filesystem /private/new-editor-evidence
+```
+
+Remove this run's editor build directory after collecting evidence. The
+runner mounts that build read-only, generates a private server credential
+for the run, and binds the editor to port 3000 inside the networkless app
+container. The helper supports browser WebSocket and starts a local DTLS
+peer listener. Datatracker exercises its own workspace and lifecycle
+views using a fictional material manager. It uses the editor’s documented
+HTTP API for create, one-time handoff, freeze and export. The published
+minutes remain the source. Review state lives in the disposable app/DB
+and editor storage and is checked again after restart.
+
+Browser coverage in this run is for Datatracker’s hierarchy and materials.
+The editor proof verifies HTTP handoff and replay rejection without
+driving Grid Editor’s browser UI. The helper’s allowed embedding origins
+remain the two existing port-8000 development origins. Multi-host
+collaboration and a receiving installation’s actual browser origin require
+separate verification in that environment.
+
+See [the coordination report](coordination-26-09-status.md) for evidence,
+failed attempts, pending input and independent acceptance.

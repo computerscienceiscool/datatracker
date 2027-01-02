@@ -1,4 +1,4 @@
-"""Single-database developer profile for a disposable Datatracker checkout."""
+"""Developer profile for a disposable Datatracker checkout."""
 
 import os as _os
 from pathlib import Path as _Path
@@ -15,6 +15,7 @@ def _required(key):
 SECRET_KEY = _required("DT_FIXTURE_DJANGO_SECRET")
 SERVER_MODE = "test"
 DEBUG = True
+DATATRACKER_DISPOSABLE_RECONSTRUCTION = True
 IDTRACKER_BASE_URL = _required("DT_ORIGIN")
 _origin = _urlsplit(IDTRACKER_BASE_URL)
 if (_origin.scheme != "http" or _origin.hostname != "127.0.0.1"
@@ -43,6 +44,12 @@ DATABASES = {
 }
 BLOBDB_DATABASE = "default"
 DATABASE_ROUTERS = []
+if _blob_name := _os.environ.get("DT_BLOB_DB_NAME"):
+    if _blob_name == DATABASES["default"]["NAME"]:
+        raise RuntimeError("DT_BLOB_DB_NAME must name a separate disposable database")
+    DATABASES["blobdb"] = {**DATABASES["default"], "NAME": _blob_name}
+    BLOBDB_DATABASE = "blobdb"
+    DATABASE_ROUTERS = ["ietf.blobdb.routers.BlobdbStorageRouter"]
 BLOBDB_REPLICATION = {"ENABLED": False}
 TEST_CODE_COVERAGE_CHECKER = None
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
@@ -50,6 +57,14 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 ADMINS = []
 TIME_ZONE = "UTC"
 GRID_EDITOR_BASE_URL = None
+
+
+def resolve_reconstruction_editor_credential(reference):
+    if reference == "disposable-editor-proof":
+        return _Path("/input/editor-token").read_text().strip()
+    return None
+
+
 CELERY_BROKER_URL = "memory://"
 CELERY_RESULT_BACKEND = "cache+memory://"
 CELERY_TASK_ALWAYS_EAGER = False

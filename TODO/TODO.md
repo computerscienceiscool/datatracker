@@ -1,6 +1,6 @@
 # Datatracker TODOs
 
-- [ ] 002 - Version and qualify the isolated reconstruction recipe, pinned
+- [x] 002 - Version and qualify the isolated reconstruction recipe, pinned
   inputs, settings, private handoff and developer storage (DT-01–03, 06, 08).
 - [ ] 003 - Reconcile seed inventory and prove stable-key seed and explicit
   identity bindings (DT-04, 05, 07).

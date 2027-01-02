@@ -1,0 +1,61 @@
+{
+  "meeting_types": [
+    {"slug":"nomcon","name":"NoMCON","desc":"Nation of Makers Convention meeting series.","used":true,"order":30}
+  ],
+  "groups": [
+    {"acronym":"bio","name":"Biology","type":"wg","state":"proposed","parent":"communities"},
+    {"acronym":"communities","name":"Communities","type":"area","state":"proposed","parent":null},
+    {"acronym":"cs","name":"Community Systems","type":"area","state":"conclude","parent":null},
+    {"acronym":"csrg","name":"Community Systems Research Group","type":"rg","state":"proposed","parent":null},
+    {"acronym":"cssg","name":"Community Systems Steering Group","type":"team","state":"proposed","parent":"cswg"},
+    {"acronym":"cswg","name":"Community Systems Working Group","type":"area","state":"proposed","parent":null},
+    {"acronym":"devops","name":"DevOps","type":"area","state":"proposed","parent":null},
+    {"acronym":"enterprises","name":"Enterprises","type":"wg","state":"proposed","parent":"communities"},
+    {"acronym":"griddev","name":"GridDev","type":"wg","state":"proposed","parent":"devops"},
+    {"acronym":"grid-integration","name":"Grid Integration","type":"wg","state":"proposed","parent":"communities"},
+    {"acronym":"gridops","name":"GridOps","type":"wg","state":"proposed","parent":"devops"},
+    {"acronym":"legacy","name":"Legacy","type":"wg","state":"proposed","parent":"devops"},
+    {"acronym":"libraries","name":"Libraries","type":"wg","state":"proposed","parent":"communities"},
+    {"acronym":"manufacturers","name":"Manufacturers","type":"wg","state":"proposed","parent":"communities"},
+    {"acronym":"mcp","name":"Maker Community Practices","type":"area","state":"proposed","parent":null},
+    {"acronym":"mcpeditors","name":"MCP Editors Team","type":"team","state":"proposed","parent":"mcp"},
+    {"acronym":"nom","name":"Nation of Makers","type":"area","state":"active","parent":null},
+    {"acronym":"nomcon","name":"Nation of Makers Convention","type":"wg","state":"active","parent":"nom"},
+    {"acronym":"org-governance","name":"Organizational Governance","type":"wg","state":"proposed","parent":"communities"},
+    {"acronym":"promisegrid","name":"PromiseGrid","type":"wg","state":"proposed","parent":"cswg"},
+    {"acronym":"spaces","name":"Makerspaces and Hackerspaces","type":"wg","state":"proposed","parent":"communities"}
+  ],
+  "features": [
+    {"type":"area","need_parent":false,"default_parent":""},
+    {"type":"rg","need_parent":false,"default_parent":"irtf"}
+  ],
+  "meetings": [
+    {"number":"2018","type":"nomcon","date":"2018-06-09","days":2,"city":"Santa Fe","country":"US","time_zone":"America/Denver"},
+    {"number":"2019","type":"nomcon","date":"2019-06-13","days":4,"city":"Chattanooga","country":"US","time_zone":"America/New_York"},
+    {"number":"2020","type":"nomcon","date":"2020-06-03","days":4,"city":"Virtual","country":"","time_zone":"UTC"},
+    {"number":"2021","type":"nomcon","date":"2021-06-22","days":5,"city":"Virtual","country":"","time_zone":"UTC"},
+    {"number":"2022","type":"nomcon","date":"2022-06-03","days":25,"city":"Virtual","country":"","time_zone":"UTC"},
+    {"number":"mcp-503-cswg-workshop-status","type":"interim","date":"2026-12-03","days":1,"city":"Virtual","country":"","time_zone":"America/Los_Angeles"}
+  ],
+  "sessions": [
+    {"meeting":"mcp-503-cswg-workshop-status","group":"cswg","name":"MCP 503 CSWG Workshop Status","short":"mcp-503","type":"regular","purpose":"regular","scheduled":"2026-12-03T23:00:00+00:00"}
+  ],
+  "documents": [
+    {"name":"minutes-mcp-503-cswg-workshop-status-202612032300","title":"MCP 503 CSWG Workshop Status","type":"minutes","owner":"cswg","rev":"00","filename":"minutes-mcp-503-cswg-workshop-status-202612032300-00.md","states":[]},
+    {"name":"slides-mcp-503-cswg-workshop-status-sessa-datatracker","title":"IETF Datatracker","type":"slides","owner":"cswg","rev":"00","filename":"slides-mcp-503-cswg-workshop-status-sessa-datatracker-00.pdf","states":[["reuse_policy","single"]]},
+    {"name":"slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report","title":"IETF 127","type":"slides","owner":"cswg","rev":"00","filename":"slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00.pdf","states":[["reuse_policy","single"]]}
+  ],
+  "associations": [
+    {"meeting":"mcp-503-cswg-workshop-status","group":"cswg","session_short":"mcp-503","document":"minutes-mcp-503-cswg-workshop-status-202612032300","rev":"00","order":0},
+    {"meeting":"mcp-503-cswg-workshop-status","group":"cswg","session_short":"mcp-503","document":"slides-mcp-503-cswg-workshop-status-sessa-datatracker","rev":"00","order":2},
+    {"meeting":"mcp-503-cswg-workshop-status","group":"cswg","session_short":"mcp-503","document":"slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report","rev":"00","order":1}
+  ],
+  "authors": [
+    {"document":"slides-mcp-503-cswg-workshop-status-sessa-datatracker","people":["jj"]},
+    {"document":"slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report","people":["steve"]}
+  ],
+  "roles": [
+    {"group":"cswg","role":"chair","person":"cswg-chair"},
+    {"group":"cswg","role":"delegate","person":"cswg-delegate"}
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "source": "3c2e694501f4e159ea3241ed37180eaedce45747",
+  "editor_source": "9364d0694291fadbc32176533ff76e5d69d94f7f",
+  "runtime": {
+    "last_phase": "complete",
+    "exit_code": 0,
+    "cleanup_verified": true,
+    "original_source_preserved": true,
+    "host_ports_published": false
+  },
+  "seed": {
+    "first": {
+      "applied": true,
+      "changes": {
+        "doc.document": 3,
+        "group.group": 21,
+        "group.groupfeatures": 2,
+        "meeting.meeting": 6,
+        "meeting.session": 1,
+        "meeting.sessionpresentation": 3,
+        "name.meetingtypename": 1
+      },
+      "identities_skipped": true
+    },
+    "repeat": {
+      "applied": true,
+      "changes": {},
+      "identities_skipped": true
+    },
+    "post_restart": {
+      "applied": true,
+      "changes": {},
+      "identities_skipped": true
+    }
+  },
+  "browser": {
+    "hierarchy": "/area/cswg/about/",
+    "session": "/meeting/mcp-503-cswg-workshop-status/session/cswg",
+    "minutes_link": "/doc/minutes-mcp-503-cswg-workshop-status-202612032300/",
+    "files": [
+      {
+        "doc": "/doc/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report/",
+        "download": "/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-ietf-trip-report-00.pdf",
+        "bytes": 686027,
+        "sha256": "fc8c0d4495112f936d99893e791b3558d5c58a900ce57941d72f3f828054f492",
+        "reviewed_abstract": true
+      },
+      {
+        "doc": "/doc/slides-mcp-503-cswg-workshop-status-sessa-datatracker/",
+        "download": "/meeting/mcp-503-cswg-workshop-status/materials/slides-mcp-503-cswg-workshop-status-sessa-datatracker-00.pdf",
+        "bytes": 385319,
+        "sha256": "91fda8baac740e8cf8963cdea08010a952a7aa11bddc111a07720c294fe026c8",
+        "reviewed_abstract": true
+      }
+    ]
+  },
+  "editor": {
+    "initial": {
+      "phase": "initial",
+      "reviewed_export_bytes": 2560,
+      "reviewed_export_sha256": "86a9020e0f54d21ac6d20fb1f391c82ec401247697a11549d89656d219fef21b",
+      "selected_snapshot_persisted": true
+    },
+    "post_restart": {
+      "phase": "restart",
+      "reviewed_export_bytes": 2560,
+      "reviewed_export_sha256": "86a9020e0f54d21ac6d20fb1f391c82ec401247697a11549d89656d219fef21b",
+      "selected_snapshot_persisted": true
+    }
+  },
+  "separate_developer_blobdb": {
+    "before": {
+      "database": "blobdb",
+      "bytes": 35,
+      "checksum": "302069d8668240f9e007ef7283ee236fb9ef6b2414b22560b96eca922a637aa6580feaebaedc14d696f057ab9c186bc3"
+    },
+    "after": {
+      "database": "blobdb",
+      "bytes": 35,
+      "checksum": "302069d8668240f9e007ef7283ee236fb9ef6b2414b22560b96eca922a637aa6580feaebaedc14d696f057ab9c186bc3"
+    }
+  }
+}
