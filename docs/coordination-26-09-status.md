@@ -17,7 +17,7 @@ The bounded checkpoint below remains complete. The expanded worklist is in progr
 | DT-09 | 004 | complete | The joined stable seed, native routes, associations, states and exact material bytes survived owned app/DB restart. The rerun changed zero rows. BlobDB persistence passed in its separate profile. |
 | DT-10 | 004 | in progress | On the stable reconstruction, Chromium opened the CSWG hierarchy, expanded both reviewed abstracts, followed session links and downloaded both exact PDFs. Real prior-revision artifacts and target presenter bindings are still needed. |
 | DT-11 | 004 | complete | Native Datatracker views and the pinned real local editor passed access, import/retry, opaque handoff, freeze/list/export and restart checks. Browser embedding at another origin and multi-host collaboration need a separately configured receiving environment. |
-| DT-12 | 004 | in progress | The guide covers the joined browser/editor proof and separate BlobDB mode. Replay the complete guide from a fresh clone of the pushed milestone. |
+| DT-12 | 004 | complete | Fresh clone of pushed `7110e92bb` ran the written browser/editor and seed/BlobDB procedures. Both passed with cleanup; Steve's independent run remains DT-19. |
 | DT-13 | 005 | in progress | Remaining runtime reference categories reconciled below. Conditional roles, production-mode rendering, exports/email and chosen release dataset still require the effective target settings and content. |
 | DT-14 | 005 | deferred | JSON/proceedings, media and optional services require specific approval or real provider inputs. |
 | DT-15 | 005 | needs decision | Related materials prototype proof is complete. Verified separate fork tip `f2f60955c23814fca9ff5c99ce514ce7224814d0`. Branch adoption and curator policy require a decision. |
@@ -118,6 +118,19 @@ Its [sanitized evidence](evidence/reconstruction/recorded-seed-checkpoint.json)
 contains routing results and content digests. Chrome and the editor used
 loopback in this run. No deployment or shared workflow was attempted.
 
+The work above was committed as `7110e92bb1ab89edd5d1d8f9c8a3b2a7b5fed848`;
+the JJ-fork branch resolved to that exact hash after push. A fresh GitHub
+clone at that revision followed the written guide with a new locked editor
+build, two new disposable databases and the private fixture/archive. Both
+the joined runner and seed/storage runner exited 0. The joined runner
+verified source preservation and its restart returned the exact reviewed
+Markdown again. The separate seed/storage run again passed four Django tests,
+native BlobDB verification and zero changes after restart. Its app, database,
+volume and scratch state were removed, and the outer replay removed the
+new clone and editor build. Evidence is in
+`/home/jj/lab/jjparallel-dt-evidence-guide-20270101`, including
+`commit.txt`, `checks.txt`, `guide-result.txt` and both runtime receipts.
+
 ### Remaining runtime references and decisions
 
 The approved navigation, About/footer, mailing placeholder, local notes,
@@ -149,9 +162,10 @@ reconstruction commits and 12 prototype commits after
 
 The coordinator also requested a separate mapper handoff review of native
 sanitizer preview, existing-state lookup and conditional submission.
-The mapper retains its own fixtures and database. Source review and a
-proposed Django-native contract are queued; application behavior changes
-remain subject to JJ's approval.
+The [proposed native contract](datatracker-minutes-mapper-contract.md)
+incorporates the mapper's feedback and preserves the current browser form.
+The mapper retains its own fixtures and database. Implementation awaits
+approval of the initial standalone scope and the proposed guarded interface.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 
