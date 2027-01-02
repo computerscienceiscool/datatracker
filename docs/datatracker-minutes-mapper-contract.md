@@ -236,3 +236,13 @@ a committed response replaced by HTTP 503, GET-only reconciliation
 verified the original TXT, the explicit PDF revision and the current PDF.
 The repeated reconciliation made no additional HTTP requests.
 [Independent mapper evidence](evidence/reconstruction/minutes-transition-checkpoint.json).
+
+### Scheduling changes and ordinary removal
+
+The native Minutes removal route shares the guarded Meeting writer lock.
+The opaque v1/v2 preview now also binds the selected official schedule
+and assignment, slot coordinates and session status. If the official slot
+moves while the session stays scheduled, obtain a fresh preview after
+`409 state_changed`. A completed cancellation returns `403 forbidden`.
+Bindings issued before this change need a fresh preview. The v1 and v2
+JSON schemas and the native ordinary upload behavior are unchanged.

@@ -319,6 +319,34 @@ On the same native pin, the mapper also repeated the 67-assertion v1
 HTML/HTM proof, the 67-assertion PDF/TXT regression and 42 Markdown checks.
 Repo-local TODO 007 is complete for the approved standalone v2 scope.
 
+### Native Minutes removal and schedule ordering
+
+The disposable before run reproduced two ordering gaps. Ordinary Minutes
+removal completed while another connection held the guarded writer's
+Meeting row lock. Deleting the official assignment after review also
+completed while a v2 writer was paused, and the writer committed against
+the stale assignment. Cancellation already waited on the Session row lock.
+
+Ordinary removal now takes the native Meeting lock and reloads the link
+before checking permission and cutoff. Guarded preview and submit stabilize
+the official schedule, existing assignments and slots under the writer lock.
+The signed review now includes the relevant schedule coordinates. Moving an
+official slot while the session is still scheduled invalidates v1 and v2
+previews with `409 state_changed`. Completed cancellation returns `403`
+under the existing permission check. A changed canonical filename is
+refused before the staged writer opens the destination.
+
+The standard private `verify-mcp503.sh` invocation with
+`DT_STABLE_PROOF=1 DT_MINUTES_GUARD_PROOF=1` ran before and after the fix.
+Evidence directories are
+`/home/jj/lab/jjparallel-dt-evidence-minutes-ordering-before-20270102`
+and `/home/jj/lab/jjparallel-dt-evidence-minutes-ordering-fixed-20270102`.
+The before suite ran 21 tests with two failures. The corrected suite ran
+23 tests and exited 0, including native upload and ordinary UI regressions.
+The fixture, HTTP material checks and restart passed. Both runtimes
+reported cleanup and source preservation. Repo-local TODO 008 remains
+open for the independent mapper run against the committed ordering fix.
+
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 
 **Result:** The bounded disposable MCP 503 material-route checkpoint passed.

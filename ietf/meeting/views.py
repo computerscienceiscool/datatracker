@@ -3872,10 +3872,18 @@ def upload_session_slides(request, session_id, num, name=None):
 
 
 def remove_sessionpresentation(request, session_id, num, name):
-    sp = get_object_or_404(
-        SessionPresentation, session_id=session_id, document__name=name
-    )
+    lookup = {"session_id": session_id, "document__name": name}
+    sp = get_object_or_404(SessionPresentation, **lookup)
+    if request.method == "POST" and sp.document.type_id == "minutes":
+        with transaction.atomic():
+            minutes_guard.lock_minutes_meeting(sp.session.meeting_id)
+            return _remove_sessionpresentation(request, get_object_or_404(SessionPresentation, **lookup))
+    return _remove_sessionpresentation(request, sp)
+
+
+def _remove_sessionpresentation(request, sp):
     session = sp.session
+    name = sp.document.name
     if not session.can_manage_materials(request.user):
         permission_denied(
             request, "You don't have permission to manage materials for this session."

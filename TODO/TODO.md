@@ -1,5 +1,7 @@
 # Datatracker TODOs
 
+- [ ] 008 - Independently qualify the native Minutes removal and scheduling
+  ordering fix. The isolated native PostgreSQL regression suite passed.
 - [x] 007 - Qualify the mapper against native guarded standalone TXT-to-PDF v2
   (`2f4d8ad1b`). The compiled mapper independently recovered the committed
   revision by GET and verified the old TXT, new PDF and current PDF routes.

@@ -1,13 +1,15 @@
 import hashlib
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
-from threading import Barrier
+from queue import Queue
+from threading import Barrier, Event
+from time import monotonic, sleep
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import close_old_connections, connections
+from django.db import close_old_connections, connection, connections, transaction
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
@@ -15,8 +17,9 @@ from ietf.blobdb.models import Blob, ResolvedMaterial
 from ietf.doc.models import Document, StoredObject
 from ietf.group.factories import GroupFactory, RoleFactory
 from ietf.meeting.factories import MeetingFactory, SessionFactory
+from ietf.meeting import minutes_guard
 from ietf.meeting.minutes_guard import PREVIEW_HEADER
-from ietf.meeting.models import SessionPresentation
+from ietf.meeting.models import SchedulingEvent, SchedTimeSessAssignment, Session, SessionPresentation, TimeSlot
 from ietf.person.factories import PersonFactory
 
 
@@ -92,6 +95,29 @@ class MinutesFixture:
 
 
 class GuardedMinutesTests(MinutesFixture, TestCase):
+    def test_moving_the_official_slot_invalidates_v1_and_v2_previews(self):
+        original = self.create_txt()
+        txt = {"name": "notes.txt", "body": TXT, "mime": "text/plain"}
+        same_format = self.preview(**txt)
+        transition = self.transition().json()
+        slot = self.session.official_timeslotassignment().timeslot
+        TimeSlot.objects.filter(pk=slot.pk).update(time=slot.time + timedelta(minutes=30))
+        self.assertEqual(self.client.get(self.route("state")).json()["state"], original)
+        response = self.upload(self.client, binding=same_format["binding"], **txt)
+        self.assertEqual(response.json(), {"schema_version": 1, "code": "state_changed"})
+        response = self.transition(action="transition_submit", binding=transition["binding"])
+        self.assertEqual(response.json(), {"schema_version": 2, "code": "state_changed"})
+        self.assertFalse(list(self.directory.rglob("*-01.*")))
+
+    def test_creation_refuses_a_different_native_destination(self):
+        reviewed = self.preview()
+        unexpected = f'{reviewed["state"]["canonical_name"]}-unreviewed'
+        with patch("ietf.meeting.utils.material_document_name", return_value=(unexpected, "Unreviewed")):
+            result = self.upload(self.client, binding=reviewed["binding"])
+        self.assertEqual(result.json(), {"schema_version": 1, "code": "state_changed"})
+        self.assertFalse(Document.objects.filter(name__startswith=reviewed["state"]["canonical_name"]).exists())
+        self.assertFalse(Path(self.session.meeting.get_materials_path()).exists())
+
     def test_exact_native_formats_and_same_name_revision(self):
         formats = (
             ("notes.html", "text/html", b"\xef\xbb\xbf" + HTML),
@@ -328,6 +354,113 @@ class GuardedMinutesTransitionTests(MinutesFixture, TestCase):
 
 class GuardedMinutesRaceTests(MinutesFixture, TransactionTestCase):
     fixtures = ["names"]
+
+    def run_with_backend(self, backend, action):
+        close_old_connections()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_backend_pid()")
+                backend.put(cursor.fetchone()[0])
+            return action()
+        finally:
+            connections.close_all()
+
+    def blocked_on_database(self, pid, result):
+        deadline = monotonic() + 10
+        while monotonic() < deadline:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_blocking_pids(%s)", [pid])
+                if cursor.fetchone()[0]:
+                    return True
+            if result.done():
+                return False
+            sleep(0.025)
+        self.fail("Concurrent native request neither finished nor waited on a PostgreSQL lock")
+
+    def test_minutes_removal_waits_for_meeting_lock_and_invalidates_preview(self):
+        original = self.create_txt()
+        reviewed = self.transition().json()
+        route = reverse("ietf.meeting.views.remove_sessionpresentation", kwargs={
+            "num": self.session.meeting.number, "session_id": self.session.pk, "name": original["canonical_name"],
+        })
+        backend = Queue()
+
+        def remove():
+            client = Client()
+            client.force_login(self.actor.user)
+            return client.post(route).status_code
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with transaction.atomic():
+                minutes_guard.lock_minutes_meeting(self.session.meeting_id)
+                pending = pool.submit(self.run_with_backend, backend, remove)
+                blocked = self.blocked_on_database(backend.get(timeout=10), pending)
+            self.assertEqual(pending.result(timeout=15), 302)
+        self.assertTrue(blocked, "Ordinary Minutes removal committed while the meeting lock was held")
+        refused = self.transition(action="transition_submit", binding=reviewed["binding"])
+        self.assertEqual(refused.json(), {"schema_version": 2, "code": "state_changed"})
+        self.assertEqual(Document.objects.get(pk=original["document"]["id"]).rev, "00")
+        self.assertFalse(SessionPresentation.objects.filter(pk=original["links"][0]["id"]).exists())
+
+    def test_official_assignment_cannot_disappear_after_guarded_review(self):
+        original = self.create_txt()
+        reviewed = self.transition().json()
+        assignment_id = self.session.official_timeslotassignment().pk
+        validated = Event()
+        release = Event()
+        backend = Queue()
+        native_review = minutes_guard.reviewed_upload
+
+        def pause_writer(*args, **kwargs):
+            result = native_review(*args, **kwargs)
+            validated.set()
+            if not release.wait(timeout=20):
+                raise AssertionError("Guarded writer was not released")
+            return result
+
+        def submit():
+            client = Client()
+            client.force_login(self.actor.user)
+            return self.transition(client, action="transition_submit", binding=reviewed["binding"]).status_code
+
+        def unschedule():
+            return SchedTimeSessAssignment.objects.filter(pk=assignment_id).delete()[0]
+
+        with ThreadPoolExecutor(max_workers=2) as pool, patch(
+            "ietf.meeting.minutes_guard.reviewed_upload", side_effect=pause_writer
+        ):
+            writer = pool.submit(self.run_with_backend, Queue(), submit)
+            try:
+                self.assertTrue(validated.wait(timeout=10))
+                pending = pool.submit(self.run_with_backend, backend, unschedule)
+                blocked = self.blocked_on_database(backend.get(timeout=10), pending)
+            finally:
+                release.set()
+            self.assertEqual(writer.result(timeout=15), 200)
+            self.assertEqual(pending.result(timeout=15), 1)
+        self.assertTrue(blocked, "Official assignment disappeared after review but before native commit")
+        self.assertEqual(Document.objects.get(pk=original["document"]["id"]).rev, "01")
+
+    def test_cancellation_waits_on_locked_session_and_invalidates_preview(self):
+        original = self.create_txt()
+        reviewed = self.transition().json()
+        backend = Queue()
+
+        def cancel():
+            return SchedulingEvent.objects.create(
+                session_id=self.session.pk, by_id=self.actor.pk, status_id="canceled",
+            ).pk
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with transaction.atomic():
+                Session.objects.select_for_update().get(pk=self.session.pk)
+                pending = pool.submit(self.run_with_backend, backend, cancel)
+                blocked = self.blocked_on_database(backend.get(timeout=10), pending)
+            self.assertIsNotNone(pending.result(timeout=15))
+        self.assertTrue(blocked, "Cancellation committed while its session row was locked")
+        refused = self.transition(action="transition_submit", binding=reviewed["binding"])
+        self.assertEqual(refused.json(), {"schema_version": 2, "code": "forbidden"})
+        self.assertEqual(Document.objects.get(pk=original["document"]["id"]).rev, "00")
 
     def test_guarded_attempts_and_ordinary_writer_use_the_same_lock(self):
         first = self.preview()

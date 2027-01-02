@@ -26,7 +26,7 @@ from ietf.doc.models import Document, NewRevisionDocEvent, StoredObject
 from ietf.doc.storage import StoredObjectBlobdbStorage, StoredObjectFile
 from ietf.ietfauth.utils import has_role
 from ietf.meeting.forms import UploadMinutesForm
-from ietf.meeting.models import Meeting, Session, SessionPresentation
+from ietf.meeting.models import Meeting, Schedule, Session, SessionPresentation, TimeSlot
 from ietf.meeting.utils import (
     SaveMaterialsError,
     current_session_status,
@@ -74,6 +74,41 @@ def response(code, status=200, *, version=1, **fields):
 def lock_minutes_meeting(meeting_id):
     """Serialize native Minutes writers even when a canonical document is absent."""
     Meeting.objects.select_for_update(no_key=True).get(pk=meeting_id)
+
+
+def lock_official_schedule(session):
+    """Stabilize the existing official assignments read by the native Minutes saver."""
+    meeting = session.meeting
+    if meeting.schedule_id is None:
+        return
+    schedule = Schedule.objects.select_for_update(no_key=True).get(pk=meeting.schedule_id)
+    meeting.schedule = schedule
+    # The guarded caller already locks the session, which serializes new
+    # assignments through their foreign key. Lock existing assignments and
+    # their slots as well because deleting/moving/editing them need not touch it.
+    slot_ids = list(session.timeslotassignments.filter(schedule_id__in=(schedule.pk, schedule.base_id))
+                    .order_by("pk").select_for_update().values_list("timeslot_id", flat=True))
+    list(TimeSlot.objects.filter(pk__in=slot_ids).order_by("pk")
+         .select_for_update(no_key=True).values_list("pk", flat=True))
+
+
+def schedule_fingerprint(session):
+    assignment = session.official_timeslotassignment()
+    slot = assignment.timeslot if assignment else None
+    schedule = session.meeting.schedule
+    status = current_session_status(session)
+    return fingerprint_json({
+        "schedule": schedule.pk if schedule else None,
+        "base": schedule.base_id if schedule else None,
+        "assignment": assignment.pk if assignment else None,
+        "assignment_schedule": assignment.schedule_id if assignment else None,
+        "slot": slot.pk if slot else None,
+        "time": slot.time.isoformat() if slot else None,
+        "location": slot.location_id if slot else None,
+        "type": slot.type_id if slot else None,
+        "duration": str(slot.duration) if slot else None,
+        "status": status.slug if status else None,
+    })
 
 
 def permitted_session(request, session_id, num, *, locked=False):
@@ -342,13 +377,15 @@ def preview_upload(request, session_id, num, *, transition=False):
     try:
         with transaction.atomic():
             session = permitted_session(request, session_id, num, locked=True)
+            lock_official_schedule(session)
             state = minutes_state(session, request.user.person.pk)
             if transition:
                 blob_alias_for_upload()
             review, _ = reviewed_upload(request, session, state, transition=transition)
             expires = timezone.now() + timedelta(seconds=PREVIEW_SECONDS)
             binding = signing.dumps(
-                {"state": fingerprint_json(state), "review": fingerprint_json(review)},
+                {"state": fingerprint_json(state), "review": fingerprint_json(review),
+                 "schedule": schedule_fingerprint(session)},
                 salt=TRANSITION_SALT if transition else PREVIEW_SALT,
             )
             return response("preview_ready", version=version, **review,
@@ -360,12 +397,15 @@ def preview_upload(request, session_id, num, *, transition=False):
 class StagedMinutes:
     """Publish an exclusive, complete revision file and use the native BlobDB model."""
 
-    def __init__(self, content, media_type):
+    def __init__(self, content, media_type, expected_filename):
         self.content = content
         self.media_type = media_type
+        self.expected_filename = expected_filename
         self.path = None
 
     def write(self, *, filename, meeting, subdir, **kwargs):
+        if filename != self.expected_filename:
+            raise Refusal("state_changed")
         directory = Path(meeting.get_materials_path()) / subdir
         destination = directory / filename
         directory.mkdir(parents=True, exist_ok=True)
@@ -420,6 +460,9 @@ def guarded_submit(request, session_id, num, *, transition=False):
                 raise Refusal("preview_expired", 422) from error
             except signing.BadSignature as error:
                 raise Refusal("invalid_input", 422) from error
+            lock_official_schedule(session)
+            if binding.get("schedule") != schedule_fingerprint(session):
+                raise Refusal("state_changed")
             actor = request.user.person.pk
             state = minutes_state(session, actor, locked=True)
             if binding["state"] != fingerprint_json(state):
@@ -429,7 +472,10 @@ def guarded_submit(request, session_id, num, *, transition=False):
             if binding["review"] != fingerprint_json(review):
                 raise Refusal("state_changed")
             normalized = review["normalized"]
-            staged = StagedMinutes(content, normalized["media_type"])
+            document = state["document"]
+            revision = int(document["revision"]) + 1 if document else 0
+            expected_filename = f'{state["canonical_name"]}-{revision:02d}{normalized["extension"]}'
+            staged = StagedMinutes(content, normalized["media_type"], expected_filename)
             try:
                 with transaction.atomic(using=blob_alias):
                     save_session_minutes_revision(
