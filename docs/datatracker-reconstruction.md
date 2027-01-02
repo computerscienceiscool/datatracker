@@ -216,5 +216,15 @@ PostgreSQL socket, with its own test database. It needs the usual frontend
 build from the reconstruction runner. The remote editor is replaced with
 the lifecycle test doubles used by the existing Django suites.
 
+## Guarded standalone Minutes
+
+Set `DT_STABLE_PROOF=1 DT_MINUTES_GUARD_PROOF=1` on the standard
+`verify-mcp503.sh` command with a new private evidence directory. The
+runner overlays the approved Minutes source files onto the pinned source,
+builds the frontend and runs the guarded suite in its owned native Django
+test database. Evidence is in `minutes-guard.stderr` and the final runtime
+receipt. See the [native v1 contract](datatracker-minutes-mapper-contract.md)
+for routes, guard conditions and independent mapper conformance.
+
 See [the coordination report](coordination-26-09-status.md) for evidence,
 failed attempts, pending input and independent acceptance.

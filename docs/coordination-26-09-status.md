@@ -229,10 +229,33 @@ reconstruction commits and 12 prototype commits after
 
 The coordinator also requested a separate mapper handoff review of native
 sanitizer preview, existing-state lookup and conditional submission.
-The [proposed native contract](datatracker-minutes-mapper-contract.md)
-incorporates the mapper's feedback and preserves the current browser form.
-The mapper retains its own fixtures and database. Implementation awaits
-approval of the initial standalone scope and the proposed guarded interface.
+JJ explicitly authorized the standalone implementation. The
+[native v1 contract](datatracker-minutes-mapper-contract.md) has state and
+preview routes plus an opt-in header on the ordinary upload route. Both
+writers take the meeting lock. The guarded path validates the existing
+native form, binds actor/target/state and input/output fingerprints, stages
+exclusive revision files, and preserves the ordinary form and notices.
+Shared and replacement scopes and format changes remain outside the
+initial guarded interface.
+
+`DT_STABLE_PROOF=1 DT_MINUTES_GUARD_PROOF=1 bash
+scripts/reconstruction/verify-mcp503.sh` used the standard private
+fixture/archive, lab work root and a new evidence directory. The first
+attempt `/home/jj/lab/jjparallel-dt-evidence-minutes-guard-20270101` reached
+the guarded write and found a missing Blob model import. Its test-class
+order also allowed a transactional suite to flush fixtures used by
+earlier-style TestCases. Cleanup and original-source preservation passed.
+The corrected native run is at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-guard-rerun-20270101`.
+All six tests passed. The native bootstrapping and checks, stable seed,
+recorded files and owned restart also passed. The runner exited 0 and
+removed its resources. The [native receipt](evidence/reconstruction/minutes-guard-checkpoint.json)
+records the two outcomes and tested limits.
+
+The tested storage rollback uses one PostgreSQL alias for metadata and
+BlobDB and puts no cross-database atomicity requirement on the receiver.
+The mapper's independent native acceptance and GET-only response-loss
+recovery will use its separate database and the published implementation pin.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 

@@ -9,6 +9,7 @@ from storages.backends.s3 import S3Storage
 
 from django.core.files.base import File
 
+from ietf.blobdb.models import Blob
 from ietf.blobdb.storage import BlobdbStorage
 from ietf.doc.models import StoredObject
 from ietf.utils.log import log
@@ -175,6 +176,14 @@ class StoredObjectBlobdbStorage(BlobdbStorage):
         saved_name = super()._save(name, content)
         self._save_stored_object(saved_name, content)
         return saved_name
+
+    def save_exclusive(self, name, content):
+        """Create a named blob and its native index without replacing an earlier blob."""
+        Blob.objects.create(
+            bucket=self.bucket_name, name=name, content=content.read(),
+            mtime=content.mtime, content_type=content.content_type,
+        )
+        self._save_stored_object(name, content)
 
     def delete(self, name):
         self._delete_stored_object(name)

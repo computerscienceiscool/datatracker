@@ -40,6 +40,7 @@ from django.http import (
     FileResponse,
 )
 from django.conf import settings
+from django.db import transaction
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse, reverse_lazy, NoReverseMatch
@@ -74,6 +75,7 @@ from ietf.group.utils import (
 from ietf.person.models import Person
 from ietf.ietfauth.utils import role_required, has_role, user_is_person
 from ietf.mailtrigger.utils import gather_address_lists
+from ietf.meeting import minutes_guard
 from ietf.meeting.models import (
     Constraint,
     Meeting,
@@ -3452,6 +3454,17 @@ def upload_session_bluesheets(request, session_id, num):
 
 
 def upload_session_minutes(request, session_id, num):
+    if request.method == "POST":
+        if minutes_guard.PREVIEW_HEADER in request.headers:
+            return minutes_guard.guarded_submit(request, session_id, num)
+        with transaction.atomic():
+            session = get_object_or_404(Session, pk=session_id)
+            minutes_guard.lock_minutes_meeting(session.meeting_id)
+            return _upload_session_minutes(request, session_id, num)
+    return _upload_session_minutes(request, session_id, num)
+
+
+def _upload_session_minutes(request, session_id, num):
     # num is redundant, but we're dragging it along an artifact of where we are in the current URL structure
     session = get_object_or_404(Session,pk=session_id)
 

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "scope": "standalone_minutes_create_and_same_extension_revision",
+  "test_database": "native_disposable_postgresql_single_blob_alias",
+  "initial": {
+    "runtime": {
+      "last_phase": "minutes-guard",
+      "exit_code": 1,
+      "cleanup_verified": true,
+      "original_source_preserved": true,
+      "host_ports_published": false
+    },
+    "errors": [
+      "missing Blob import",
+      "fixture flush before non-transactional test class"
+    ]
+  },
+  "verified": {
+    "runtime": {
+      "last_phase": "complete",
+      "exit_code": 0,
+      "cleanup_verified": true,
+      "original_source_preserved": true,
+      "host_ports_published": false
+    },
+    "tests": 6,
+    "formats": [
+      ".html",
+      ".htm",
+      ".md",
+      ".txt",
+      ".pdf"
+    ],
+    "coverage": [
+      "authorized state and positive and negative CSRF",
+      "source, actor, origin, validator, expiry and revision binding",
+      "native normalization and exact bytes from filesystem and BlobDB",
+      "unsupported scope refusal",
+      "guarded writer and ordinary form interleaving",
+      "storage failure leaves the prior revision active"
+    ],
+    "independent_mapper_http_recovery": "pending"
+  }
+}

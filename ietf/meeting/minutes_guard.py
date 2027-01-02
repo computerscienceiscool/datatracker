@@ -1,0 +1,366 @@
+"""Native state, preview and guarded upload for standalone meeting minutes."""
+
+import json
+import logging
+import os
+import re
+from datetime import timedelta
+from hashlib import sha256
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import bleach
+from django.conf import settings
+from django.core import signing
+from django.core.files.base import ContentFile
+from django.core.files.storage import storages
+from django.db import DatabaseError, connection, router, transaction
+from django.http import JsonResponse
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_POST
+
+from ietf.blobdb.models import Blob, ResolvedMaterial
+from ietf.doc.models import Document, NewRevisionDocEvent
+from ietf.doc.storage import StoredObjectBlobdbStorage, StoredObjectFile
+from ietf.ietfauth.utils import has_role
+from ietf.meeting.forms import UploadMinutesForm
+from ietf.meeting.models import Meeting, Session, SessionPresentation
+from ietf.meeting.utils import (
+    SaveMaterialsError,
+    group_wide_material_name,
+    material_document_name,
+    material_upload_choices,
+    normalize_html_material,
+    resolve_uploaded_material,
+    save_session_minutes_revision,
+    session_is_inactive,
+)
+from ietf.utils.html import acceptable_attributes, acceptable_protocols, acceptable_tags
+from ietf.utils.mime import get_mime_type
+
+
+PREVIEW_HEADER = "Datatracker-Minutes-Preview"
+PREVIEW_SALT = "datatracker.meeting.minutes-preview.v1"
+PREVIEW_SECONDS = 120
+MAX_SOURCE_BYTES = 4 << 20
+MAX_OUTPUT_BYTES = 16 << 20
+CANONICAL_NAME = re.compile(r"minutes-[a-z0-9]+(?:-[a-z0-9]+)*")
+MEDIA_TYPES = {
+    ".pdf": "application/pdf", ".txt": "text/plain", ".md": "text/markdown",
+    ".html": "text/html", ".htm": "text/html",
+}
+logger = logging.getLogger(__name__)
+
+
+class Refusal(Exception):
+    """An API refusal guaranteed to precede any change to minutes."""
+
+    def __init__(self, code, status=409):
+        super().__init__(code)
+        self.status = status
+
+
+def response(code, status=200, **fields):
+    result = JsonResponse({"schema_version": 1, "code": code, **fields}, status=status)
+    result["Cache-Control"] = "no-store"
+    return result
+
+
+def lock_minutes_meeting(meeting_id):
+    """Serialize native Minutes writers even when a canonical document is absent."""
+    Meeting.objects.select_for_update(no_key=True).get(pk=meeting_id)
+
+
+def permitted_session(request, session_id, num, *, locked=False):
+    if not request.user.is_authenticated or getattr(request.user, "person", None) is None:
+        raise Refusal("forbidden", 403)
+    target = Session.objects.filter(pk=session_id, meeting__number=num)
+    session = target.first()
+    if session is None:
+        raise Refusal("forbidden", 403)
+    if locked:
+        lock_minutes_meeting(session.meeting_id)
+        session = target.select_for_update(of=("self",)).first()
+        if session is None:
+            raise Refusal("state_changed")
+    if (
+        not session.can_manage_materials(request.user)
+        or (session.is_material_submission_cutoff() and not has_role(request.user, "Secretariat"))
+        or session_is_inactive(session)
+        or request.build_absolute_uri("/").rstrip("/") != settings.IDTRACKER_BASE_URL.rstrip("/")
+    ):
+        raise Refusal("forbidden", 403)
+    return session
+
+
+def validator_id():
+    # Change the version when native validation or file normalization semantics change.
+    policy = {
+        "version": 1, "bleach": bleach.__version__,
+        "tags": sorted(acceptable_tags), "attributes": acceptable_attributes,
+        "protocols": sorted(acceptable_protocols),
+        "extensions": settings.MEETING_VALID_UPLOAD_EXTENSIONS["minutes"],
+        "mime_types": settings.MEETING_VALID_UPLOAD_MIME_TYPES["minutes"],
+        "observed_mime": settings.MEETING_VALID_UPLOAD_MIME_FOR_OBSERVED_MIME,
+        "mime_extensions": settings.MEETING_VALID_MIME_TYPE_EXTENSIONS,
+        "octet_stream": settings.MEETING_APPLICATION_OCTET_STREAM_OVERRIDES,
+        "max_upload": settings.DATATRACKER_MAX_UPLOAD_SIZE,
+    }
+    return "datatracker-minutes-v1:" + fingerprint_json(policy)
+
+
+def fingerprint_json(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def fingerprint(content):
+    return {"sha256": sha256(content).hexdigest(), "bytes": len(content)}
+
+
+def representation(content, extension):
+    media_type = MEDIA_TYPES[extension]
+    if media_type.startswith("text/"):
+        _, charset = get_mime_type(content)
+        media_type = f"{media_type}; charset={charset}"
+    return {"extension": extension, "media_type": media_type, **fingerprint(content)}
+
+
+def minutes_state(session, actor_id, *, locked=False):
+    state = {
+        "kind": "ambiguous",
+        "target": {
+            "origin": settings.IDTRACKER_BASE_URL.rstrip("/"),
+            "group_id": str(session.group_id), "group": session.group.acronym,
+            "meeting_id": str(session.meeting_id), "meeting": session.meeting.number,
+            "session_id": str(session.pk),
+        },
+        "actor_id": str(actor_id), "validator_id": validator_id(),
+        "canonical_name": "", "document": None, "links": [],
+    }
+    if not session.official_timeslotassignment():
+        return state
+    state["canonical_name"], _ = material_document_name(
+        session, "minutes", group_wide_material_name(session, ())
+    )
+    associated = list(session.presentations.filter(document__type_id="minutes")
+                      .values_list("document_id", flat=True)[:2])
+    if not associated:
+        state["kind"] = (
+            "name_collision" if Document.objects.filter(name=state["canonical_name"]).exists() else "absent"
+        )
+        return state
+    if len(associated) != 1:
+        return state
+    docs = Document.objects
+    links = SessionPresentation.objects
+    if locked:
+        docs = docs.select_for_update()
+        links = links.select_for_update(of=("self",))
+    doc = docs.get(pk=associated[0])
+    state["canonical_name"] = doc.name
+    if doc.states.filter(type_id="minutes", slug="deleted").exists():
+        state["kind"] = "deleted"
+        return state
+    if not CANONICAL_NAME.fullmatch(doc.name) or not re.fullmatch(r"[0-9]{2,6}", doc.rev):
+        return state
+    presentations = list(links.filter(document=doc).select_related("session").order_by("pk")[:101])
+    if (
+        not presentations or len(presentations) > 100
+        or any(link.rev != doc.rev for link in presentations)
+        or not any(link.session_id == session.pk for link in presentations)
+    ):
+        return state
+    manual_link = doc.proceedingsmaterial_set.exists()
+    if manual_link or any(link.session.meeting_id != session.meeting_id for link in presentations):
+        return state
+    event = NewRevisionDocEvent.objects.filter(doc=doc, type="new_revision", rev=doc.rev).order_by("-pk").first()
+    extension = Path(doc.uploaded_filename).suffix
+    if event is None or event.by_id is None or extension not in MEDIA_TYPES:
+        return state
+    filename = f"{doc.name}-{doc.rev}{extension}"
+    if doc.uploaded_filename != filename:
+        return state
+    try:
+        with (Path(session.meeting.get_materials_path()) / "minutes" / filename).open("rb") as material:
+            content = material.read(MAX_OUTPUT_BYTES + 1)
+    except FileNotFoundError:
+        return state
+    if len(content) > MAX_OUTPUT_BYTES:
+        return state
+    state.update({
+        "kind": "current",
+        "document": {
+            "id": str(doc.pk), "owner_group_id": str(doc.group_id), "name": doc.name,
+            "revision": doc.rev, "revision_event_id": str(event.pk), "revision_actor_id": str(event.by_id),
+            "download_route": f"/meeting/{session.meeting.number}/materials/{filename}",
+            "output": representation(content, extension),
+        },
+        "links": [{
+            "id": str(link.pk), "session_id": str(link.session_id),
+            "owner_group_id": str(link.session.group_id), "revision": link.rev,
+        } for link in presentations],
+    })
+    return state
+
+
+def reviewed_upload(request, session, state):
+    if (
+        not settings.MEETING_MATERIALS_SERVE_LOCALLY
+        or connection.vendor != "postgresql"
+        or state["kind"] not in ("absent", "current")
+        or not CANONICAL_NAME.fullmatch(state["canonical_name"])
+        or any(value not in ("", "revise") for value in request.POST.getlist("scope"))
+        or any(request.POST.getlist("apply_to_sessions"))
+    ):
+        raise Refusal("unsupported_scope")
+    uploads = request.FILES.getlist("file")
+    if len(uploads) != 1 or len(request.FILES) != 1:
+        raise Refusal("invalid_input", 422)
+    upload = uploads[0]
+    extension = Path(upload.name).suffix
+    media_type = MEDIA_TYPES.get(extension)
+    declared_types = (media_type, "text/plain") if extension == ".md" else (media_type,)
+    if (
+        not media_type or upload.content_type not in declared_types
+        or upload.name != upload.name.strip() or "\\" in upload.name
+        or any(ord(char) < 32 or ord(char) == 127 for char in upload.name)
+        or not 0 < upload.size <= MAX_SOURCE_BYTES
+    ):
+        raise Refusal("invalid_input", 422)
+    source = {"filename": upload.name, "declared_mime": upload.content_type, **fingerprint(upload.read())}
+    upload.seek(0)
+    current = state["document"]
+    if current is not None and (
+        len(state["links"]) != 1 or current["owner_group_id"] != str(session.group_id)
+        or current["output"]["extension"] != extension or int(current["revision"]) >= 999999
+    ):
+        raise Refusal("unsupported_scope")
+    associated = session.presentations.filter(document__type_id="minutes").first()
+    choices, select_all, shared_with = material_upload_choices(session, "minutes", associated)
+    form = UploadMinutesForm(choices, select_all, request.POST, request.FILES, shared_with=shared_with)
+    if not form.is_valid():
+        raise Refusal("invalid_input", 422)
+    clean = form.cleaned_data["file"]
+    clean.seek(0)
+    content = clean.read()
+    if extension in settings.MEETING_VALID_MIME_TYPE_EXTENSIONS["text/html"]:
+        try:
+            content, _ = normalize_html_material(content, clean.name, form.file_encoding[clean.name])
+        except SaveMaterialsError as error:
+            raise Refusal("invalid_input", 422) from error
+    if len(content) > MAX_OUTPUT_BYTES:
+        raise Refusal("invalid_input", 422)
+    return {
+        "state": state, "operation": "revise" if current else "create",
+        "source": source, "normalized": representation(content, extension),
+    }, content
+
+
+@require_GET
+def state_view(request, session_id, num):
+    try:
+        with transaction.atomic():
+            session = permitted_session(request, session_id, num, locked=True)
+            return response("state", state=minutes_state(session, request.user.person.pk))
+    except Refusal as error:
+        return response(str(error), error.status)
+
+
+@require_POST
+def preview_view(request, session_id, num):
+    try:
+        with transaction.atomic():
+            session = permitted_session(request, session_id, num, locked=True)
+            state = minutes_state(session, request.user.person.pk)
+            review, _ = reviewed_upload(request, session, state)
+            expires = timezone.now() + timedelta(seconds=PREVIEW_SECONDS)
+            binding = signing.dumps(
+                {"state": fingerprint_json(state), "review": fingerprint_json(review)}, salt=PREVIEW_SALT
+            )
+            return response("preview_ready", **review,
+                            expires_at=expires.isoformat().replace("+00:00", "Z"), binding=binding)
+    except Refusal as error:
+        return response(str(error), error.status)
+
+
+class StagedMinutes:
+    """Publish an exclusive, complete revision file and use the native BlobDB model."""
+
+    def __init__(self, content, media_type):
+        self.content = content
+        self.media_type = media_type
+        self.path = None
+
+    def write(self, *, filename, meeting, subdir, **kwargs):
+        directory = Path(meeting.get_materials_path()) / subdir
+        destination = directory / filename
+        directory.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=directory) as temporary:
+            temporary.write(self.content)
+            temporary.flush()
+            os.fsync(temporary.fileno())
+            os.chmod(temporary.name, settings.FILE_UPLOAD_PERMISSIONS or 0o644)
+            # Never overwrite an earlier revision or any orphan from an uncertain commit.
+            os.link(temporary.name, destination)
+            self.path = destination
+        if settings.ENABLE_BLOBSTORAGE:
+            content = StoredObjectFile(
+                file=ContentFile(self.content), name=filename, content_type=self.media_type,
+            )
+            storages[subdir].save_exclusive(filename, content)
+
+    def discard(self):
+        if self.path is not None:
+            self.path.unlink(missing_ok=True)
+
+
+def guarded_submit(request, session_id, num):
+    try:
+        with transaction.atomic():
+            session = permitted_session(request, session_id, num, locked=True)
+            supplied = request.headers[PREVIEW_HEADER]
+            if len(supplied) > 4096:
+                raise Refusal("invalid_input", 422)
+            try:
+                binding = signing.loads(supplied, salt=PREVIEW_SALT, max_age=PREVIEW_SECONDS)
+            except signing.SignatureExpired as error:
+                raise Refusal("preview_expired", 422) from error
+            except signing.BadSignature as error:
+                raise Refusal("invalid_input", 422) from error
+            actor = request.user.person.pk
+            state = minutes_state(session, actor, locked=True)
+            if binding["state"] != fingerprint_json(state):
+                raise Refusal("state_changed")
+            review, content = reviewed_upload(request, session, state)
+            if binding["review"] != fingerprint_json(review):
+                raise Refusal("state_changed")
+            normalized = review["normalized"]
+            staged = StagedMinutes(content, normalized["media_type"])
+            blob_alias = router.db_for_write(Blob) if settings.ENABLE_BLOBSTORAGE else "default"
+            if settings.ENABLE_BLOBSTORAGE and (
+                not isinstance(storages["minutes"], StoredObjectBlobdbStorage)
+                or router.db_for_write(ResolvedMaterial) != blob_alias
+            ):
+                raise Refusal("unsupported_scope")
+            try:
+                with transaction.atomic(using=blob_alias):
+                    save_session_minutes_revision(
+                        session=session, file=None, ext=normalized["extension"], request=request,
+                        write_upload=staged.write,
+                    )
+                    if settings.ENABLE_BLOBSTORAGE:
+                        resolve_uploaded_material(session.meeting, session.minutes())
+                    committed = minutes_state(session, actor, locked=True)
+                    if committed["kind"] != "current" or committed["document"]["output"] != normalized:
+                        raise SaveMaterialsError("Guarded Minutes revision failed native verification")
+            except Exception:
+                # Still inside the writer lock. Database work rolls back with the active transactions.
+                staged.discard()
+                raise
+            created = review["operation"] == "create"
+        return response("created" if created else "revised", 201 if created else 200, state=committed)
+    except Refusal as error:
+        return response(str(error), error.status)
+    except (OSError, DatabaseError, SaveMaterialsError) as error:
+        logger.warning("Guarded Minutes storage outcome is uncertain (%s)", type(error).__name__)
+        return response("storage_uncertain", 503)

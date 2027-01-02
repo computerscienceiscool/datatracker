@@ -1,7 +1,8 @@
-# Proposed native Minutes preview and conditional submission
+# Native Minutes preview and conditional submission
 
-Coordination with the mapper for central TODO 168. This is a proposal for JJ
-to review. The current HTML upload route stays in place.
+Coordination with the mapper for central TODO 168. JJ explicitly authorized
+standalone Minutes creation and same-format revision. The HTML upload route
+remains available alongside the guarded interface.
 
 ## Verified native behavior
 
@@ -33,7 +34,7 @@ to review. The current HTML upload route stays in place.
   copy files and move links. An existing read or repeat POST does not guard
   this state atomically.
 
-## Proposed first increment
+## Standalone v1 contract
 
 Limit the first increment to ordinary Minutes creations and same-format
 revisions for a single scheduled session. Refuse ambiguous, shared,
@@ -76,8 +77,8 @@ until the affected scope has been approved and can be planned exactly.
    Reviewed evidence retains the non-secret state and expected digests.
    The mapper can obtain a fresh binding only after confirming the same
    reviewed state and input/output fingerprints. The
-   optional full normalized representation is for private review and
-   should be an attachment with no-store, never inline HTML.
+   preview returns fingerprints only. The exact revisioned bytes are
+   available through the material download after a successful submission.
 3. Accept the binding on the existing multipart Minutes POST through a
    documented header. Validate the supplied file and actor again, rerun
    normalization, acquire the native lock for the target and recompute the
@@ -108,15 +109,33 @@ verification remain available after preview expiry and provide no
 automatic retry authorization. Authorization for shared operations across every affected
 session is an explicit follow-up decision.
 
-The mapper's provisional mock contract uses
-`Datatracker-Minutes-Preview` as the guarded header. Record numeric IDs
+Use `Datatracker-Minutes-Preview` as the guarded header. Record numeric IDs
 as canonical decimal strings, revisions as strings, upload sizes as
 nonnegative JSON integers, digests as lowercase hexadecimal SHA-256,
 and expiry in UTC RFC 3339. Sort links by numeric association ID.
 The authorized state response includes the last committed revision event
 and actor IDs, linked revision, content digest and revisioned download
-route for lost-response reconciliation. These provisional names support
-mock tests while the native interface is reviewed.
+route for lost-response reconciliation.
+
+`ietf/meeting/minutes_guard.py` implements the v1 shape against native
+`UploadMinutesForm`, the shared HTML normalizer, the common Minutes writer,
+and the configured local material origin. Configure the HTTP caller to
+use the exact `IDTRACKER_BASE_URL` origin and the existing authenticated
+Django session and CSRF token. The guarded input limit is 4 MiB and the
+stored-representation limit is 16 MiB. Same-format means an identical
+extension, including the distinction between `.html` and `.htm`.
+
+The preview expires after 120 seconds and binds the state, actor, origin,
+source and normalized output fingerprints with Django signing. State reads
+and guarded submissions serialize against the ordinary Minutes form on
+the meeting row. Guarded submission also locks the current linked records
+and refuses unsupported impact before calling the native saver. It publishes
+a complete file with an exclusive destination link and uses the native
+BlobDB record and `StoredObject` index when BlobDB is enabled. A detected
+failure before final commit rolls back database changes and removes that
+attempt's staged file while the writer lock is held. An ambiguous outer
+commit or process crash can leave an orphan file/blob. An existing guarded
+destination is never replaced, and recovery uses state and download GETs.
 
 ## Acceptance on fictional fixtures
 
@@ -136,6 +155,24 @@ mock tests while the native interface is reviewed.
   replacement. Enable either only after complete impact and authorized
   ownership can be established under the same locking rules.
 
-Next: agree on the two JSON response shapes, the guarded header and first
-increment with the mapper and JJ. Implementation requires approval to
-change Datatracker's application behavior.
+The native proof ran from the disposable reconstruction with
+`DT_STABLE_PROOF=1 DT_MINUTES_GUARD_PROOF=1`. Six Django tests passed
+against built frontend assets and the native PostgreSQL test schema.
+The round trip covers initial and same-extension revisions for HTML, HTM,
+Markdown, TXT and PDF, including an HTML BOM, explicit HTML extensions,
+extension negotiation, exact downloads, older bytes and native BlobDB
+plus its metadata index. The other tests cover CSRF, actor and origin,
+validator and byte drift, expiry, shared associations, replacement,
+format transitions, a pair of concurrent guarded writers, and a guarded
+writer racing the ordinary HTML form. The injected storage failure left
+the previous revision active and downloadable.
+
+The test uses BlobDB on the same PostgreSQL alias. The deployment router can
+place BlobDB on its own alias; that configuration does not provide an atomic
+commit across both databases and the filesystem. An uncertain response calls
+for the authorized state GET and revisioned download rather than automatic
+resubmission. The independent mapper acceptance runner owns the HTTP
+response-loss test and uses its own disposable state.
+
+Next: qualify the pinned implementation with the mapper’s independent native
+fixture and run the one-attempt and lost-response recovery sequence.

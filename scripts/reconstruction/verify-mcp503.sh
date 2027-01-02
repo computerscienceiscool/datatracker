@@ -104,9 +104,14 @@ if [[ "${DT_REFERENCE_PROOF:-0}" == 1 ]]; then
         cp "$repo/$file" "$runtime/source/$file"
     done
 fi
-if [[ "${DT_EDITOR_REGRESSION_PROOF:-0}" == 1 ]]; then
+if [[ "${DT_EDITOR_REGRESSION_PROOF:-0}" == 1 || "${DT_MINUTES_GUARD_PROOF:-0}" == 1 ]]; then
     cp "$here/editor-test-settings.py" "$runtime/source/ietf/reconstruction_test_settings.py"
     cp "$here/check-editor-regressions.py" "$runtime/input/check-editor-regressions.py"
+fi
+if [[ "${DT_MINUTES_GUARD_PROOF:-0}" == 1 ]]; then
+    for file in ietf/doc/storage.py ietf/meeting/{minutes_guard,test_minutes_guard,urls,utils,views}.py; do
+        cp "$repo/$file" "$runtime/source/$file"
+    done
 fi
 if [[ -n "$editor_source" ]]; then
     [[ "$stable" == 1 ]]
@@ -308,5 +313,9 @@ fi
 if [[ "${DT_EDITOR_REGRESSION_PROOF:-0}" == 1 ]]; then
     logged editor-regressions django shell --settings=ietf.reconstruction_test_settings \
         -c 'exec(open("/input/check-editor-regressions.py").read())'
+fi
+if [[ "${DT_MINUTES_GUARD_PROOF:-0}" == 1 ]]; then
+    logged minutes-guard django shell --settings=ietf.reconstruction_test_settings \
+        -c 'test_modules = ["ietf.meeting.test_minutes_guard"]; exec(open("/input/check-editor-regressions.py").read())'
 fi
 phase=complete

@@ -1063,12 +1063,11 @@ def material_content(doc, meeting):
         return None
 
 
-def save_session_minutes_revision(session, file, ext, request, encoding=None, also_sessions=(), replace=False, narrative=False):
+def save_session_minutes_revision(session, file, ext, request, encoding=None, also_sessions=(), replace=False, narrative=False, write_upload=None):
     """Creates or updates session minutes records
 
-    This updates the database models to reflect a new version. It does not handle
-    storing the new file contents, that should be handled via handle_upload_file()
-    or similar.
+    Store the new file and update the native revision, event and associations.
+    An optional writer can supply already validated, staged content.
 
     The minutes are linked to session, to also_sessions, and to every session already linked to the
     document, displacing whatever minutes those sessions had. With replace, a session that already has
@@ -1100,7 +1099,7 @@ def save_session_minutes_revision(session, file, ext, request, encoding=None, al
     filename = f'{name}-{rev}{ext}'
 
     # The way this function builds the filename it will never trigger the file delete in handle_file_upload.
-    handle_upload_file(
+    (write_upload or handle_upload_file)(
         file=file,
         filename=filename,
         meeting=session.meeting,
@@ -1153,34 +1152,13 @@ def handle_upload_file(file, filename, meeting, subdir, request=None, encoding=N
             chunks = [file.read()]  # pretend we have chunks
 
         if filename.suffix in settings.MEETING_VALID_MIME_TYPE_EXTENSIONS['text/html']:
-            text = b"".join(chunks)
-            if encoding:
-                try:
-                    text = text.decode(encoding)
-                except LookupError as e:
-                    raise SaveMaterialsError(
-                        f"Failure trying to save '{filename}': "
-                        f"Could not identify the file encoding, got '{str(e)[:120]}'. "
-                        f"Hint: Try to upload as UTF-8."
-                    )
-            else:
-                try:
-                    text = smart_str(text)
-                except UnicodeDecodeError as e:
-                    raise SaveMaterialsError(
-                        "Failure trying to save '%s'. Hint: Try to upload as UTF-8: %s..."
-                        % (filename, str(e)[:120])
-                    )
-            # Whole file sanitization; add back what's missing from a complete
-            # document (sanitize will remove these).
-            clean = clean_html(text)
-            clean_bytes = clean.encode('utf8')
+            clean_bytes, changed = normalize_html_material(b"".join(chunks), filename, encoding)
             destination.write(clean_bytes)
             # Assumes contents of subdir are always document type ids
             # TODO-BLOBSTORE: see if we can refactor this so that the connection to the document isn't lost
             # In the meantime, consider faking it by parsing filename (shudder).
             store_bytes(subdir, filename.name, clean_bytes)
-            if request and clean != text:
+            if request and changed:
                 messages.warning(request,
                                  (
                                      f"Uploaded html content is sanitized to prevent unsafe content. "
@@ -1195,6 +1173,18 @@ def handle_upload_file(file, filename, meeting, subdir, request=None, encoding=N
                 chunks = file.chunks()
             # TODO-BLOBSTORE: See above question about refactoring
             store_bytes(subdir, filename.name, b"".join(chunks))
+
+
+def normalize_html_material(content, filename, encoding):
+    """Return the native stored HTML bytes and whether sanitization changed the text."""
+    try:
+        text = content.decode(encoding) if encoding else smart_str(content)
+    except (LookupError, UnicodeDecodeError) as error:
+        raise SaveMaterialsError(
+            f"Could not decode '{filename}' as text. Try uploading as UTF-8."
+        ) from error
+    clean = clean_html(text)
+    return clean.encode("utf-8"), clean != text
 
 
 def new_doc_for_session(type_id, session):
