@@ -1,7 +1,7 @@
 # Datatracker TODOs
 
-- [ ] 010 - Qualify the bounded one-peer PDF Minutes split in native
-  Datatracker and the independent compiled mapper.
+- [x] 010 - Qualify the bounded one-peer PDF Minutes split in native
+  Datatracker and the independent compiled mapper. Final code `d400ab0c1`.
 - [x] 009 - Implement and independently qualify shared PDF Minutes revisions
   for the existing links in one meeting and owning group. Native concurrency
   and independent mapper recovery passed on `7ef65eb38`.

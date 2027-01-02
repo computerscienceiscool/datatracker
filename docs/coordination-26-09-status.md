@@ -445,8 +445,33 @@ The independent mapper archive
 67, 29, and 33 affected v1–v3 checks on `32fde1866`, including the
 five exact downloads, GET-only recovery, and separate later edits.
 [Mapper TODO 034 initial evidence](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/56d7f43bff6d430eef2646475d9261b1dfeb0ca7/docs/coordination-26-09-status.md#todo-034-exact-native-one-peer-replacement-proof).
-TODO 010 remains open for qualification of the explicit identical-PDF
-refusal, which keeps the original shared document when its bytes agree.
+The final app commit `d400ab0c18133398da704616c1792933ab2a2e9b` adds
+an exact-byte refusal in v4. Identical preview and submit returned
+`409 unsupported_scope` with the original document, both links, history
+and stored bytes intact. The distinct replacement still created two
+independently editable documents. This check is confined to v4.
+
+The final run used `DT_STABLE_PROOF=1 DT_MINUTES_GUARD_PROOF=1` and the
+standard private reconstruction arguments. A temporary copy of
+`verify-mcp503.sh` resolved the same source checkout and selected only
+`ietf.meeting.test_minutes_replacement` for the native regression phase.
+All 10 v4 tests passed. Exact fixture downloads and restart passed as well.
+The disposable app, database, and temporary driver were removed. The
+runtime confirmed cleanup and source preservation.
+Evidence is at
+`/home/jj/lab/jjparallel-dt-evidence-minutes-replacement-identical-20270102`.
+
+The independent mapper archive
+`2c45620e05f2b5c4bf3a302da42fc79809b16c07` ran the compiled v4 client
+against exact native `d400ab0c1` and passed 94 assertions. The unchanged PDF
+received HTTP 409 and CLI preview exit 2 with no review receipt, journal, or
+submit. A distinct PDF still split the document, preserved the exact prior,
+replacement, and copied bytes across five download routes, and recovered
+with authenticated GETs after a simulated lost submit response. Later
+owner and peer edits remained independent. The mapper removed its own
+database and runtime.
+[Mapper TODO 034 final evidence](https://github.com/computerscienceiscool/datatracker-artifact-mapper/blob/75f45dfca886b535b5796ae412adaa0bf922d10f/docs/coordination-26-09-status.md#identical-pdf-refusal-on-the-updated-v4-pin).
+Repo-local TODO 010 is complete for the approved v4 PDF split.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 
