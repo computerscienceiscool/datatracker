@@ -1,8 +1,8 @@
 # Datatracker TODOs
 
-- [ ] 007 - Qualify the mapper against native guarded standalone TXT-to-PDF v2.
-  The native transition, existing v1 contract and ordinary writer passed
-  disposable verification. Mapper-side HTTP recovery is tracked separately.
+- [x] 007 - Qualify the mapper against native guarded standalone TXT-to-PDF v2
+  (`2f4d8ad1b`). The compiled mapper independently recovered the committed
+  revision by GET and verified the old TXT, new PDF and current PDF routes.
 - [x] 006 - Qualify the mapper against native standalone Minutes v1
   (`608c56add`). The independent compiled CLI recovered a committed
   revision by GET after a lost response.

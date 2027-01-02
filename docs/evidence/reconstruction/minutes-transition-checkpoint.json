@@ -23,5 +23,28 @@
     "original_source_preserved": true,
     "host_ports_published": false
   },
-  "mapper_native_acceptance": "pending"
+  "mapper_native_acceptance": {
+    "native_commit": "2f4d8ad1bea98a678fffcbfbb3e98166876fedf1",
+    "mapper_test_commit": "f105501415917cbc2674813fc35cffbd00a1675d",
+    "mapper_binary_sha256": "75294edce528e883796a36de4d028d7d8193fb76fcd6173f0237f11bf19c0bd6",
+    "assertions": 29,
+    "gets": 156,
+    "posts": 6,
+    "prior_txt": {
+      "bytes": 391,
+      "sha256": "53635e75f30949b200319e887ae6e5d954698fce2212462cf78833e6dfb0b538"
+    },
+    "explicit_and_current_pdf": {
+      "bytes": 19612,
+      "sha256": "6be366d3757b151c3dc1bed9ddf8178af957051d4022cbffda67d57d3acfc0ef"
+    },
+    "recovery_get_only": true,
+    "repeat_http_requests": 0,
+    "cleanup_verified": true,
+    "compatibility": {
+      "v1_html_htm_assertions": 67,
+      "pdf_txt_assertions": 67,
+      "markdown_checks": 42
+    }
+  }
 }

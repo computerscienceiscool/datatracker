@@ -305,7 +305,19 @@ overlay before test execution. The committed implementation and test file
 match the SHA-256 digests captured from that overlay.
 Native setup, stable fixture, exact material reads and restart passed.
 The runtime receipt records exit 0, cleanup and source preservation.
-Independent mapper v2 acceptance is tracked in repo-local TODO 007.
+The native v2 pin is `2f4d8ad1bea98a678fffcbfbb3e98166876fedf1`.
+The independent mapper compiled its client from `f105501415917cbc2674813fc35cffbd00a1675d` and
+recorded its verification in the mapper coordination report under TODO 031. The fixture passed 29
+assertions, with 156 GETs and six POSTs. Those POSTs included the original TXT,
+three previews, one guarded commit and one stale refusal. It replaced the
+successful guarded response with HTTP 503. The same document and association
+remained attached to the fictional session. Authenticated GET-only recovery
+verified the 391-byte old TXT, the exact 19,612-byte revisioned PDF and the
+same PDF from the current URL. Repeating reconciliation issued no HTTP
+requests. The mapper removed its separate database and owned runtime.
+On the same native pin, the mapper also repeated the 67-assertion v1
+HTML/HTM proof, the 67-assertion PDF/TXT regression and 42 Markdown checks.
+Repo-local TODO 007 is complete for the approved standalone v2 scope.
 
 January 1, 2027 · Central TODO 168 · Repo-local TODO 001
 

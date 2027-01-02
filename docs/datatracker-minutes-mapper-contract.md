@@ -229,3 +229,10 @@ existing authenticated state endpoint, the expected new event and actual
 actor, stable Document and association IDs, and all three download routes.
 Shared, replacement, other format pairs, and cross-group operations
 remain separate scope.
+
+The compiled mapper independently verified the v2 implementation at
+`2f4d8ad1bea98a678fffcbfbb3e98166876fedf1` with 29 assertions. Following
+a committed response replaced by HTTP 503, GET-only reconciliation
+verified the original TXT, the explicit PDF revision and the current PDF.
+The repeated reconciliation made no additional HTTP requests.
+[Independent mapper evidence](evidence/reconstruction/minutes-transition-checkpoint.json).
